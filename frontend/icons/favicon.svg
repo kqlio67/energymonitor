@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512"><svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="120" fill="url(#paint0_linear)"></rect>
+  
+  <path d="M365.7 197.6C361.3 189.9 353.1 185.1 344.2 185.1H280.5L307.9 66.3001C310.4 55.4001 305.6 44.3001 295.9 38.9001C286.2 33.5001 274.3 35.3001 266.6 43.3001L146.6 168.3C140.2 175 137.9 184.5 140.7 193.3C143.5 202.1 151.1 208.5 160.2 209.6L227.4 217.7L201.2 368.1C199.3 379 204.6 389.9 214.4 395.2C224.2 400.5 236.2 398.9 243.8 391L363.8 219.1C369.3 211.3 370.1 205.3 365.7 197.6Z" fill="white"></path>
+  
+  <defs>
+    <linearGradient id="paint0_linear" x1="0" y1="512" x2="512" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F97316"></stop> <stop offset="1" stop-color="#FACC15"></stop> </linearGradient>
+  </defs>
+</svg></svg><style>@media (prefers-color-scheme: light) { :root { filter: none; } }
+@media (prefers-color-scheme: dark) { :root { filter: none; } }
+</style></svg>

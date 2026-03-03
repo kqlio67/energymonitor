@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="uk" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>ЕнергоМонітор | ДЕМО РЕЖИМ</title>
+    <meta name="description" content="Демонстраційна версія додатку ЕнергоМонітор">
+    
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    animation: {
+                        'float': 'float 8s ease-in-out infinite',
+                        'float-delayed': 'float 8s ease-in-out 3s infinite',
+                        'gradient': 'gradient 6s ease infinite',
+                        'shimmer': 'shimmer 2s ease-in-out infinite',
+                        'scale-in': 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0) scale(1)' }, '50%': { transform: 'translateY(-20px) scale(1.02)' } },
+                        gradient: { '0%, 100%': { backgroundPosition: '0% 50%' }, '50%': { backgroundPosition: '100% 50%' } },
+                        shimmer: { '0%': { opacity: 0.5 }, '50%': { opacity: 1 }, '100%': { opacity: 0.5 } },
+                        scaleIn: { from: { opacity: 0, transform: 'scale(0.95)' }, to: { opacity: 1, transform: 'scale(1)' } },
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: rgba(156, 163, 175, 0.4); border-radius: 20px; }
+        .dark ::-webkit-scrollbar-thumb { background-color: rgba(55, 65, 81, 0.6); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.6); }
+        .dark .glass { background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.06); }
+        .glass-strong { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(24px) saturate(200%); box-shadow: 0 4px 24px -4px rgba(0,0,0,0.08), 0 0 0 1px rgba(255,255,255,0.8); }
+        .dark .glass-strong { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(24px) saturate(200%); box-shadow: 0 4px 24px -4px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05); }
+
+        .fade-in-up { animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(24px); }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        .timer-pulse { animation: timerPulse 1.2s ease-in-out infinite; }
+        @keyframes timerPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .modal-backdrop { background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(8px); }
+        .modal-enter { animation: modalEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes modalEnter { from { opacity: 0; transform: scale(0.92) translateY(16px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .notification-enter { animation: notifEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .notification-exit { animation: notifExit 0.3s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+        @keyframes notifEnter { from { opacity: 0; transform: translateX(100%) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+        @keyframes notifExit { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(100%) scale(0.9); } }
+
+        .account-dropdown { display: none; }
+        .account-dropdown.open { display: block; animation: dropFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes dropFade { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; border-radius: 8px; }
+        .timer-block, .schedule-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .timer-block:hover, .schedule-card:hover { transform: translateY(-2px); }
+        .timer-block:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+        .input-field { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        .input-field:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15); }
+        .btn-press { transition: transform 0.1s ease; }
+        .btn-press:active { transform: scale(0.97); }
+
+        .hero-pattern { background-image: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%); }
+        .glow-green { box-shadow: 0 0 40px -8px rgba(16, 185, 129, 0.4); }
+        .glow-red { box-shadow: 0 0 40px -8px rgba(239, 68, 68, 0.4); }
+        .timeline-line { background: linear-gradient(180deg, #e2e8f0 0%, #e2e8f0 80%, transparent 100%); }
+        .dark .timeline-line { background: linear-gradient(180deg, #1e293b 0%, #1e293b 80%, transparent 100%); }
+
+        @supports (padding: env(safe-area-inset-top)) {
+            header .glass-strong { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+            footer { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-white to-orange-50/30 dark:from-[#0a0f1e] dark:via-[#0b1121] dark:to-[#0d1528] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-500">
+
+    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div class="absolute top-[-15%] left-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-blue-400/15 to-cyan-300/10 dark:from-blue-600/8 dark:to-cyan-500/5 rounded-full blur-[100px] animate-float"></div>
+        <div class="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-orange-400/15 to-yellow-300/10 dark:from-orange-600/8 dark:to-yellow-500/5 rounded-full blur-[100px] animate-float-delayed"></div>
+        <div class="absolute top-[40%] left-[50%] -translate-x-1/2 w-[30%] h-[30%] bg-gradient-to-br from-purple-400/8 to-pink-300/5 dark:from-purple-600/5 dark:to-pink-500/3 rounded-full blur-[80px] animate-float" style="animation-delay:-4s"></div>
+    </div>
+
+    <div id="notification-container" class="fixed top-20 sm:top-4 right-3 sm:right-4 z-[200] flex flex-col gap-2 max-w-[calc(100vw-1.5rem)] sm:max-w-sm" role="region" aria-live="polite"></div>
+
+    <div id="demo-control-panel" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[140] w-[calc(100%-2rem)] max-w-md">
+        <div class="glass-strong bg-white/90 dark:bg-slate-900/90 border border-blue-200/60 dark:border-blue-800/40 p-2 sm:p-3 rounded-2xl flex flex-col sm:flex-row items-center gap-2 sm:gap-3 shadow-2xl">
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="p-1.5 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                </div>
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider hidden sm:inline">Демо</span>
+            </div>
+            <div class="flex bg-slate-100 dark:bg-slate-800/80 rounded-xl p-1 w-full overflow-x-auto hide-scrollbar gap-1">
+                <button onclick="setDemoMode('auto')" id="btn-demo-auto" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-white dark:bg-slate-600 shadow-sm text-blue-600 dark:text-blue-400 whitespace-nowrap btn-press">Авто</button>
+                <button onclick="setDemoMode('power-on')" id="btn-demo-on" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press">Світло є</button>
+                <button onclick="setDemoMode('power-off')" id="btn-demo-off" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press">Немає світла</button>
+                <button onclick="setDemoMode('no-outages')" id="btn-demo-clean" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press">Без відключень</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="accounts-modal" class="fixed inset-0 z-[100] hidden" role="dialog" aria-modal="true">
+        <div class="modal-backdrop absolute inset-0" onclick="closeAccountsModal()"></div>
+        <div class="relative min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="modal-enter glass-strong rounded-t-[2rem] sm:rounded-3xl shadow-2xl w-full sm:max-w-md relative overflow-hidden max-h-[85vh] flex flex-col">
+                <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mt-3 sm:hidden"></div>
+                <div class="flex items-center justify-between px-6 pt-5 pb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 shadow-lg shadow-blue-500/20">
+                            <i data-lucide="users" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800 dark:text-white">Мої адреси</h2>
+                            <p class="text-xs text-slate-500">Демонстраційні адреси</p>
+                        </div>
+                    </div>
+                    <button onclick="closeAccountsModal()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 btn-press">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="px-6 pb-4 overflow-y-auto flex-1"><div id="accounts-list" class="space-y-2.5"></div></div>
+                <div class="px-6 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800/50">
+                    <button onclick="showAddAccountForm()" id="add-account-btn" class="w-full py-3.5 px-4 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-orange-400 rounded-2xl text-slate-400 hover:text-orange-600 font-semibold transition-all flex items-center justify-center gap-2 btn-press">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i> Додати адресу
+                    </button>
+                </div>
+                <div id="add-account-form" class="hidden px-6 pb-6">
+                    <div class="bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-5 space-y-4 border border-slate-100 dark:border-slate-700/50">
+                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4 text-orange-500"></i> Нова адреса</h3>
+                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Назва</label><input type="text" id="new-account-label" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="Офіс, Дача..."></div>
+                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Логін (будь-який)</label><input type="text" id="new-account-email" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="demo@test.com"></div>
+                        <div class="flex gap-3 pt-1">
+                            <button onclick="hideAddAccountForm()" class="flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-700/60 text-slate-600 font-semibold rounded-xl text-sm btn-press">Скасувати</button>
+                            <button onclick="submitAddAccount()" class="flex-1 py-3 px-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold rounded-xl shadow-lg text-sm btn-press">Додати</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="fixed top-0 inset-x-0 z-50">
+        <div class="glass-strong mx-auto max-w-3xl md:mt-3 md:rounded-2xl border-b md:border border-white/30 dark:border-white/5">
+            <div class="px-3 sm:px-5 py-2.5 sm:py-3 flex justify-between items-center gap-2">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+                    <div class="relative shrink-0">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-xl blur-md opacity-50"></div>
+                        <div class="relative bg-gradient-to-tr from-yellow-400 to-orange-500 p-2 sm:p-2.5 rounded-xl text-white shadow-lg">
+                            <i data-lucide="zap" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate tracking-tight flex items-center gap-1.5">
+                            ЕнергоМонітор
+                            <span class="bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[9px] font-bold px-1.5 py-0.5 rounded border border-blue-500/25 uppercase tracking-wider">Demo</span>
+                        </h1>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span class="relative flex h-2 w-2 shrink-0">
+                                <span id="ping-dot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 hidden"></span>
+                                <span id="status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-slate-300 dark:bg-slate-600 shrink-0 transition-colors"></span>
+                            </span>
+                            <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate" id="connection-text">Очікування</p>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="flex items-center gap-0.5 sm:gap-1 shrink-0">
+                    <div id="account-switcher-container" class="relative hidden">
+                        <button onclick="toggleAccountDropdown()" id="account-switcher-btn" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-600 dark:text-slate-300 transition-all text-xs sm:text-sm font-medium btn-press">
+                            <i data-lucide="home" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0"></i>
+                            <span id="current-account-label" class="max-w-[50px] sm:max-w-[100px] truncate">Адреса</span>
+                            <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                        </button>
+                        <div id="account-dropdown" class="account-dropdown absolute right-0 top-full mt-2 w-60 sm:w-72 glass-strong rounded-2xl shadow-2xl overflow-hidden">
+                            <div id="account-dropdown-list" class="py-2 max-h-[280px] overflow-y-auto"></div>
+                            <div class="border-t border-slate-100 dark:border-slate-800 p-2">
+                                <button onclick="openAccountsModal()" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 text-sm btn-press">
+                                    <i data-lucide="settings-2" class="w-4 h-4"></i> Керувати адресами
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="refresh()" id="refresh-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 transition-all btn-press" title="Оновити демо-дані">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" id="refresh-icon"></i>
+                    </button>
+                    <button onclick="toggleTheme()" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 transition-all btn-press">
+                        <i data-lucide="moon" class="w-4 h-4 sm:w-[18px] sm:h-[18px] hidden dark:block"></i>
+                        <i data-lucide="sun" class="w-4 h-4 sm:w-[18px] sm:h-[18px] block dark:hidden"></i>
+                    </button>
+                    <div id="header-divider" class="hidden w-px h-5 bg-slate-200 dark:bg-slate-700/60 mx-0.5 sm:mx-1"></div>
+                    <button onclick="logoutCurrentAccount()" id="logout-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-all btn-press">
+                        <i data-lucide="log-out" class="w-4 h-4 sm:w-[18px] sm:h-[18px]"></i>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="relative z-10 max-w-3xl mx-auto px-3 sm:px-4 pt-[72px] sm:pt-24 pb-28 space-y-6 sm:space-y-8">
+
+        <div id="loading-section" class="fade-in-up">
+            <div class="glass-strong rounded-3xl p-10 sm:p-12 shadow-xl max-w-sm mx-auto text-center">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-500/30 mb-5">
+                    <i data-lucide="loader" class="w-9 h-9 animate-spin"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-800 dark:text-white">Завантаження</h2>
+                <p class="text-sm text-slate-400 mt-2">Ініціалізація демо-режиму...</p>
+                <div class="mt-6 flex justify-center gap-1">
+                    <div class="w-2 h-2 rounded-full bg-orange-400 animate-shimmer"></div>
+                    <div class="w-2 h-2 rounded-full bg-orange-400 animate-shimmer" style="animation-delay:0.2s"></div>
+                    <div class="w-2 h-2 rounded-full bg-orange-400 animate-shimmer" style="animation-delay:0.4s"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="login-section" class="fade-in-up hidden">
+            <div class="glass-strong rounded-3xl p-6 sm:p-8 shadow-xl max-w-md mx-auto">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-500/30 mb-5">
+                        <i data-lucide="sparkles" class="w-9 h-9"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-800 dark:text-white tracking-tight">Демонстрація</h2>
+                    <p class="text-sm text-slate-400 mt-2">Натисніть «Увійти» щоб побачити інтерфейс</p>
+                </div>
+
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-xl p-4 mb-6">
+                    <div class="flex gap-2.5 items-start">
+                        <i data-lucide="info" class="w-4 h-4 text-blue-500 shrink-0 mt-0.5"></i>
+                        <p class="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+                            <strong>Це демо-версія.</strong> Реального підключення до обленерго немає. 
+                            Всі дані згенеровані для показу можливостей додатку.
+                        </p>
+                    </div>
+                </div>
+
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Назва адреси</label>
+                        <input type="text" id="login-label" class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white" value="Моя Адреса (Demo)">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Логін</label>
+                        <input type="text" id="email-input" value="demo@example.com" class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Пароль</label>
+                        <div class="relative">
+                            <input type="password" id="password-input" value="demo123" class="input-field w-full px-4 py-3.5 pr-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white">
+                            <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
+                                <i data-lucide="eye" id="eye-icon" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Область</label>
+                        <select id="region-select" class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white">
+                            <option value="demo" selected>✨ Демонстраційна область</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="login-btn" class="w-full py-4 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl shadow-xl shadow-orange-500/30 transition-all btn-press text-base mt-2">
+                        <span id="login-btn-text">Увійти в Демо</span>
+                        <i data-lucide="loader" id="login-btn-loader" class="w-5 h-5 animate-spin hidden inline ml-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="dashboard-section" class="hidden space-y-5 sm:space-y-6">
+
+            <div id="hero-card" class="fade-in-up group relative rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-7 md:p-8 text-white shadow-2xl overflow-hidden min-h-[250px] sm:min-h-[280px] flex flex-col items-center justify-center bg-slate-800">
+                <div id="hero-bg" class="absolute inset-0 bg-slate-800 transition-all duration-1000"></div>
+                <div class="absolute inset-0 hero-pattern"></div>
+                <div class="absolute -top-32 -right-32 w-72 h-72 bg-white/10 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-32 -left-32 w-72 h-72 bg-black/15 rounded-full blur-3xl"></div>
+
+                <div class="relative z-10 flex flex-col items-center justify-center text-center w-full">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 mb-2.5">
+                        <i data-lucide="home" class="w-3 h-3"></i>
+                        <span id="hero-account-label" class="text-[11px] font-bold tracking-widest uppercase">—</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-5 flex-wrap justify-center">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10">
+                            <i data-lucide="hash" class="w-3 h-3"></i>
+                            <span class="text-[11px] font-bold tracking-wider uppercase">Черга <span id="queue-number">--</span></span>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 shadow-sm">
+                            <i id="hero-icon" data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i>
+                            <span id="hero-status-text" class="text-[11px] font-bold tracking-widest uppercase">Завантаження</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-1 relative w-full" role="timer">
+                        <div id="timer-blocks" class="flex items-start justify-center gap-1.5 sm:gap-2.5 md:gap-3">
+                            <div id="timer-days-block" class="hidden flex-col items-center">
+                                <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] border border-white/10 shadow-lg">
+                                    <span id="timer-days" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
+                                </div>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">днів</span>
+                            </div>
+                            <div id="timer-days-separator" class="hidden text-xl sm:text-2xl font-bold opacity-30 mt-3">:</div>
+
+                            <div class="flex flex-col items-center">
+                                <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] border border-white/10 shadow-lg">
+                                    <span id="timer-hours" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
+                                </div>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">год</span>
+                            </div>
+                            <div class="text-xl sm:text-2xl font-bold opacity-30 mt-3 timer-pulse">:</div>
+                            <div class="flex flex-col items-center">
+                                <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] border border-white/10 shadow-lg">
+                                    <span id="timer-minutes" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
+                                </div>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">хв</span>
+                            </div>
+                            <div class="text-xl sm:text-2xl font-bold opacity-30 mt-3 timer-pulse">:</div>
+                            <div class="flex flex-col items-center">
+                                <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] border border-white/10 shadow-lg">
+                                    <span id="timer-seconds" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
+                                </div>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">сек</span>
+                            </div>
+                        </div>
+                        <h2 id="timer-special" class="hidden text-5xl sm:text-6xl md:text-7xl font-black tracking-tight drop-shadow-xl">∞</h2>
+                        <p id="timer-label" class="text-xs sm:text-sm font-medium opacity-70 mt-4 sm:mt-5 tracking-wide">отримання даних...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="official-message" class="hidden fade-in-up stagger-2">
+                <div class="glass-strong rounded-2xl p-4 sm:p-5 border-l-4 border-l-blue-500 shadow-sm">
+                    <div class="flex gap-3 items-start">
+                        <div class="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 shrink-0">
+                            <i data-lucide="info" class="w-4 h-4 text-blue-500"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1" id="filia-name">Обленерго</h4>
+                            <p class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed" id="official-message-text"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="fade-in-up stagger-3">
+                <div id="planned-list" class="space-y-8 relative"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="relative z-10 text-center py-8 sm:py-10 border-t border-slate-200/60 dark:border-slate-800/40 bg-white/30 dark:bg-slate-900/30 backdrop-blur-sm">
+        <div class="max-w-3xl mx-auto px-4 mb-20">
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <div class="w-5 h-5 rounded-md bg-gradient-to-tr from-yellow-400 to-orange-500 flex items-center justify-center">
+                    <i data-lucide="zap" class="w-3 h-3 text-white"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">ЕнергоМонітор</p>
+                <span class="bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">Demo</span>
+            </div>
+            <p class="text-[10px] text-slate-400/80">Оновлено: <time id="last-update" class="font-mono font-semibold">--:--:--</time></p>
+        </div>
+    </footer>
+
+<script>
+    // ==========================================
+    // ── DEMO CONFIG ──
+    // ==========================================
+    const STORE_KEYS = {
+        accounts: 'demo_esvitlo_accounts',
+        active: 'demo_esvitlo_active_account',
+        cachePrefix: 'demo_esvitlo_cache_'
+    };
+
+    let timerInterval = null;
+    let currentData = null;
+    let activeAccountId = null;
+    let currentDemoMode = 'auto'; // auto | power-on | power-off | no-outages
+
+    // ==========================================
+    // ── MOCK ENCRYPTION (no real crypto needed) ──
+    // ==========================================
+    async function encrypt(t) { return 'D:' + btoa(unescape(encodeURIComponent(t))); }
+    async function decrypt(t) { return t.startsWith('D:') ? decodeURIComponent(escape(atob(t.slice(2)))) : t; }
+
+    // ==========================================
+    // ── MULTI-ACCOUNT STORAGE (ISOLATED) ──
+    // ==========================================
+    function generateAccountId() { return 'acc_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 4); }
+    function getAllAccountsRaw() { try { return JSON.parse(localStorage.getItem(STORE_KEYS.accounts)) || []; } catch { return []; } }
+    function saveAllAccountsRaw(accounts) { localStorage.setItem(STORE_KEYS.accounts, JSON.stringify(accounts)); }
+
+    async function getAllAccounts() {
+        const raw = getAllAccountsRaw();
+        const out = [];
+        for (const acc of raw) {
+            const pw = await decrypt(acc.password);
+            if (pw) out.push({ id: acc.id, label: acc.label, email: acc.email, password: pw, region: acc.region });
+        }
+        return out;
+    }
+
+    async function addAccount(label, email, password, region) {
+        const id = generateAccountId();
+        const raw = getAllAccountsRaw();
+        raw.push({ id, label, email, password: await encrypt(password), region });
+        saveAllAccountsRaw(raw);
+        return id;
+    }
+
+    function removeAccount(id) {
+        const raw = getAllAccountsRaw().filter(a => a.id !== id);
+        saveAllAccountsRaw(raw);
+        localStorage.removeItem(STORE_KEYS.cachePrefix + id);
+        if (getActiveAccountId() === id) setActiveAccountId(raw.length > 0 ? raw[0].id : null);
+    }
+
+    function getActiveAccountId() { return localStorage.getItem(STORE_KEYS.active) || null; }
+    function setActiveAccountId(id) { if (id) localStorage.setItem(STORE_KEYS.active, id); else localStorage.removeItem(STORE_KEYS.active); activeAccountId = id; }
+
+    async function getActiveAccount() {
+        const id = getActiveAccountId();
+        if (!id) return null;
+        return (await getAllAccounts()).find(a => a.id === id) || null;
+    }
+
+    // ==========================================
+    // ── UTILITIES ──
+    // ==========================================
+    function escapeHtml(t) { const d = document.createElement('div'); d.textContent = String(t); return d.innerHTML; }
+    function safeSetText(el, t) { if (el) el.textContent = t ?? ''; }
+    function createElement(tag, attrs = {}, children = null) {
+        const el = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+            if (k === 'className') el.className = v;
+            else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+            else el.setAttribute(k, v);
+        }
+        if (children !== null) {
+            if (Array.isArray(children)) children.forEach(c => { if (typeof c === 'string') el.appendChild(document.createTextNode(c)); else if (c instanceof HTMLElement) el.appendChild(c); });
+            else if (typeof children === 'string') el.textContent = children;
+            else if (children instanceof HTMLElement) el.appendChild(children);
+        }
+        return el;
+    }
+    function createIcon(name, cls = '') { return createElement('i', { 'data-lucide': name, className: cls }); }
+    
+    // [EN] Helper for safe icon updates / [UK] Хелпер для безпечного оновлення іконок (багфікс SVG)
+    function updateLucideIcon(id, newIconName, extraClasses = '') {
+        const currentIcon = document.getElementById(id);
+        if (currentIcon) {
+            const newIcon = document.createElement('i');
+            newIcon.id = id;
+            newIcon.className = extraClasses;
+            newIcon.setAttribute('data-lucide', newIconName);
+            currentIcon.replaceWith(newIcon);
+        }
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function formatD(d) { return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}`; }
+    function getTodayKey() { return formatD(new Date()); }
+
+    function showNotification(message, type = 'info', duration = 3000) {
+        const container = document.getElementById('notification-container');
+        const colors = {
+            'success': 'bg-emerald-50/95 dark:bg-emerald-900/90 border-emerald-200/80 text-emerald-700 dark:text-emerald-300',
+            'error':   'bg-red-50/95 dark:bg-red-900/90 border-red-200/80 text-red-700 dark:text-red-300',
+            'warning': 'bg-amber-50/95 dark:bg-amber-900/90 border-amber-200/80 text-amber-700 dark:text-amber-300',
+            'info':    'bg-blue-50/95 dark:bg-blue-900/90 border-blue-200/80 text-blue-700 dark:text-blue-300'
+        };
+        const icons = { 'success': 'check-circle', 'error': 'x-circle', 'warning': 'alert-triangle', 'info': 'info' };
+        const notif = createElement('div', { className: `${colors[type]} backdrop-blur-xl px-4 py-3.5 rounded-2xl shadow-xl border notification-enter flex items-center gap-3`, role: 'status' });
+        const iw = createElement('div', { className: 'shrink-0' }); iw.appendChild(createIcon(icons[type], 'w-5 h-5')); notif.appendChild(iw);
+        notif.appendChild(createElement('span', { className: 'text-sm font-semibold flex-1' }, escapeHtml(message)));
+        const cb = createElement('button', { className: 'p-1 hover:opacity-70 shrink-0 rounded-lg', onClick: () => notif.remove() });
+        cb.appendChild(createIcon('x', 'w-3.5 h-3.5')); notif.appendChild(cb);
+        container.appendChild(notif);
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        setTimeout(() => { notif.classList.add('notification-exit'); setTimeout(() => notif.remove(), 300); }, duration);
+    }
+
+    // ==========================================
+    // ── MOCK DATA GENERATOR ──
+    // ==========================================
+    function generateMockData(mode) {
+        const now = new Date();
+        const h = now.getHours();
+        const today = formatD(now);
+        const tom = new Date(now); tom.setDate(tom.getDate() + 1);
+        const tomorrow = formatD(tom);
+        const dayAfter = new Date(now); dayAfter.setDate(dayAfter.getDate() + 2);
+
+        // [EN] Generate unique queue and network name per account
+        // [UK] Генеруємо унікальну чергу та назву мережі для кожного акаунта
+        let fakeQueue = '3.1';
+        let fakeFilia = '✨ Демо-Обленерго';
+        if (activeAccountId) {
+            const hash = activeAccountId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            fakeQueue = `${(hash % 6) + 1}.${(hash % 3) + 1}`; 
+            fakeFilia = hash % 2 === 0 ? '🏢 Міські електромережі (Демо)' : '🌳 Обласні електромережі (Демо)';
+        }
+
+        let isCurrentlyOff = false;
+        if (mode === 'power-off') isCurrentlyOff = true;
+        else if (mode === 'power-on' || mode === 'no-outages') isCurrentlyOff = false;
+        else isCurrentlyOff = (h % 4 < 2);
+
+        const gpvToday = [];
+        const gpvTomorrow = [];
+
+        if (mode === 'no-outages') {
+            // [EN] No outages at all / [UK] Графік повністю порожній
+        } else if (isCurrentlyOff) {
+            const startH = h;
+            const startM = Math.max(0, now.getMinutes() - 30);
+            const endH = (h + 2) % 24;
+            gpvToday.push({ start_time: `${pad2(startH)}:${pad2(startM)}`, end_time: `${pad2(endH)}:00`, diff_time: '2 год. 00 хв.' });
+
+            const futureH = (h + 5) % 24;
+            if (futureH > h) {
+                gpvToday.push({ start_time: `${pad2(futureH)}:00`, end_time: `${pad2((futureH + 3) % 24)}:00`, diff_time: '3 год. 00 хв.' });
+            }
+
+            gpvTomorrow.push(
+                { start_time: '06:00', end_time: '10:00', diff_time: '4 год. 00 хв.' },
+                { start_time: '18:00', end_time: '22:00', diff_time: '4 год. 00 хв.' }
+            );
+        } else {
+            const nextH = (h + 2) % 24;
+            if (nextH > h) {
+                gpvToday.push({ start_time: `${pad2(nextH)}:00`, end_time: `${pad2((nextH + 3) % 24)}:00`, diff_time: '3 год. 00 хв.' });
+            }
+
+            if (h >= 6) {
+                gpvToday.unshift({ start_time: '02:00', end_time: '05:00', diff_time: '3 год. 00 хв.' });
+            }
+
+            gpvTomorrow.push(
+                { start_time: '08:00', end_time: '12:00', diff_time: '4 год. 00 хв.' },
+                { start_time: '16:00', end_time: '20:00', diff_time: '4 год. 00 хв.' }
+            );
+        }
+
+        const result = {
+            provider: 'demo',
+            queue: fakeQueue, 
+            message: '⚠️ Це ДЕМО-РЕЖИМ. Дані згенеровано для демонстрації інтерфейсу. Підключення до серверів обленерго відсутнє.',
+            filia: fakeFilia, 
+            disconnections: {
+                // [UK] Приховуємо планові роботи у режимі "Без відключень"
+                planned: mode === 'no-outages' ? [] : [
+                    {
+                        acc_begin: `${formatD(dayAfter)}, 09:00`,
+                        accend_plan: `${formatD(dayAfter)}, 17:00`,
+                        typeid: 'Капітальний ремонт лінії електропередач'
+                    }
+                ],
+                current: [],
+                gpv_schedule: gpvToday,
+                gpv_tomorrow: mode === 'no-outages' ? [] : gpvTomorrow,
+                date_tomorrow: tomorrow
+            }
+        };
+
+        if (mode === 'power-off' || (mode === 'auto' && h % 6 === 0)) {
+            result.disconnections.current.push({
+                acc_begin: `${today}, ${pad2(Math.max(0, h - 1))}:30`,
+                accend_plan: `${today}, ${pad2(h + 1)}:30`,
+                typeid: 'Аварійне відключення — пошкодження кабельної лінії'
+            });
+        }
+
+        return result;
+    }
+
+    // ==========================================
+    // ── UI INTERACTIONS ──
+    // ==========================================
+    function toggleAccountDropdown() {
+        const dd = document.getElementById('account-dropdown');
+        if (dd.classList.contains('open')) { dd.classList.remove('open'); }
+        else { renderAccountDropdown(); dd.classList.add('open'); }
+    }
+    function closeAccountDropdown() { document.getElementById('account-dropdown')?.classList.remove('open'); }
+    document.addEventListener('click', (e) => { if (!document.getElementById('account-switcher-container')?.contains(e.target)) closeAccountDropdown(); });
+
+    async function renderAccountDropdown() {
+        const list = document.getElementById('account-dropdown-list');
+        const accounts = await getAllAccounts();
+        list.innerHTML = '';
+        if (!accounts.length) { list.innerHTML = '<p class="px-4 py-3 text-sm text-slate-500">Немає адрес</p>'; return; }
+
+        accounts.forEach(acc => {
+            const isActive = acc.id === activeAccountId;
+            const item = createElement('button', {
+                className: `w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-all ${isActive ? 'bg-orange-50/80 dark:bg-orange-900/15' : ''}`,
+                onClick: () => { switchAccount(acc.id); closeAccountDropdown(); }
+            });
+            const iw = createElement('div', { className: `p-2 rounded-xl ${isActive ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-700 text-slate-400'}` });
+            iw.appendChild(createIcon('home', 'w-3.5 h-3.5')); item.appendChild(iw);
+            const tw = createElement('div', { className: 'flex-1 min-w-0' });
+            tw.appendChild(createElement('p', { className: `text-sm font-semibold truncate ${isActive ? 'text-orange-700 dark:text-orange-400' : 'text-slate-700 dark:text-white'}` }, acc.label));
+            tw.appendChild(createElement('p', { className: 'text-xs text-slate-400 truncate' }, acc.email));
+            item.appendChild(tw);
+            if (isActive) item.appendChild(createIcon('check', 'w-4 h-4 text-orange-500 shrink-0'));
+            list.appendChild(item);
+        });
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    async function switchAccount(id) {
+        if (id === activeAccountId) return;
+        setActiveAccountId(id);
+        const acc = await getActiveAccount();
+        if (acc) { updateAccountUI(acc); refresh(); showNotification(`Перемкнуто: ${acc.label}`, 'success', 2000); }
+    }
+
+    function updateAccountUI(acc) {
+        safeSetText(document.getElementById('current-account-label'), acc.label);
+        safeSetText(document.getElementById('hero-account-label'), acc.label);
+    }
+
+    function openAccountsModal() { closeAccountDropdown(); document.getElementById('accounts-modal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; renderAccountsList(); hideAddAccountForm(); }
+    function closeAccountsModal() { document.getElementById('accounts-modal').classList.add('hidden'); document.body.style.overflow = ''; }
+
+    async function renderAccountsList() {
+        const list = document.getElementById('accounts-list');
+        const accounts = await getAllAccounts();
+        list.innerHTML = '';
+        if (!accounts.length) { list.innerHTML = '<div class="text-center py-10"><p class="text-sm text-slate-400">Немає збережених адрес</p></div>'; return; }
+
+        accounts.forEach(acc => {
+            const isActive = acc.id === activeAccountId;
+            const card = createElement('div', { className: `p-4 rounded-2xl border transition-all ${isActive ? 'border-orange-200/80 bg-orange-50/50 dark:bg-orange-900/10' : 'border-slate-100 dark:border-slate-800 bg-white/60 dark:bg-slate-800/30'}` });
+            const row = createElement('div', { className: 'flex items-center gap-3' });
+            const iw = createElement('div', { className: `p-2.5 rounded-xl ${isActive ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-400'}` });
+            iw.appendChild(createIcon('home', 'w-4 h-4')); row.appendChild(iw);
+            const tw = createElement('div', { className: 'flex-1 min-w-0' });
+            const lr = createElement('div', { className: 'flex items-center gap-2' });
+            lr.appendChild(createElement('p', { className: 'text-sm font-bold text-slate-800 dark:text-white truncate' }, acc.label));
+            if (isActive) lr.appendChild(createElement('span', { className: 'text-[9px] font-bold uppercase text-orange-600 bg-orange-100 dark:bg-orange-900/40 px-1.5 py-0.5 rounded-md' }, 'Активна'));
+            tw.appendChild(lr); tw.appendChild(createElement('p', { className: 'text-xs text-slate-400 mt-0.5' }, acc.email)); row.appendChild(tw);
+            const acts = createElement('div', { className: 'flex items-center gap-0.5' });
+            if (!isActive) {
+                const sb = createElement('button', { className: 'p-2 rounded-xl text-slate-400 hover:text-orange-500 btn-press', onClick: () => { switchAccount(acc.id); closeAccountsModal(); } });
+                sb.appendChild(createIcon('log-in', 'w-4 h-4')); acts.appendChild(sb);
+            }
+            const db = createElement('button', { className: 'p-2 rounded-xl text-slate-400 hover:text-red-500 btn-press', onClick: () => { removeAccount(acc.id); renderAccountsList(); if (!getAllAccountsRaw().length) { closeAccountsModal(); showLoginScreen(); } else showNotification('Видалено', 'success'); } });
+            db.appendChild(createIcon('trash-2', 'w-4 h-4')); acts.appendChild(db);
+            row.appendChild(acts); card.appendChild(row); list.appendChild(card);
+        });
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function showAddAccountForm() { document.getElementById('add-account-btn').classList.add('hidden'); document.getElementById('add-account-form').classList.remove('hidden'); }
+    function hideAddAccountForm() { document.getElementById('add-account-btn').classList.remove('hidden'); document.getElementById('add-account-form').classList.add('hidden'); }
+
+    async function submitAddAccount() {
+        const label = document.getElementById('new-account-label').value.trim() || 'Нова адреса';
+        const email = document.getElementById('new-account-email').value.trim() || 'demo@test.com';
+        const id = await addAccount(label, email, 'demo', 'demo');
+        if (!getActiveAccountId()) { setActiveAccountId(id); closeAccountsModal(); showDashboardUI(await getActiveAccount()); refresh(); }
+        else { renderAccountsList(); hideAddAccountForm(); }
+        renderAccountDropdown();
+        showNotification(`"${label}" додано`, 'success');
+    }
+
+    function toggleTheme() { const isDark = document.documentElement.classList.toggle('dark'); localStorage.theme = isDark ? 'dark' : 'light'; }
+
+    // [EN] Fix: Password toggle feature / [UK] Виправлення: Функція показу пароля
+    function togglePassword() {
+        const input = document.getElementById('password-input');
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        updateLucideIcon('eye-icon', isHidden ? 'eye-off' : 'eye', 'w-4 h-4');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // [EN] Switch Demo Mode (Floating Panel) / [UK] Перемикання режимів (Плаваюча панель)
+    function setDemoMode(mode) {
+        currentDemoMode = mode;
+        
+        ['auto', 'power-on', 'power-off', 'no-outages'].forEach(m => {
+            const btnIdPart = m === 'no-outages' ? 'clean' : m === 'power-on' ? 'on' : m === 'power-off' ? 'off' : 'auto';
+            const btn = document.getElementById(`btn-demo-${btnIdPart}`);
+            if(btn) {
+                if(m === mode) {
+                    btn.className = 'flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-white dark:bg-slate-600 shadow-sm text-blue-600 dark:text-blue-400 whitespace-nowrap btn-press';
+                } else {
+                    btn.className = 'flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press';
+                }
+            }
+        });
+        
+        refresh();
+    }
+
+    // ==========================================
+    // ── SCREEN MANAGEMENT ──
+    // ==========================================
+    function showLoginScreen() {
+        document.getElementById('loading-section').classList.add('hidden');
+        document.getElementById('login-section').classList.remove('hidden');
+        document.getElementById('dashboard-section').classList.add('hidden');
+        ['logout-btn', 'refresh-btn', 'header-divider', 'account-switcher-container', 'demo-control-panel'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+        safeSetText(document.getElementById('connection-text'), 'Очікування');
+        document.getElementById('status-dot').className = 'relative inline-flex rounded-full h-2 w-2 bg-slate-300 dark:bg-slate-600 transition-colors';
+    }
+
+    function showDashboardUI(account) {
+        document.getElementById('loading-section').classList.add('hidden');
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('dashboard-section').classList.remove('hidden');
+        ['logout-btn', 'refresh-btn', 'header-divider', 'account-switcher-container', 'demo-control-panel'].forEach(id => document.getElementById(id)?.classList.remove('hidden'));
+
+        safeSetText(document.getElementById('connection-text'), 'Демо');
+        document.getElementById('status-dot').className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-colors';
+
+        if (account) updateAccountUI(account);
+        updateTimestamp();
+    }
+
+    function updateTimestamp() {
+        safeSetText(document.getElementById('last-update'), new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    }
+
+    // ==========================================
+    // ── LOGIN ──
+    // ==========================================
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const label = document.getElementById('login-label').value || 'Дім (Demo)';
+        const email = document.getElementById('email-input').value || 'demo@demo.com';
+        const btn = document.getElementById('login-btn');
+        const btnText = document.getElementById('login-btn-text');
+        const btnLoader = document.getElementById('login-btn-loader');
+
+        btn.disabled = true; safeSetText(btnText, 'Вхід...'); btnLoader.classList.remove('hidden');
+
+        await sleep(1000); // Simulate login delay
+
+        const accountId = await addAccount(label, email, 'demo', 'demo');
+        setActiveAccountId(accountId);
+
+        const account = await getActiveAccount();
+        showDashboardUI(account);
+        refresh();
+        showNotification('Демо-режим активовано! 🎉', 'success');
+
+        btn.disabled = false; safeSetText(btnText, 'Увійти в Демо'); btnLoader.classList.add('hidden');
+    });
+
+    // ==========================================
+    // ── REFRESH & LOGOUT ──
+    // ==========================================
+    async function refresh() {
+        const icon = document.getElementById('refresh-icon');
+        icon?.classList.add('animate-spin');
+
+        await sleep(600); // Simulate network
+
+        const data = generateMockData(currentDemoMode);
+        currentData = data;
+        renderDashboard(data);
+        updateTimestamp();
+
+        icon?.classList.remove('animate-spin');
+    }
+
+    async function logoutCurrentAccount() {
+        const acc = await getActiveAccount();
+        if (acc) removeAccount(acc.id);
+        const remaining = getAllAccountsRaw();
+        if (remaining.length > 0) { setActiveAccountId(remaining[0].id); showDashboardUI(await getActiveAccount()); refresh(); }
+        else { setActiveAccountId(null); showLoginScreen(); }
+        if (timerInterval) clearInterval(timerInterval);
+        showNotification('Вихід виконано', 'info');
+    }
+
+    // ==========================================
+    // ── TIMER ──
+    // ==========================================
+    function startTimer(targetDate) {
+        if (timerInterval) clearInterval(timerInterval);
+        const blocks = document.getElementById('timer-blocks');
+        const special = document.getElementById('timer-special');
+        const daysBlock = document.getElementById('timer-days-block');
+        const daysSep = document.getElementById('timer-days-separator');
+
+        if (!targetDate || isNaN(targetDate.getTime())) {
+            showNoOutages(); return;
+        }
+
+        function update() {
+            const diff = targetDate.getTime() - Date.now();
+            if (diff <= 0) {
+                blocks.classList.add('hidden'); special.classList.remove('hidden');
+                safeSetText(special, 'Зараз!'); special.classList.add('animate-pulse');
+                clearInterval(timerInterval);
+                setTimeout(() => refresh(), 3000);
+                return;
+            }
+            blocks.classList.remove('hidden'); special.classList.add('hidden'); special.classList.remove('animate-pulse');
+            const t = Math.floor(diff / 1000);
+            const days = Math.floor(t / 86400);
+            const hours = Math.floor((t % 86400) / 3600);
+            const mins = Math.floor((t % 3600) / 60);
+            const secs = t % 60;
+
+            if (days > 0) {
+                daysBlock.classList.remove('hidden'); daysBlock.classList.add('flex');
+                daysSep.classList.remove('hidden');
+                safeSetText(document.getElementById('timer-days'), pad2(days));
+            } else {
+                daysBlock.classList.add('hidden'); daysBlock.classList.remove('flex');
+                daysSep.classList.add('hidden');
+            }
+
+            safeSetText(document.getElementById('timer-hours'), pad2(hours));
+            safeSetText(document.getElementById('timer-minutes'), pad2(mins));
+            safeSetText(document.getElementById('timer-seconds'), pad2(secs));
+        }
+        update();
+        timerInterval = setInterval(update, 1000);
+    }
+
+    function showNoOutages() {
+        document.getElementById('timer-blocks').classList.add('hidden');
+        const special = document.getElementById('timer-special');
+        special.classList.remove('hidden', 'animate-pulse');
+        safeSetText(special, '∞');
+        if (timerInterval) clearInterval(timerInterval);
+    }
+
+    // ==========================================
+    // ── DASHBOARD RENDERER ──
+    // ==========================================
+    function renderDashboard(data) {
+        const schedule = {};
+        const todayStr = getTodayKey();
+        const tomDate = new Date(); tomDate.setDate(tomDate.getDate() + 1);
+        const tomorrowStr = formatD(tomDate);
+
+        // Official message
+        const msgBanner = document.getElementById('official-message');
+        if (data.message) {
+            safeSetText(document.getElementById('official-message-text'), data.message);
+            safeSetText(document.getElementById('filia-name'), data.filia || 'Обленерго');
+            msgBanner.classList.remove('hidden');
+        } else { msgBanner.classList.add('hidden'); }
+
+        // GPV today
+        if (data.disconnections.gpv_schedule.length > 0) {
+            schedule[todayStr] = data.disconnections.gpv_schedule.map(i => ({
+                start: i.start_time, end: i.end_time,
+                duration: i.diff_time ? i.diff_time.replace(' 00 хв.', '').trim() : null,
+                reason: 'Стабілізаційні відключення (ГПВ)'
+            }));
+        }
+
+        // GPV tomorrow
+        if (data.disconnections.date_tomorrow) {
+            if (data.disconnections.gpv_tomorrow.length > 0) {
+                schedule[tomorrowStr] = data.disconnections.gpv_tomorrow.map(i => ({
+                    start: i.start_time, end: i.end_time,
+                    duration: i.diff_time ? i.diff_time.replace(' 00 хв.', '').trim() : null,
+                    reason: 'Стабілізаційні відключення (ГПВ)'
+                }));
+            } else {
+                schedule[tomorrowStr] = [{ isFreeDay: true, reason: 'Відключень не заплановано 🎉' }];
+            }
+        }
+
+        // Emergency
+        (data.disconnections.current || []).forEach(item => {
+            const dm = item.acc_begin?.match(/(\d{2}-\d{2}-\d{4})/);
+            const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
+            const em = item.accend_plan?.match(/(\d{2}:\d{2})/);
+            if (dm && sm && em) {
+                if (!schedule[dm[1]]) schedule[dm[1]] = [];
+                schedule[dm[1]].push({ start: sm[1], end: em[1], reason: `🚨 ${item.typeid || 'Аварійне відключення'}`, isEmergency: true });
+            }
+        });
+
+        // Planned
+        (data.disconnections.planned || []).forEach(item => {
+            const dm = item.acc_begin?.match(/(\d{2}-\d{2}-\d{4})/);
+            const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
+            const em = item.accend_plan?.match(/(\d{2}:\d{2})/);
+            if (dm && sm && em) {
+                if (!schedule[dm[1]]) schedule[dm[1]] = [];
+                schedule[dm[1]].push({ start: sm[1], end: em[1], reason: item.typeid || 'Планові роботи' });
+            }
+        });
+
+        // Sort intervals
+        for (const d in schedule) schedule[d].sort((a, b) => { if (a.isFreeDay) return -1; if (b.isFreeDay) return 1; return a.start.localeCompare(b.start); });
+
+        // Queue & Hero
+        safeSetText(document.getElementById('queue-number'), data.queue || '--');
+        const cardBg = document.getElementById('hero-bg');
+        const heroCard = document.getElementById('hero-card');
+        const statusText = document.getElementById('hero-status-text');
+        const timerLabel = document.getElementById('timer-label');
+        cardBg.className = 'absolute inset-0 transition-all duration-1000';
+        heroCard.className = heroCard.className.replace(/glow-\w+/g, '').trim();
+
+        // Find active/next outage
+        const nowMs = Date.now();
+        let active = null, next = null;
+
+        for (const dateKey of Object.keys(schedule)) {
+            const [day, month, year] = dateKey.split('-').map(Number);
+            for (const inv of schedule[dateKey]) {
+                if (inv.isFreeDay) continue;
+                const [sh, sm] = inv.start.split(':').map(Number);
+                const [eh, em] = inv.end.split(':').map(Number);
+                const s = new Date(year, month - 1, day, sh, sm).getTime();
+                let e = new Date(year, month - 1, day, eh, em).getTime();
+                if (e <= s) e += 86400000;
+                if (nowMs >= s && nowMs < e) active = { ...inv, endDate: new Date(e) };
+                if (s > nowMs && (!next || s < next.startDate.getTime())) next = { ...inv, startDate: new Date(s) };
+            }
+        }
+
+        // [EN] Safe Icon update / [UK] Безпечне оновлення іконок
+        if (active) {
+            cardBg.classList.add('bg-gradient-to-br', 'from-[#dc2626]', 'via-[#ef4444]', 'to-[#f97316]');
+            heroCard.classList.add('glow-red');
+            updateLucideIcon('hero-icon', 'power-off', 'w-3.5 h-3.5');
+            safeSetText(statusText, 'Світла немає'); safeSetText(timerLabel, 'до включення');
+            startTimer(active.endDate);
+        } else {
+            cardBg.classList.add('bg-gradient-to-br', 'from-[#059669]', 'via-[#10b981]', 'to-[#34d399]');
+            heroCard.classList.add('glow-green');
+            updateLucideIcon('hero-icon', 'zap', 'w-3.5 h-3.5');
+            safeSetText(statusText, 'Світло є');
+            if (next) { safeSetText(timerLabel, 'до відключення'); startTimer(next.startDate); }
+            else { safeSetText(timerLabel, 'відключень не заплановано'); showNoOutages(); }
+        }
+
+        // Render schedule cards
+        const container = document.getElementById('planned-list');
+        container.innerHTML = '';
+
+        if (!Object.keys(schedule).length) {
+            container.appendChild(createElement('div', { className: 'glass-strong rounded-3xl p-10 text-center border-2 border-dashed border-slate-200 dark:border-slate-700/50' }, [
+                createElement('h3', { className: 'text-lg font-bold text-slate-600 dark:text-slate-400' }, 'Графік чистий'),
+                createElement('p', { className: 'text-sm text-slate-400 mt-1' }, 'Відключень не заплановано')
+            ]));
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            return;
+        }
+
+        container.appendChild(createElement('div', { className: 'absolute left-[27px] sm:left-[29px] top-6 bottom-6 w-0.5 timeline-line rounded-full z-0' }));
+
+        const sortedDates = Object.keys(schedule).sort((a, b) => {
+            const [dA,mA,yA] = a.split('-').map(Number);
+            const [dB,mB,yB] = b.split('-').map(Number);
+            return new Date(yA, mA-1, dA) - new Date(yB, mB-1, dB);
+        });
+
+        sortedDates.forEach((dateKey, idx) => {
+            const intervals = schedule[dateKey];
+            if (!intervals.length) return;
+            const isToday = dateKey === todayStr;
+
+            const group = createElement('div', { className: 'relative z-10' });
+
+            // Header
+            const header = createElement('div', { className: 'flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4' });
+            const dotClass = isToday
+                ? 'w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg flex items-center justify-center font-bold text-white text-xs'
+                : 'w-11 h-11 mx-auto rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 flex items-center justify-center font-bold text-slate-400 text-xs';
+            header.appendChild(createElement('div', { className: 'w-14 sm:w-[58px] text-center shrink-0' }, [
+                createElement('div', { className: dotClass }, String(idx + 1))
+            ]));
+            header.appendChild(createElement('h4', { className: `text-sm font-bold uppercase tracking-widest ${isToday ? 'text-orange-600 dark:text-orange-400' : 'text-slate-400'} bg-slate-100/80 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg` }, formatDateHeader(dateKey)));
+            group.appendChild(header);
+
+            // Cards
+            const cardsDiv = createElement('div', { className: 'space-y-2.5 pl-[58px] sm:pl-[74px] pr-1' });
+
+            intervals.forEach(inv => {
+                if (inv.isFreeDay) {
+                    const card = createElement('div', { className: 'schedule-card bg-emerald-50/80 dark:bg-emerald-900/10 border border-emerald-200/60 dark:border-emerald-500/20 p-4 rounded-2xl' });
+                    const row = createElement('div', { className: 'flex items-center gap-3' });
+                    row.appendChild(createElement('div', { className: 'p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-800/40 shrink-0' }, [createIcon('sun', 'w-5 h-5 text-emerald-500')]));
+                    row.appendChild(createElement('p', { className: 'font-bold text-emerald-700 dark:text-emerald-300 text-sm' }, inv.reason));
+                    card.appendChild(row); cardsDiv.appendChild(card); return;
+                }
+
+                const [day, month, year] = dateKey.split('-').map(Number);
+                const [sh, sm] = inv.start.split(':').map(Number);
+                const [eh, em] = inv.end.split(':').map(Number);
+                const s = new Date(year, month-1, day, sh, sm).getTime();
+                let e = new Date(year, month-1, day, eh, em).getTime();
+                if (e <= s) e += 86400000;
+                const isAct = nowMs >= s && nowMs < e;
+                const isPast = nowMs >= e;
+
+                let cardClass = 'schedule-card bg-white/80 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/60 shadow-sm';
+                let timeClass = 'text-slate-800 dark:text-slate-200';
+                let iconColor = 'text-slate-400';
+                let typeIcon = 'clock';
+
+                if (isPast) cardClass += ' opacity-40';
+                else if (inv.isEmergency) {
+                    cardClass = 'schedule-card bg-red-50/80 dark:bg-red-900/10 border border-red-200/60 ring-1 ring-red-200/60 shadow-sm';
+                    timeClass = 'text-red-700 dark:text-red-400'; iconColor = 'text-red-500'; typeIcon = 'alert-octagon';
+                } else if (isAct) {
+                    cardClass = 'schedule-card bg-orange-50/80 dark:bg-orange-900/10 border border-orange-200/60 ring-1 ring-orange-200/60 shadow-md';
+                    timeClass = 'text-orange-700 dark:text-orange-400'; iconColor = 'text-orange-500'; typeIcon = 'power-off';
+                }
+
+                const card = createElement('div', { className: `${cardClass} p-4 rounded-2xl` });
+                const content = createElement('div', { className: 'flex items-start gap-3 sm:gap-4' });
+                const iconBg = isPast ? 'bg-slate-50 dark:bg-slate-800' : isAct ? 'bg-orange-100/80 dark:bg-orange-900/30' : inv.isEmergency ? 'bg-red-100/80 dark:bg-red-900/30' : 'bg-slate-50 dark:bg-slate-800/60';
+                content.appendChild(createElement('div', { className: `mt-0.5 p-2 rounded-xl ${iconBg} shrink-0` }, [createIcon(typeIcon, `w-4 h-4 ${iconColor}`)]));
+
+                const textW = createElement('div', { className: 'flex-1 min-w-0' });
+                const timeRow = createElement('div', { className: 'flex flex-wrap justify-between items-center gap-2' });
+                const timeWrap = createElement('div', { className: 'flex items-center gap-2 flex-wrap' });
+                const timeEl = createElement('div', { className: `font-bold text-base sm:text-lg ${timeClass} tracking-tight` });
+                timeEl.appendChild(document.createTextNode(inv.start));
+                timeEl.appendChild(createElement('span', { className: 'text-slate-300 dark:text-slate-600 px-1.5 font-normal' }, '→'));
+                timeEl.appendChild(document.createTextNode(inv.end));
+                timeWrap.appendChild(timeEl);
+                if (inv.duration) timeWrap.appendChild(createElement('span', { className: 'text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md' }, inv.duration));
+                timeRow.appendChild(timeWrap);
+                if (isAct) timeRow.appendChild(createElement('span', { className: 'animate-pulse bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase shrink-0' }, '● Зараз'));
+                textW.appendChild(timeRow);
+                textW.appendChild(createElement('p', { className: 'text-xs text-slate-400 mt-1.5 leading-relaxed' }, inv.reason));
+                content.appendChild(textW);
+                card.appendChild(content); cardsDiv.appendChild(card);
+            });
+
+            group.appendChild(cardsDiv); container.appendChild(group);
+        });
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // ==========================================
+    // ── INIT ──
+    // ==========================================
+    async function init() {
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        await sleep(800); // Simulate loading
+
+        const accounts = getAllAccountsRaw();
+        let activeId = getActiveAccountId();
+        if (!activeId && accounts.length > 0) { activeId = accounts[0].id; setActiveAccountId(activeId); }
+        activeAccountId = activeId;
+
+        if (!activeId || accounts.length === 0) {
+            showLoginScreen();
+            return;
+        }
+
+        const account = await getActiveAccount();
+        if (!account) { showLoginScreen(); return; }
+
+        showDashboardUI(account);
+        refresh();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

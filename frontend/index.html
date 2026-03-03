@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="uk" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>ЕнергоМонітор | Моніторинг відключень світла</title>
+    <meta name="description" content="Моніторинг відключень електроенергії в реальному часі для України">
+    
+    <link rel="manifest" href="icons/site.webmanifest">
+    <meta name="theme-color" content="#f97316">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ЕнергоМонітор">
+    
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"></noscript>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    animation: {
+                        'float': 'float 8s ease-in-out infinite',
+                        'float-delayed': 'float 8s ease-in-out 3s infinite',
+                        'gradient': 'gradient 6s ease infinite',
+                        'shimmer': 'shimmer 2s ease-in-out infinite',
+                        'scale-in': 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0) scale(1)' }, '50%': { transform: 'translateY(-20px) scale(1.02)' } },
+                        gradient: { '0%, 100%': { backgroundPosition: '0% 50%' }, '50%': { backgroundPosition: '100% 50%' } },
+                        shimmer: { '0%': { opacity: 0.5 }, '50%': { opacity: 1 }, '100%': { opacity: 0.5 } },
+                        scaleIn: { from: { opacity: 0, transform: 'scale(0.95)' }, to: { opacity: 1, transform: 'scale(1)' } },
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* [EN] Base styles / [UK] Базові стилі */
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* [EN] Scrollbar styling / [UK] Стилізація скролбару */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: rgba(156, 163, 175, 0.4); border-radius: 20px; }
+        .dark ::-webkit-scrollbar-thumb { background-color: rgba(55, 65, 81, 0.6); }
+
+        /* [EN] Glassmorphism effects / [UK] Ефекти матового скла */
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .glass-strong {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(24px) saturate(200%);
+            -webkit-backdrop-filter: blur(24px) saturate(200%);
+            box-shadow: 0 4px 24px -4px rgba(0,0,0,0.08), 0 0 0 1px rgba(255,255,255,0.8);
+        }
+        .dark .glass-strong {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(24px) saturate(200%);
+            -webkit-backdrop-filter: blur(24px) saturate(200%);
+            box-shadow: 0 4px 24px -4px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        /* [EN] Animations / [UK] Анімації */
+        .fade-in-up {
+            animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0; transform: translateY(24px);
+        }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        .stagger-1 { animation-delay: 0.05s; }
+        .stagger-2 { animation-delay: 0.1s; }
+        .stagger-3 { animation-delay: 0.15s; }
+        .stagger-4 { animation-delay: 0.2s; }
+
+        .timer-pulse { animation: timerPulse 1.2s ease-in-out infinite; }
+        @keyframes timerPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        /* [EN] Modals / [UK] Модальні вікна */
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .modal-enter { animation: modalEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes modalEnter {
+            from { opacity: 0; transform: scale(0.92) translateY(16px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* [EN] Notifications / [UK] Сповіщення */
+        .notification-enter { animation: notifEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .notification-exit { animation: notifExit 0.3s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+        @keyframes notifEnter { from { opacity: 0; transform: translateX(100%) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+        @keyframes notifExit { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(100%) scale(0.9); } }
+
+        /* [EN] Settings Tabs / [UK] Вкладки налаштувань */
+        .settings-tab-content { display: none; }
+        .settings-tab-content.active { display: block; animation: tabFade 0.25s ease forwards; }
+        @keyframes tabFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .settings-tab-btn { position: relative; }
+        .settings-tab-btn.active::after {
+            content: ''; position: absolute; bottom: -1px; left: 20%; right: 20%;
+            height: 2.5px; background: linear-gradient(90deg, #f97316, #eab308); border-radius: 4px;
+        }
+
+        /* [EN] Dropdowns / [UK] Випадаючі списки */
+        .account-dropdown { display: none; }
+        .account-dropdown.open { display: block; animation: dropFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes dropFade { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        /* [EN] Interactive Elements / [UK] Інтерактивні елементи */
+        button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+            outline: 2px solid #f97316; outline-offset: 2px; border-radius: 8px;
+        }
+
+        .timer-block, .schedule-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .timer-block:hover, .schedule-card:hover { transform: translateY(-2px); }
+        .timer-block:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+
+        .input-field { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        .input-field:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15); }
+
+        .btn-press { transition: transform 0.1s ease, box-shadow 0.15s ease; }
+        .btn-press:active { transform: scale(0.97); }
+
+        /* [EN] Visual Enhancements / [UK] Візуальні покращення */
+        .gradient-text {
+            background: linear-gradient(135deg, #f97316, #eab308);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-pattern {
+            background-image: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%),
+                              radial-gradient(circle at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 70%);
+        }
+
+        .glow-green { box-shadow: 0 0 40px -8px rgba(16, 185, 129, 0.4); }
+        .glow-red { box-shadow: 0 0 40px -8px rgba(239, 68, 68, 0.4); }
+        .glow-orange { box-shadow: 0 0 40px -8px rgba(249, 115, 22, 0.5); }
+
+        .timeline-line { background: linear-gradient(180deg, #e2e8f0 0%, #e2e8f0 80%, transparent 100%); }
+        .dark .timeline-line { background: linear-gradient(180deg, #1e293b 0%, #1e293b 80%, transparent 100%); }
+
+        /* [EN] Safe areas for modern phones / [UK] Безпечні зони для сучасних телефонів (iPhone Notch) */
+        @supports (padding: env(safe-area-inset-top)) {
+            header .glass-strong { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+            footer { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+        }
+
+        /* [EN] Reduced motion support / [UK] Підтримка зменшеного руху */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+            .fade-in-up { opacity: 1 !important; transform: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-white to-orange-50/30 dark:from-[#0a0f1e] dark:via-[#0b1121] dark:to-[#0d1528] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-500">
+
+    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div class="absolute top-[-15%] left-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-blue-400/15 to-cyan-300/10 dark:from-blue-600/8 dark:to-cyan-500/5 rounded-full blur-[100px] animate-float"></div>
+        <div class="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-orange-400/15 to-yellow-300/10 dark:from-orange-600/8 dark:to-yellow-500/5 rounded-full blur-[100px] animate-float-delayed"></div>
+        <div class="absolute top-[40%] left-[50%] -translate-x-1/2 w-[30%] h-[30%] bg-gradient-to-br from-purple-400/8 to-pink-300/5 dark:from-purple-600/5 dark:to-pink-500/3 rounded-full blur-[80px] animate-float" style="animation-delay:-4s"></div>
+    </div>
+
+    <div id="offline-banner" class="hidden fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-auto z-[150]" role="status" aria-live="polite">
+        <div class="glass-strong bg-amber-50/95 dark:bg-amber-900/90 border border-amber-200/80 dark:border-amber-700/60 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3">
+            <div class="p-2 rounded-xl bg-amber-100 dark:bg-amber-800/50">
+                <i data-lucide="wifi-off" class="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true"></i>
+            </div>
+            <div>
+                <span class="text-sm font-semibold text-amber-700 dark:text-amber-300">Офлайн режим</span>
+                <p class="text-xs text-amber-600/80 dark:text-amber-400/80" id="offline-cache-age"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification-container" class="fixed top-20 sm:top-4 right-3 sm:right-4 z-[200] flex flex-col gap-2 max-w-[calc(100vw-1.5rem)] sm:max-w-sm" role="region" aria-label="Сповіщення" aria-live="polite"></div>
+
+    <div id="accounts-modal" class="fixed inset-0 z-[100] hidden" role="dialog" aria-modal="true" aria-labelledby="accounts-title">
+        <div class="modal-backdrop absolute inset-0" onclick="closeAccountsModal()" aria-hidden="true"></div>
+        <div class="relative min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="modal-enter glass-strong rounded-t-[2rem] sm:rounded-3xl shadow-2xl w-full sm:max-w-md relative overflow-hidden max-h-[85vh] sm:max-h-[90vh] flex flex-col">
+                
+                <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mt-3 sm:hidden" aria-hidden="true"></div>
+
+                <div class="flex items-center justify-between px-6 pt-5 pb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 shadow-lg shadow-blue-500/20">
+                            <i data-lucide="users" class="w-5 h-5 text-white" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h2 id="accounts-title" class="text-lg font-bold text-slate-800 dark:text-white">Мої адреси</h2>
+                            <p class="text-xs text-slate-500">Керуйте збереженими адресами</p>
+                        </div>
+                    </div>
+                    <button onclick="closeAccountsModal()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-all btn-press" aria-label="Закрити">
+                        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="px-6 pb-4 overflow-y-auto flex-1">
+                    <div id="accounts-list" class="space-y-2.5"></div>
+                </div>
+
+                <div class="px-6 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800/50">
+                    <button onclick="showAddAccountForm()" id="add-account-btn"
+                        class="w-full py-3.5 px-4 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-500 rounded-2xl text-slate-400 hover:text-orange-600 dark:hover:text-orange-400 font-semibold transition-all flex items-center justify-center gap-2 btn-press">
+                        <i data-lucide="plus-circle" class="w-5 h-5" aria-hidden="true"></i>
+                        Додати адресу
+                    </button>
+                </div>
+
+                <div id="add-account-form" class="hidden px-6 pb-6">
+                    <div class="bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-5 space-y-4 border border-slate-100 dark:border-slate-700/50">
+                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4 text-orange-500" aria-hidden="true"></i>
+                            Нова адреса
+                        </h3>
+                        <div>
+                            <label for="new-account-label" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Назва</label>
+                            <input type="text" id="new-account-label"
+                                class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm"
+                                placeholder="Дім, Батьки, Офіс...">
+                        </div>
+                        <div>
+                            <label for="new-account-email" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Логін</label>
+                            <input type="text" id="new-account-email"
+                                class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm"
+                                placeholder="Email або телефон">
+                        </div>
+                        <div>
+                            <label for="new-account-password" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Пароль</label>
+                            <input type="password" id="new-account-password"
+                                class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm"
+                                placeholder="••••••••">
+                        </div>
+                        <div>
+                            <label for="new-account-region" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Область</label>
+                            <select id="new-account-region"
+                                class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm">
+                                <option value="" disabled selected>Завантаження...</option>
+                            </select>
+                        </div>
+                        <div id="add-account-error" class="hidden text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-4 py-2.5 rounded-xl border border-red-100 dark:border-red-800/50"></div>
+                        <div class="flex gap-3 pt-1">
+                            <button onclick="hideAddAccountForm()"
+                                class="flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 font-semibold rounded-xl transition-all text-sm btn-press">
+                                Скасувати
+                            </button>
+                            <button onclick="submitAddAccount()" id="submit-add-account-btn"
+                                class="flex-1 py-3 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl shadow-lg shadow-orange-500/25 transition-all text-sm flex items-center justify-center gap-2 btn-press">
+                                <span>Додати</span>
+                                <i data-lucide="loader" class="w-4 h-4 animate-spin hidden" id="add-account-loader" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="fixed inset-0 z-[100] hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-backdrop absolute inset-0" onclick="closeSettings()" aria-hidden="true"></div>
+        <div class="relative min-h-screen flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="modal-enter glass-strong rounded-t-[2rem] sm:rounded-3xl shadow-2xl w-full sm:max-w-md relative overflow-hidden max-h-[85vh] sm:max-h-[90vh] flex flex-col">
+                <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mt-3 sm:hidden" aria-hidden="true"></div>
+
+                <div class="flex items-center justify-between px-6 pt-5 pb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            <i data-lucide="settings" class="w-5 h-5 text-slate-600 dark:text-slate-400" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h2 id="settings-title" class="text-lg font-bold text-slate-800 dark:text-white">Налаштування</h2>
+                            <p class="text-xs text-slate-500">Налаштуйте під себе</p>
+                        </div>
+                    </div>
+                    <button onclick="closeSettings()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-all btn-press" aria-label="Закрити">
+                        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="flex px-6 border-b border-slate-100 dark:border-slate-800" role="tablist">
+                    <button class="settings-tab-btn active px-5 py-3 text-sm font-semibold text-orange-600 dark:text-orange-400"
+                        role="tab" aria-selected="true" aria-controls="tab-general" id="tab-btn-general" onclick="switchSettingsTab('general')">
+                        <span class="flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4" aria-hidden="true"></i>Загальне</span>
+                    </button>
+                    <button class="settings-tab-btn px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                        role="tab" aria-selected="false" aria-controls="tab-api" id="tab-btn-api" onclick="switchSettingsTab('api')">
+                        <span class="flex items-center gap-2"><i data-lucide="server" class="w-4 h-4" aria-hidden="true"></i>API</span>
+                    </button>
+                </div>
+
+                <div class="px-6 py-5 overflow-y-auto flex-1">
+                    
+                    <div id="tab-general" class="settings-tab-content active" role="tabpanel">
+                        <div class="space-y-5">
+                            <div>
+                                <label for="refresh-interval-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Інтервал оновлення</label>
+                                <select id="refresh-interval-select"
+                                    class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm">
+                                    <option value="manual">🖐️ Тільки вручну</option>
+                                    <option value="1min">⚡ Кожну хвилину</option>
+                                    <option value="5min" selected>✅ Кожні 5 хвилин</option>
+                                    <option value="15min">🕐 Кожні 15 хвилин</option>
+                                    <option value="30min">🕑 Кожні 30 хвилин</option>
+                                    <option value="1hour">🕐 Кожну годину</option>
+                                </select>
+                            </div>
+                            
+                            <div id="usage-estimator" class="bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-slate-800/60 dark:to-slate-800/30 rounded-2xl p-4 border border-slate-100 dark:border-slate-700/50">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Витрата запитів</span>
+                                    <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-1 rounded-full" id="usage-percent">0.3%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 mb-2.5 overflow-hidden">
+                                    <div id="usage-bar" class="bg-gradient-to-r from-emerald-400 to-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0.3%"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] text-slate-400">
+                                    <span id="usage-daily">~288 запитів/день</span>
+                                    <span>ліміт: 100,000/день</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-api" class="settings-tab-content" role="tabpanel">
+                        <div class="space-y-4">
+                            <p class="text-xs text-slate-500 leading-relaxed">Використовуйте власний Cloudflare Worker для безпеки та стабільності.</p>
+                            
+                            <div class="space-y-2.5" role="radiogroup">
+                                <label class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all">
+                                    <input type="radio" name="api-type" value="default" id="api-default" checked class="w-4 h-4 text-orange-500 focus:ring-orange-500" onchange="toggleCustomApi()">
+                                    <div class="flex-1">
+                                        <span class="font-semibold text-slate-800 dark:text-white text-sm">Стандартний</span>
+                                        <p class="text-xs text-slate-500 mt-0.5">Спільний сервер</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 text-[10px] font-bold uppercase bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full">Онлайн</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all">
+                                    <input type="radio" name="api-type" value="custom" id="api-custom" class="w-4 h-4 text-orange-500 focus:ring-orange-500" onchange="toggleCustomApi()">
+                                    <div class="flex-1">
+                                        <span class="font-semibold text-slate-800 dark:text-white text-sm">Власний</span>
+                                        <p class="text-xs text-slate-500 mt-0.5">Свій Worker</p>
+                                    </div>
+                                    <i data-lucide="shield-check" class="w-4 h-4 text-blue-500" aria-hidden="true"></i>
+                                </label>
+                            </div>
+                            
+                            <div id="custom-api-container" class="hidden space-y-3">
+                                <div class="bg-blue-50/60 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 rounded-xl p-4 text-xs text-blue-800 dark:text-blue-300">
+                                    <div class="flex items-center gap-2 font-bold mb-2 text-blue-700 dark:text-blue-400 text-sm">
+                                        <i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i>
+                                        Як створити свій Worker?
+                                    </div>
+                                    <ol class="list-decimal list-inside space-y-1.5 ml-1 opacity-90 marker:text-blue-500/70 leading-relaxed">
+                                        <li>Увійдіть на <a href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" class="underline decoration-blue-400/50 hover:text-blue-600 dark:hover:text-blue-300 font-medium">Cloudflare</a>.</li>
+                                        <li>Створіть Worker у розділі <b>Workers & Pages</b>.</li>
+                                        <li>Скопіюйте <a href="https://github.com/kqlio67/energymonitor" target="_blank" rel="noopener noreferrer" class="underline decoration-blue-400/50 hover:text-blue-600 dark:hover:text-blue-300 font-medium">код з GitHub</a> та вставте його туди.</li>
+                                        <li>Вставте посилання на ваш Worker нижче:</li>
+                                    </ol>
+                                </div>
+
+                                <input type="url" id="custom-api-input"
+                                    class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm font-mono"
+                                    placeholder="https://your-worker.workers.dev/">
+                                <button onclick="testCustomApi()" id="test-api-btn"
+                                    class="w-full py-3 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-sm btn-press">
+                                    <i data-lucide="activity" class="w-4 h-4" id="test-api-icon" aria-hidden="true"></i>
+                                    <span id="test-api-text">Перевірити з'єднання</span>
+                                </button>
+                                <div id="api-test-result" class="hidden" role="status"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 px-6 pb-6 pt-3 border-t border-slate-100 dark:border-slate-800/50">
+                    <button onclick="closeSettings()" class="flex-1 py-3.5 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold rounded-xl transition-all btn-press">Скасувати</button>
+                    <button onclick="saveSettings()" class="flex-1 py-3.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl shadow-lg shadow-orange-500/25 transition-all btn-press">Зберегти</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="fixed top-0 inset-x-0 z-50">
+        <div class="glass-strong mx-auto max-w-3xl md:mt-3 md:rounded-2xl border-b md:border border-white/30 dark:border-white/5">
+            <div class="px-3 sm:px-5 py-2.5 sm:py-3 flex justify-between items-center gap-2">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+                    <div class="relative shrink-0" aria-hidden="true">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-xl blur-md opacity-50"></div>
+                        <div class="relative bg-gradient-to-tr from-yellow-400 to-orange-500 p-2 sm:p-2.5 rounded-xl text-white shadow-lg">
+                            <i data-lucide="zap" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate tracking-tight">ЕнергоМонітор</h1>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                                <span id="ping-dot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 hidden"></span>
+                                <span id="status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-slate-300 dark:bg-slate-600 shrink-0 transition-colors"></span>
+                            </span>
+                            <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate" id="connection-text">Очікування</p>
+                            <span id="custom-api-badge" class="hidden ml-1 px-1.5 py-0.5 text-[8px] sm:text-[9px] font-bold uppercase bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-md shrink-0">API</span>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="flex items-center gap-0.5 sm:gap-1 shrink-0" aria-label="Меню">
+                    
+                    <div id="account-switcher-container" class="relative hidden">
+                        <button onclick="toggleAccountDropdown()" id="account-switcher-btn"
+                            class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-600 dark:text-slate-300 transition-all text-xs sm:text-sm font-medium btn-press">
+                            <i data-lucide="home" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0" aria-hidden="true"></i>
+                            <span id="current-account-label" class="max-w-[50px] sm:max-w-[100px] truncate">Адреса</span>
+                            <i data-lucide="chevron-down" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" aria-hidden="true"></i>
+                        </button>
+                        <div id="account-dropdown" class="account-dropdown absolute right-0 top-full mt-2 w-60 sm:w-72 glass-strong rounded-2xl shadow-2xl overflow-hidden">
+                            <div id="account-dropdown-list" class="py-2 max-h-[280px] overflow-y-auto"></div>
+                            <div class="border-t border-slate-100 dark:border-slate-800 p-2">
+                                <button onclick="openAccountsModal()" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-sm transition-all btn-press">
+                                    <i data-lucide="settings-2" class="w-4 h-4" aria-hidden="true"></i> Керувати адресами
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="refresh(true)" id="refresh-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Оновити">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" id="refresh-icon" aria-hidden="true"></i>
+                    </button>
+                    <button onclick="openSettings()" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Налаштування">
+                        <i data-lucide="settings" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true"></i>
+                    </button>
+                    <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Змінити тему">
+                        <i data-lucide="moon" class="w-4 h-4 sm:w-[18px] sm:h-[18px] hidden dark:block" aria-hidden="true"></i>
+                        <i data-lucide="sun" class="w-4 h-4 sm:w-[18px] sm:h-[18px] block dark:hidden" aria-hidden="true"></i>
+                    </button>
+                    
+                    <div id="header-divider" class="hidden w-px h-5 bg-slate-200 dark:bg-slate-700/60 mx-0.5 sm:mx-1" aria-hidden="true"></div>
+                    
+                    <button onclick="logoutCurrentAccount()" id="logout-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-all btn-press" aria-label="Вийти">
+                        <i data-lucide="log-out" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true"></i>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="relative z-10 max-w-3xl mx-auto px-3 sm:px-4 pt-[72px] sm:pt-24 pb-12 space-y-6 sm:space-y-8">
+
+        <div id="loading-section" class="fade-in-up" role="status">
+            <div class="glass-strong rounded-3xl p-10 sm:p-12 shadow-xl max-w-sm mx-auto text-center">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-500/30 mb-5">
+                    <i data-lucide="loader" class="w-9 h-9 animate-spin" aria-hidden="true"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-800 dark:text-white tracking-tight">Завантаження</h2>
+                <p class="text-sm text-slate-400 mt-2">Перевірка авторизації...</p>
+            </div>
+        </div>
+
+        <div id="login-section" class="fade-in-up hidden">
+            <div class="glass-strong rounded-3xl p-6 sm:p-8 shadow-xl max-w-md mx-auto">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-500/30 mb-5">
+                        <i data-lucide="log-in" class="w-9 h-9" aria-hidden="true"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-800 dark:text-white tracking-tight">Вхід в кабінет</h2>
+                    <p class="text-sm text-slate-400 mt-2">Використовуйте дані від постачальника</p>
+                </div>
+
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="login-label" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Назва адреси</label>
+                        <input type="text" id="login-label"
+                            class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white"
+                            placeholder="Дім, Батьки, Офіс..." value="Дім">
+                    </div>
+                    <div>
+                        <label for="email-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Логін</label>
+                        <input type="text" id="email-input" required autocomplete="username"
+                            class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white"
+                            placeholder="Email або моб. телефон">
+                    </div>
+                    <div>
+                        <label for="password-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Пароль</label>
+                        <div class="relative">
+                            <input type="password" id="password-input" required autocomplete="current-password"
+                                class="input-field w-full px-4 py-3.5 pr-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white"
+                                placeholder="••••••••">
+                            <button type="button" onclick="togglePassword()" id="password-toggle-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
+                                <i data-lucide="eye" id="eye-icon" class="w-4 h-4" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="region-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Область</label>
+                        <select id="region-select" name="region" required
+                            class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white">
+                            <option value="" disabled selected>Завантаження списку...</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2.5 py-1">
+                        <input type="checkbox" id="remember-check" checked class="w-4 h-4 rounded border-slate-300 text-orange-500 focus:ring-orange-500 transition">
+                        <label for="remember-check" class="text-sm text-slate-500 dark:text-slate-400">Запам'ятати адресу</label>
+                    </div>
+
+                    <div id="login-error" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200/80 dark:border-red-800/60 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl text-sm font-medium" role="alert"></div>
+
+                    <button type="submit" id="login-btn"
+                        class="w-full py-4 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl shadow-xl shadow-orange-500/30 transition-all hover:shadow-orange-500/40 btn-press text-base disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span id="login-btn-text">Увійти</span>
+                        <i data-lucide="loader" id="login-btn-loader" class="w-5 h-5 animate-spin hidden inline ml-2" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="error-message" class="hidden fade-in-up" role="alert">
+            <div class="glass-strong bg-red-50/80 dark:bg-red-950/40 border border-red-200/80 dark:border-red-900/60 text-red-700 dark:text-red-300 px-5 py-4 rounded-2xl flex items-start gap-4">
+                <div class="bg-red-100 dark:bg-red-900/50 p-2.5 rounded-xl shrink-0">
+                    <i data-lucide="wifi-off" class="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true"></i>
+                </div>
+                <div class="flex-1">
+                    <span class="font-bold block text-sm mb-0.5">Помилка з'єднання</span>
+                    <p class="text-xs opacity-80 leading-relaxed" id="error-text"></p>
+                    <button onclick="refresh(true)" class="mt-2.5 text-xs font-bold text-red-600 dark:text-red-400 hover:underline underline-offset-2 flex items-center gap-1">
+                        <i data-lucide="refresh-cw" class="w-3 h-3" aria-hidden="true"></i>
+                        Спробувати ще раз
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboard-section" class="hidden space-y-5 sm:space-y-6">
+
+            <div id="hero-card" class="fade-in-up group relative rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-7 md:p-8 text-white shadow-2xl overflow-hidden min-h-[250px] sm:min-h-[280px] flex flex-col items-center justify-center bg-slate-800">
+                <div id="hero-bg" class="absolute inset-0 bg-slate-800 transition-all duration-1000" aria-hidden="true"></div>
+                <div class="absolute inset-0 hero-pattern" aria-hidden="true"></div>
+                <div class="absolute -top-32 -right-32 w-72 h-72 bg-white/10 rounded-full blur-3xl" aria-hidden="true"></div>
+                <div class="absolute -bottom-32 -left-32 w-72 h-72 bg-black/15 rounded-full blur-3xl" aria-hidden="true"></div>
+
+                <div class="relative z-10 flex flex-col items-center justify-center text-center w-full">
+                    
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 mb-2.5 text-white/90">
+                        <i data-lucide="home" class="w-3 h-3" aria-hidden="true"></i>
+                        <span id="hero-account-label" class="text-[11px] font-bold tracking-widest uppercase">—</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-5 flex-wrap justify-center">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10">
+                            <i data-lucide="hash" class="w-3 h-3" aria-hidden="true"></i>
+                            <span class="text-[11px] font-bold tracking-wider uppercase">Черга <span id="queue-number">--</span></span>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 shadow-sm">
+                            <i id="hero-icon" data-lucide="loader" class="w-3.5 h-3.5 animate-spin" aria-hidden="true"></i>
+                            <span id="hero-status-text" class="text-[11px] font-bold tracking-widest uppercase">Завантаження</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-1 relative w-full" role="timer">
+                        <div id="timer-blocks" class="flex items-start justify-center gap-1.5 sm:gap-2.5 md:gap-3">
+                            <div id="timer-days-block" class="hidden flex-col items-center">
+                                <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] md:min-w-[76px] border border-white/10 shadow-lg">
+                                    <span id="timer-days" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
+                                </div>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">днів</span>
+                            </div>
+                            <div id="timer-days-separator" class="hidden text-xl sm:text-2xl md:text-3xl font-bold opacity-30 mt-3 sm:mt-3.5">:</div>
+                            
+                            <div id="timer-hours-block" class="flex flex-col items-center">
+                                <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] md:min-w-[76px] border border-white/10 shadow-lg">
+                                    <span id="timer-hours" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
+                                </div>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">год</span>
+                            </div>
+                            <div id="timer-sep-1" class="text-xl sm:text-2xl md:text-3xl font-bold opacity-30 mt-3 sm:mt-3.5 timer-pulse">:</div>
+                            
+                            <div class="flex flex-col items-center">
+                                <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] md:min-w-[76px] border border-white/10 shadow-lg">
+                                    <span id="timer-minutes" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
+                                </div>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">хв</span>
+                            </div>
+                            <div id="timer-sep-2" class="text-xl sm:text-2xl md:text-3xl font-bold opacity-30 mt-3 sm:mt-3.5 timer-pulse">:</div>
+                            
+                            <div class="flex flex-col items-center">
+                                <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] md:min-w-[76px] border border-white/10 shadow-lg">
+                                    <span id="timer-seconds" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
+                                </div>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">сек</span>
+                            </div>
+                        </div>
+                        
+                        <h2 id="timer-special" class="hidden text-5xl sm:text-6xl md:text-7xl font-black tracking-tight drop-shadow-xl">∞</h2>
+                        <p id="timer-label" class="text-xs sm:text-sm font-medium opacity-70 mt-4 sm:mt-5 tracking-wide">отримання даних...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="official-message" class="hidden fade-in-up stagger-2">
+                <div class="glass-strong rounded-2xl p-4 sm:p-5 border-l-4 border-l-blue-500 shadow-sm">
+                    <div class="flex gap-3 items-start">
+                        <div class="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 shrink-0">
+                            <i data-lucide="info" class="w-4 h-4 text-blue-500" aria-hidden="true"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1" id="filia-name">Обленерго</h4>
+                            <p class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed" id="official-message-text"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="fade-in-up stagger-3">
+                <div id="planned-list" class="space-y-8 relative"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="relative z-10 text-center py-8 sm:py-10 border-t border-slate-200/60 dark:border-slate-800/40 bg-white/30 dark:bg-slate-900/30 backdrop-blur-sm">
+        <div class="max-w-3xl mx-auto px-4">
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <div class="w-5 h-5 rounded-md bg-gradient-to-tr from-yellow-400 to-orange-500 flex items-center justify-center">
+                    <i data-lucide="zap" class="w-3 h-3 text-white" aria-hidden="true"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">ЕнергоМонітор</p>
+            </div>
+            <p class="text-[10px] text-slate-400/80">Оновлено: <time id="last-update" class="font-mono font-semibold">--:--:--</time></p>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // ── CONFIGURATION ──
+        // [EN] App settings and defaults / [UK] Налаштування додатку
+        // ==========================================
+        const DEFAULT_API_URL = "https://energymonitor-api.bn34dvxg-caliber040.workers.dev/";
+        const MAX_RETRIES = 3;
+        const RETRY_DELAY = 1000;
+        const ENCRYPTION_SALT = 'energo-2026';
+        const REFRESH_DEBOUNCE_MS = 2000;
+        
+        const REFRESH_INTERVALS = { 
+            'manual': 0, '1min': 60000, '5min': 300000, '15min': 900000, '30min': 1800000, '1hour': 3600000 
+        };
+        const REFRESH_USAGE = {
+            'manual': { daily: 0, percent: '0' }, '1min': { daily: 1440, percent: '1.4' },
+            '5min': { daily: 288, percent: '0.3' }, '15min': { daily: 96, percent: '0.1' },
+            '30min': { daily: 48, percent: '0.05' }, '1hour': { daily: 24, percent: '0.02' }
+        };
+
+        // ==========================================
+        // ── APPLICATION STATE ──
+        // [EN] Global variables / [UK] Глобальні змінні стану
+        // ==========================================
+        let timerInterval = null;
+        let currentData = null;
+        let isRefreshing = false;
+        let encryptionKey = null;
+        let refreshDebounceTimeout = null;
+        let autoRefreshInterval = null;
+        let activeAccountId = null;
+
+        // ==========================================
+        // ── ENCRYPTION SERVICE (Web Crypto API) ──
+        // [EN] Encrypts user credentials in LocalStorage / [UK] Шифрує паролі в LocalStorage
+        // ==========================================
+        function isEncryptionAvailable() { return !!(window.crypto && window.crypto.subtle); }
+
+        async function getEncryptionKey() {
+            if (encryptionKey) return encryptionKey;
+            if (!isEncryptionAvailable()) return null;
+            try {
+                const encoder = new TextEncoder();
+                const keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(window.location.origin + ENCRYPTION_SALT), 'PBKDF2', false, ['deriveKey']);
+                encryptionKey = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt: encoder.encode(ENCRYPTION_SALT), iterations: 100000, hash: 'SHA-256' },
+                    keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+                );
+                return encryptionKey;
+            } catch { return null; }
+        }
+
+        async function encrypt(text) {
+            const key = await getEncryptionKey();
+            if (!key) return obfuscate(text);
+            try {
+                const encoder = new TextEncoder();
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoder.encode(text));
+                const combined = new Uint8Array(iv.length + encrypted.byteLength);
+                combined.set(iv);
+                combined.set(new Uint8Array(encrypted), iv.length);
+                return 'AES:' + btoa(String.fromCharCode(...combined));
+            } catch { return obfuscate(text); }
+        }
+
+        async function decrypt(encryptedData) {
+            if (!encryptedData) return null;
+            if (encryptedData.startsWith('AES:')) {
+                const key = await getEncryptionKey();
+                if (!key) return null;
+                try {
+                    const combined = Uint8Array.from(atob(encryptedData.slice(4)), c => c.charCodeAt(0));
+                    const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: combined.slice(0, 12) }, key, combined.slice(12));
+                    return new TextDecoder().decode(decrypted);
+                } catch { return null; }
+            } else if (encryptedData.startsWith('OBF:')) {
+                return deobfuscate(encryptedData);
+            }
+            return encryptedData;
+        }
+
+        // [EN] Fallback obfuscation if Web Crypto is unavailable / [UK] Фолбек-обфускація
+        function obfuscate(text) {
+            const encoded = btoa(unescape(encodeURIComponent(text)));
+            return 'OBF:' + btoa(encoded.split('').map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ (i % 256))).join(''));
+        }
+
+        function deobfuscate(obfuscated) {
+            try {
+                const shuffled = atob(obfuscated.slice(4));
+                return decodeURIComponent(escape(atob(shuffled.split('').map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ (i % 256))).join(''))));
+            } catch { return null; }
+        }
+
+        // ==========================================
+        // ── TOKEN MANAGEMENT ──
+        // [EN] Manages stateless API tokens / [UK] Управління API токенами
+        // ==========================================
+        function getAccountToken(accountId) {
+            try {
+                const tokens = JSON.parse(localStorage.getItem('esvitlo_tokens') || '{}');
+                return tokens[accountId] || null;
+            } catch { return null; }
+        }
+
+        function saveAccountToken(accountId, token) {
+            try {
+                const tokens = JSON.parse(localStorage.getItem('esvitlo_tokens') || '{}');
+                tokens[accountId] = token;
+                localStorage.setItem('esvitlo_tokens', JSON.stringify(tokens));
+            } catch {}
+        }
+
+        function removeAccountToken(accountId) {
+            try {
+                const tokens = JSON.parse(localStorage.getItem('esvitlo_tokens') || '{}');
+                delete tokens[accountId];
+                localStorage.setItem('esvitlo_tokens', JSON.stringify(tokens));
+            } catch {}
+        }
+
+        // ==========================================
+        // ── API REQUESTS ──
+        // ==========================================
+        async function loginAndGetToken(email, password, region) {
+            const data = await fetchWithRetry(getEndpoint('api/v1/login'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, region })
+            });
+            if (data.error) throw new Error(data.error);
+            if (!data.token) throw new Error('Сервер не повернув токен');
+            return data.token;
+        }
+
+        async function fetchScheduleWithToken(accountId, account, force = false) {
+            let token = getAccountToken(accountId);
+            
+            // Якщо токена немає — логінимось
+            if (!token) {
+                token = await loginAndGetToken(account.email, account.password, account.region);
+                saveAccountToken(accountId, token);
+            }
+
+            // Запитуємо розклад з токеном
+            const data = await fetchWithRetry(getEndpoint('api/v1/schedule'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token, force })
+            });
+
+            // Токен невалідний — перелогінюємось автоматично
+            if (data.code === 'TOKEN_INVALID' || data.code === 'AUTH_ERROR') {
+                token = await loginAndGetToken(account.email, account.password, account.region);
+                saveAccountToken(accountId, token);
+
+                // Повторний запит з новим токеном
+                const retryData = await fetchWithRetry(getEndpoint('api/v1/schedule'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token, force })
+                });
+
+                if (retryData.error) throw new Error(retryData.error);
+                return retryData;
+            }
+
+            if (data.error) throw new Error(data.error);
+            return data;
+        }
+
+        // ==========================================
+        // ── MULTI-ACCOUNT STORAGE ──
+        // [EN] Handles multiple addresses/accounts / [UK] Управління збереженими адресами
+        // ==========================================
+        function generateAccountId() { return 'acc_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+        function getAllAccountsRaw() { try { const data = localStorage.getItem('esvitlo_accounts'); return data ? JSON.parse(data) : []; } catch { return []; } }
+        function saveAllAccountsRaw(accounts) { localStorage.setItem('esvitlo_accounts', JSON.stringify(accounts)); }
+
+        async function getAllAccounts() {
+            const rawAccounts = getAllAccountsRaw();
+            const accounts = [];
+            for (const acc of rawAccounts) {
+                const decryptedPassword = await decrypt(acc.password);
+                if (decryptedPassword) {
+                    accounts.push({ id: acc.id, label: acc.label, email: acc.email, password: decryptedPassword, region: acc.region });
+                }
+            }
+            return accounts;
+        }
+
+        async function addAccount(label, email, password, region) {
+            const id = generateAccountId();
+            const encryptedPassword = await encrypt(password);
+            const rawAccounts = getAllAccountsRaw();
+            rawAccounts.push({ id, label, email, password: encryptedPassword, region });
+            saveAllAccountsRaw(rawAccounts);
+            return id;
+        }
+
+        async function updateAccount(id, updates) {
+            const rawAccounts = getAllAccountsRaw();
+            const index = rawAccounts.findIndex(a => a.id === id);
+            if (index === -1) return false;
+            if (updates.password) updates.password = await encrypt(updates.password);
+            rawAccounts[index] = { ...rawAccounts[index], ...updates };
+            saveAllAccountsRaw(rawAccounts);
+            return true;
+        }
+
+        function removeAccount(id) {
+            const rawAccounts = getAllAccountsRaw();
+            const filtered = rawAccounts.filter(a => a.id !== id);
+            saveAllAccountsRaw(filtered);
+            localStorage.removeItem(`esvitlo_cache_${id}`);
+            removeAccountToken(id);
+            if (getActiveAccountId() === id) {
+                setActiveAccountId(filtered.length > 0 ? filtered[0].id : null);
+            }
+        }
+
+        function getActiveAccountId() { return localStorage.getItem('esvitlo_active_account') || null; }
+        
+        function setActiveAccountId(id) { 
+            if (id) localStorage.setItem('esvitlo_active_account', id); 
+            else localStorage.removeItem('esvitlo_active_account'); 
+            activeAccountId = id; 
+        }
+
+        async function getActiveAccount() {
+            const id = getActiveAccountId();
+            if (!id) return null;
+            const accounts = await getAllAccounts();
+            return accounts.find(a => a.id === id) || null;
+        }
+
+        // [EN] Dashboard Caching / [UK] Кешування розкладів для офлайн доступу
+        function getCacheKey(accountId) { return `esvitlo_cache_${accountId || 'default'}`; }
+        function saveDashboardCache(data, accountId) { try { localStorage.setItem(getCacheKey(accountId), JSON.stringify({ data, timestamp: Date.now() })); } catch {} }
+        function getDashboardCache(accountId) { try { const cached = localStorage.getItem(getCacheKey(accountId)); return cached ? JSON.parse(cached).data : null; } catch { return null; } }
+        function getDashboardCacheAge(accountId) { try { const cached = localStorage.getItem(getCacheKey(accountId)); return cached ? Math.floor((Date.now() - JSON.parse(cached).timestamp) / 60000) : null; } catch { return null; } }
+        
+        function formatCacheAge(minutes) {
+            if (minutes === null) return '';
+            if (minutes < 1) return 'щойно оновлено';
+            if (minutes < 60) return `оновлено ${minutes} хв тому`;
+            const hours = Math.floor(minutes / 60);
+            return hours < 24 ? `оновлено ${hours}г тому` : 'оновлено >24г тому';
+        }
+
+        async function migrateOldCredentials() {
+            const oldCreds = localStorage.getItem('esvitlo_credentials');
+            if (!oldCreds) return;
+            try {
+                const data = JSON.parse(oldCreds);
+                const decryptedPassword = await decrypt(data.password);
+                if (decryptedPassword) {
+                    await addAccount('Дім', data.email, decryptedPassword, data.region || 'vn');
+                    const accounts = getAllAccountsRaw();
+                    if (accounts.length > 0) setActiveAccountId(accounts[0].id);
+                }
+                localStorage.removeItem('esvitlo_credentials');
+                const oldCache = localStorage.getItem('esvitlo_cached_dashboard');
+                if (oldCache && getAllAccountsRaw().length > 0) {
+                    localStorage.setItem(getCacheKey(getAllAccountsRaw()[0].id), oldCache);
+                    localStorage.removeItem('esvitlo_cached_dashboard');
+                }
+            } catch {}
+        }
+
+        // ==========================================
+        // ── UTILITIES & UI HELPERS ──
+        // ==========================================
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+        
+        function safeSetText(el, text) { if (el) el.textContent = text ?? ''; }
+        
+        function createElement(tag, attrs = {}, children = null) {
+            const el = document.createElement(tag);
+            for (const [key, value] of Object.entries(attrs)) {
+                if (key === 'className') el.className = value;
+                else if (key === 'dataset') { for (const [dk, dv] of Object.entries(value)) el.dataset[dk] = dv; }
+                else if (key.startsWith('on') && typeof value === 'function') el.addEventListener(key.slice(2).toLowerCase(), value);
+                else el.setAttribute(key, value);
+            }
+            if (children !== null) {
+                if (Array.isArray(children)) children.forEach(c => { if (typeof c === 'string') el.appendChild(document.createTextNode(c)); else if (c instanceof HTMLElement) el.appendChild(c); });
+                else if (typeof children === 'string') el.textContent = children;
+                else if (children instanceof HTMLElement) el.appendChild(children);
+            }
+            return el;
+        }
+        
+        function createIcon(name, className = '') { return createElement('i', { 'data-lucide': name, 'aria-hidden': 'true', className }); }
+        
+        // [EN] Helper to safely update Lucide icons avoiding <svg> mutation bugs
+        // [UK] Хелпер для безпечного оновлення іконок Lucide (уникає багів з <svg>)
+        function updateLucideIcon(id, newIconName, extraClasses = '') {
+            const currentIcon = document.getElementById(id);
+            if (currentIcon) {
+                const newIcon = document.createElement('i');
+                newIcon.id = id;
+                newIcon.className = extraClasses;
+                newIcon.setAttribute('data-lucide', newIconName);
+                currentIcon.replaceWith(newIcon);
+            }
+        }
+        
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+        
+        function formatDuration(diffStr) { return diffStr ? diffStr.replace(' 00 хв.', '').trim() : null; }
+
+        function showNotification(message, type = 'info', duration = 3000) {
+            const container = document.getElementById('notification-container');
+            const colors = {
+                'success': 'bg-emerald-50/95 dark:bg-emerald-900/90 border-emerald-200/80 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300',
+                'error': 'bg-red-50/95 dark:bg-red-900/90 border-red-200/80 dark:border-red-700/60 text-red-700 dark:text-red-300',
+                'warning': 'bg-amber-50/95 dark:bg-amber-900/90 border-amber-200/80 dark:border-amber-700/60 text-amber-700 dark:text-amber-300',
+                'info': 'bg-blue-50/95 dark:bg-blue-900/90 border-blue-200/80 dark:border-blue-700/60 text-blue-700 dark:text-blue-300'
+            };
+            const icons = { 'success': 'check-circle', 'error': 'x-circle', 'warning': 'alert-triangle', 'info': 'info' };
+            
+            const notification = createElement('div', {
+                className: `${colors[type]} backdrop-blur-xl px-4 py-3.5 rounded-2xl shadow-xl border notification-enter flex items-center gap-3`,
+                role: 'status'
+            });
+            
+            const iconWrap = createElement('div', { className: 'shrink-0' });
+            iconWrap.appendChild(createIcon(icons[type], 'w-5 h-5'));
+            notification.appendChild(iconWrap);
+            notification.appendChild(createElement('span', { className: 'text-sm font-semibold flex-1 leading-snug' }, escapeHtml(message)));
+            
+            const closeBtn = createElement('button', { className: 'p-1 hover:opacity-70 transition-opacity shrink-0 rounded-lg', onClick: () => notification.remove() });
+            closeBtn.appendChild(createIcon('x', 'w-3.5 h-3.5'));
+            notification.appendChild(closeBtn);
+            
+            container.appendChild(notification);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            
+            setTimeout(() => { 
+                notification.classList.add('notification-exit'); 
+                setTimeout(() => notification.remove(), 300); 
+            }, duration);
+        }
+
+        // ==========================================
+        // ── NETWORK STATUS ──
+        // [EN] Handles online/offline UI states / [UK] Обробка онлайн/офлайн станів
+        // ==========================================
+        function updateOnlineStatus() {
+            const banner = document.getElementById('offline-banner');
+            const ageEl = document.getElementById('offline-cache-age');
+            if (!navigator.onLine) {
+                banner?.classList.remove('hidden');
+                const age = getDashboardCacheAge(activeAccountId);
+                if (ageEl) safeSetText(ageEl, age !== null ? formatCacheAge(age) : 'немає кешу');
+            } else { 
+                banner?.classList.add('hidden'); 
+            }
+        }
+
+        window.addEventListener('online', () => {
+            updateOnlineStatus();
+            showNotification("З'єднання відновлено", 'success', 2000);
+            if (!document.getElementById('dashboard-section').classList.contains('hidden')) {
+                setTimeout(() => refresh(true), 1500);
+            }
+        });
+        
+        window.addEventListener('offline', () => { 
+            updateOnlineStatus(); 
+            showNotification('Відсутнє інтернет-з\'єднання', 'warning', 4000); 
+        });
+
+        // ==========================================
+        // ── API COMMUNICATION ──
+        // ==========================================
+        function getApiUrl() {
+            const custom = localStorage.getItem('esvitlo_custom_api');
+            if (custom) { 
+                try { 
+                    const d = JSON.parse(custom); 
+                    if (d.enabled && d.url) return d.url; 
+                } catch {} 
+            }
+            return DEFAULT_API_URL;
+        }
+        
+        function getEndpoint(path) { 
+            const base = getApiUrl(); 
+            return (base.endsWith('/') ? base : base + '/') + path; 
+        }
+        
+        function isCustomApiEnabled() { 
+            const c = localStorage.getItem('esvitlo_custom_api'); 
+            if (c) { 
+                try { 
+                    const d = JSON.parse(c); 
+                    return d.enabled && d.url; 
+                } catch {} 
+            } 
+            return false; 
+        }
+        
+        function updateApiIndicator() { 
+            const b = document.getElementById('custom-api-badge'); 
+            if (!b) return; 
+            if (isCustomApiEnabled()) b.classList.remove('hidden'); 
+            else b.classList.add('hidden'); 
+        }
+        
+        function saveCustomApi(url) { 
+            localStorage.setItem('esvitlo_custom_api', JSON.stringify({ enabled: true, url: url.trim(), savedAt: Date.now() })); 
+            updateApiIndicator(); 
+        }
+        
+        function clearCustomApi() { 
+            localStorage.removeItem('esvitlo_custom_api'); 
+            updateApiIndicator(); 
+        }
+
+        async function fetchWithRetry(url, options, retries = MAX_RETRIES) {
+            let lastError;
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    
+                    if (response.status === 429) { 
+                        showNotification(`Забагато запитів. Зачекайте ${data.retryAfter || 5} сек.`, 'warning'); 
+                        await sleep((data.retryAfter || 5) * 1000); 
+                        continue; 
+                    }
+                    if (data.error && data.error.includes('rate limit')) { 
+                        await sleep((data.retryAfter || 5) * 1000); 
+                        continue; 
+                    }
+                    return data;
+                } catch (error) { 
+                    lastError = error; 
+                    if (i < retries - 1) await sleep(RETRY_DELAY * Math.pow(2, i)); 
+                }
+            }
+            throw lastError || new Error("Не вдалось з'єднатись");
+        }
+
+        // ==========================================
+        // ── PROVIDERS FETCHING ──
+        // ==========================================
+        async function loadProviders() {
+            const selects = [document.getElementById('region-select'), document.getElementById('new-account-region')];
+            const cached = localStorage.getItem('esvitlo_providers');
+            if (cached) renderProviderSelects(JSON.parse(cached), selects);
+            
+            try {
+                const controller = new AbortController();
+                setTimeout(() => controller.abort(), 15000);
+                const response = await fetch(getEndpoint('health'), { signal: controller.signal });
+                const data = await response.json();
+                if (data.providers) { 
+                    localStorage.setItem('esvitlo_providers', JSON.stringify(data.providers)); 
+                    renderProviderSelects(data.providers, selects); 
+                }
+            } catch (e) { 
+                if (!cached) selects.forEach(s => { if(s) s.innerHTML = '<option value="" disabled selected>Помилка API</option>'; }); 
+            }
+        }
+
+        function renderProviderSelects(providers, selects) {
+            const savedRegion = localStorage.getItem('esvitlo_last_region');
+            
+            selects.forEach(select => {
+                if (!select) return;
+                const currentValue = select.value;
+                select.innerHTML = '';
+                
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.disabled = true;
+                placeholder.textContent = 'Оберіть область...';
+                select.appendChild(placeholder);
+                
+                providers.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = `${p.emoji} ${p.name}`;
+                    select.appendChild(opt);
+                });
+                
+                if (currentValue && providers.some(p => p.id === currentValue)) {
+                    select.value = currentValue;
+                } else if (savedRegion && providers.some(p => p.id === savedRegion)) {
+                    select.value = savedRegion;
+                } else {
+                    select.value = '';
+                    placeholder.selected = true;
+                }
+            });
+        }
+
+        // ==========================================
+        // ── UI INTERACTIONS ──
+        // ==========================================
+        function toggleAccountDropdown() {
+            const dropdown = document.getElementById('account-dropdown');
+            const btn = document.getElementById('account-switcher-btn');
+            const isOpen = dropdown.classList.contains('open');
+            if (isOpen) { 
+                dropdown.classList.remove('open'); 
+                btn.setAttribute('aria-expanded', 'false'); 
+            } else { 
+                renderAccountDropdown(); 
+                dropdown.classList.add('open'); 
+                btn.setAttribute('aria-expanded', 'true'); 
+            }
+        }
+        
+        function closeAccountDropdown() {
+            document.getElementById('account-dropdown')?.classList.remove('open');
+            document.getElementById('account-switcher-btn')?.setAttribute('aria-expanded', 'false');
+        }
+        
+        document.addEventListener('click', (e) => { 
+            const container = document.getElementById('account-switcher-container'); 
+            if (container && !container.contains(e.target)) closeAccountDropdown(); 
+        });
+
+        async function renderAccountDropdown() {
+            const list = document.getElementById('account-dropdown-list');
+            const accounts = await getAllAccounts();
+            const activeId = getActiveAccountId();
+            list.innerHTML = '';
+            
+            if (accounts.length === 0) { 
+                list.innerHTML = '<p class="px-4 py-3 text-sm text-slate-500">Немає збережених адрес</p>'; 
+                return; 
+            }
+            
+            accounts.forEach(acc => {
+                const isActive = acc.id === activeId;
+                const item = createElement('button', {
+                    className: `w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-all ${isActive ? 'bg-orange-50/80 dark:bg-orange-900/15' : ''}`,
+                    onClick: () => { switchAccount(acc.id); closeAccountDropdown(); }
+                });
+                const iconWrap = createElement('div', { className: `p-2 rounded-xl ${isActive ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/20' : 'bg-slate-100 dark:bg-slate-700 text-slate-400'}` });
+                iconWrap.appendChild(createIcon('home', 'w-3.5 h-3.5'));
+                item.appendChild(iconWrap);
+                
+                const textWrap = createElement('div', { className: 'flex-1 min-w-0' });
+                textWrap.appendChild(createElement('p', { className: `text-sm font-semibold truncate ${isActive ? 'text-orange-700 dark:text-orange-400' : 'text-slate-700 dark:text-white'}` }, acc.label));
+                textWrap.appendChild(createElement('p', { className: 'text-xs text-slate-400 truncate' }, acc.email));
+                item.appendChild(textWrap);
+                
+                if (isActive) item.appendChild(createIcon('check', 'w-4 h-4 text-orange-500 shrink-0'));
+                list.appendChild(item);
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        async function switchAccount(accountId) {
+            if (accountId === activeAccountId) return;
+            setActiveAccountId(accountId);
+            const account = await getActiveAccount();
+            if (account) { 
+                updateCurrentAccountUI(account); 
+                showNotification(`Перемкнуто: ${account.label}`, 'success', 2000); 
+                await refresh(true); 
+            }
+        }
+        
+        function updateCurrentAccountUI(account) { 
+            safeSetText(document.getElementById('current-account-label'), account.label); 
+            safeSetText(document.getElementById('hero-account-label'), account.label); 
+        }
+
+        function openAccountsModal() { 
+            closeAccountDropdown(); 
+            document.getElementById('accounts-modal').classList.remove('hidden'); 
+            document.body.style.overflow = 'hidden'; 
+            renderAccountsList(); 
+            hideAddAccountForm(); 
+        }
+        function closeAccountsModal() { 
+            document.getElementById('accounts-modal').classList.add('hidden'); 
+            document.body.style.overflow = ''; 
+        }
+
+        async function renderAccountsList() {
+            const list = document.getElementById('accounts-list');
+            const accounts = await getAllAccounts();
+            const activeId = getActiveAccountId();
+            list.innerHTML = '';
+            
+            if (accounts.length === 0) {
+                list.innerHTML = `<div class="text-center py-10"><div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3"><i data-lucide="home" class="w-7 h-7 text-slate-300 dark:text-slate-600"></i></div><p class="text-sm text-slate-400 font-medium">Немає збережених адрес</p></div>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons(); 
+                return;
+            }
+            
+            accounts.forEach(acc => {
+                const isActive = acc.id === activeId;
+                const card = createElement('div', { className: `p-4 rounded-2xl border transition-all ${isActive ? 'border-orange-200/80 dark:border-orange-700/40 bg-orange-50/50 dark:bg-orange-900/10 shadow-sm' : 'border-slate-100 dark:border-slate-800 bg-white/60 dark:bg-slate-800/30 hover:bg-slate-50 dark:hover:bg-slate-800/50'}` });
+                const row = createElement('div', { className: 'flex items-center gap-3' });
+                
+                const iconWrap = createElement('div', { className: `p-2.5 rounded-xl ${isActive ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/20' : 'bg-slate-100 dark:bg-slate-700 text-slate-400'}` });
+                iconWrap.appendChild(createIcon('home', 'w-4 h-4')); 
+                row.appendChild(iconWrap);
+                
+                const textWrap = createElement('div', { className: 'flex-1 min-w-0' });
+                const labelRow = createElement('div', { className: 'flex items-center gap-2' });
+                labelRow.appendChild(createElement('p', { className: 'text-sm font-bold text-slate-800 dark:text-white truncate' }, acc.label));
+                if (isActive) labelRow.appendChild(createElement('span', { className: 'text-[9px] font-bold uppercase text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/40 px-1.5 py-0.5 rounded-md tracking-wider' }, 'Активна'));
+                
+                textWrap.appendChild(labelRow); 
+                textWrap.appendChild(createElement('p', { className: 'text-xs text-slate-400 truncate mt-0.5' }, acc.email)); 
+                row.appendChild(textWrap);
+                
+                const actions = createElement('div', { className: 'flex items-center gap-0.5' });
+                if (!isActive) {
+                    const selectBtn = createElement('button', { className: 'p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-orange-500 transition-all btn-press', title: 'Перемкнути', onClick: () => { switchAccount(acc.id); closeAccountsModal(); } });
+                    selectBtn.appendChild(createIcon('log-in', 'w-4 h-4')); 
+                    actions.appendChild(selectBtn);
+                }
+                const deleteBtn = createElement('button', { className: 'p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-all btn-press', title: 'Видалити', onClick: () => confirmDeleteAccount(acc.id, acc.label) });
+                deleteBtn.appendChild(createIcon('trash-2', 'w-4 h-4')); 
+                actions.appendChild(deleteBtn);
+                
+                row.appendChild(actions); 
+                card.appendChild(row); 
+                list.appendChild(card);
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function confirmDeleteAccount(id, label) {
+            if (confirm(`Видалити адресу "${label}"?\n\nЦю дію неможливо скасувати.`)) {
+                // [EN] Check if deleted account was the active one / [UK] Перевіряємо, чи був видалений акаунт активним
+                const wasActive = (id === getActiveAccountId()); 
+                
+                removeAccount(id); 
+                renderAccountsList(); 
+                renderAccountDropdown();
+                
+                const remaining = getAllAccountsRaw();
+                if (remaining.length === 0) { 
+                    closeAccountsModal(); 
+                    showLoginScreen(); 
+                } else {
+                    showNotification(`"${label}" видалено`, 'success');
+                    if (wasActive) {
+                        init(); 
+                    }
+                }
+            }
+        }
+
+        function showAddAccountForm() { 
+            document.getElementById('add-account-btn').classList.add('hidden'); 
+            document.getElementById('add-account-form').classList.remove('hidden'); 
+            document.getElementById('add-account-error').classList.add('hidden'); 
+            document.getElementById('new-account-label').value = ''; 
+            document.getElementById('new-account-email').value = ''; 
+            document.getElementById('new-account-password').value = ''; 
+            document.getElementById('new-account-label').focus(); 
+        }
+        function hideAddAccountForm() { 
+            document.getElementById('add-account-btn').classList.remove('hidden'); 
+            document.getElementById('add-account-form').classList.add('hidden'); 
+        }
+
+        async function submitAddAccount() {
+            const label = document.getElementById('new-account-label').value.trim() || 'Нова адреса';
+            const email = document.getElementById('new-account-email').value.trim();
+            const password = document.getElementById('new-account-password').value;
+            const region = document.getElementById('new-account-region').value;
+            const errorEl = document.getElementById('add-account-error');
+            const loader = document.getElementById('add-account-loader');
+            const btn = document.getElementById('submit-add-account-btn');
+            
+            if (!email || !password || !region) { 
+                safeSetText(errorEl, 'Заповніть усі поля'); 
+                errorEl.classList.remove('hidden'); 
+                return; 
+            }
+            
+            btn.disabled = true; 
+            loader.classList.remove('hidden'); 
+            errorEl.classList.add('hidden');
+            
+            try {
+                const token = await loginAndGetToken(email, password, region);
+                const id = await addAccount(label, email, password, region);
+                saveAccountToken(id, token);
+                
+                const data = await fetchWithRetry(getEndpoint('api/v1/schedule'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token })
+                });
+                
+                if (data.error) throw new Error(data.error);
+                saveDashboardCache(data, id);
+                
+                localStorage.setItem('esvitlo_last_region', region);
+                
+                if (!getActiveAccountId()) { 
+                    setActiveAccountId(id); 
+                    showDashboard(data, { id, label, email, region }); 
+                    closeAccountsModal(); 
+                } else { 
+                    renderAccountsList(); 
+                    hideAddAccountForm(); 
+                }
+                renderAccountDropdown(); 
+                showNotification(`"${label}" додано`, 'success');
+            } catch (error) { 
+                safeSetText(errorEl, error.message); 
+                errorEl.classList.remove('hidden'); 
+            } finally { 
+                btn.disabled = false; 
+                loader.classList.add('hidden'); 
+            }
+        }
+
+        function openSettings() {
+            document.getElementById('settings-modal').classList.remove('hidden'); 
+            document.body.style.overflow = 'hidden';
+            switchSettingsTab('general'); 
+            document.getElementById('refresh-interval-select').value = getRefreshInterval(); 
+            updateUsageEstimator();
+            
+            const custom = localStorage.getItem('esvitlo_custom_api');
+            if (custom) { 
+                try { 
+                    const data = JSON.parse(custom); 
+                    if (data.enabled && data.url) { 
+                        document.getElementById('api-custom').checked = true; 
+                        document.getElementById('custom-api-input').value = data.url; 
+                        document.getElementById('custom-api-container').classList.remove('hidden'); 
+                    } 
+                } catch {} 
+            } else { 
+                document.getElementById('api-default').checked = true; 
+                document.getElementById('custom-api-container').classList.add('hidden'); 
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        
+        function closeSettings() { 
+            document.getElementById('settings-modal').classList.add('hidden'); 
+            document.body.style.overflow = ''; 
+        }
+
+        function switchSettingsTab(tabName) {
+            document.querySelectorAll('.settings-tab-btn').forEach(btn => { 
+                btn.classList.remove('active', 'text-orange-600', 'dark:text-orange-400'); 
+                btn.classList.add('text-slate-400'); 
+                btn.setAttribute('aria-selected', 'false'); 
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.add('active', 'text-orange-600', 'dark:text-orange-400'); 
+            activeBtn.classList.remove('text-slate-400'); 
+            activeBtn.setAttribute('aria-selected', 'true');
+            
+            document.querySelectorAll('.settings-tab-content').forEach(c => c.classList.remove('active')); 
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        function toggleCustomApi() {
+            const isCustom = document.getElementById('api-custom').checked;
+            const container = document.getElementById('custom-api-container');
+            if (isCustom) container.classList.remove('hidden'); 
+            else container.classList.add('hidden');
+        }
+
+        async function testCustomApi() {
+            const urlRaw = document.getElementById('custom-api-input').value.trim();
+            const btn = document.getElementById('test-api-btn');
+            const text = document.getElementById('test-api-text');
+            const result = document.getElementById('api-test-result');
+
+            function showResult(type, message) {
+                const colors = { 
+                    'success': 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400', 
+                    'error': 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-600 dark:text-red-400', 
+                    'warning': 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-300' 
+                };
+                const iconNames = { 'success': 'check-circle', 'error': 'x-circle', 'warning': 'alert-triangle' };
+                result.className = `${colors[type]} px-4 py-3 rounded-xl text-xs flex items-center gap-2 border font-medium`;
+                result.innerHTML = ''; 
+                result.appendChild(createIcon(iconNames[type], 'w-4 h-4 shrink-0')); 
+                result.appendChild(createElement('span', {}, escapeHtml(message)));
+                result.classList.remove('hidden'); 
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+            
+            if (!urlRaw) { showResult('warning', 'Введіть URL'); return; }
+            try { new URL(urlRaw); } catch { showResult('error', 'Невірний формат URL'); return; }
+            
+            btn.disabled = true; 
+            safeSetText(text, 'Перевірка...'); 
+            // [EN] Safely swap icon to prevent SVG mutation bugs / [UK] Безпечно змінюємо іконку на спінер
+            updateLucideIcon('test-api-icon', 'loader', 'w-4 h-4 animate-spin');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            
+            try {
+                const controller = new AbortController(); 
+                setTimeout(() => controller.abort(), 10000);
+                const testUrl = (urlRaw.endsWith('/') ? urlRaw : urlRaw + '/') + 'health';
+                const response = await fetch(testUrl, { method: 'GET', signal: controller.signal });
+                if (response.ok) { 
+                    const data = await response.json(); 
+                    const configStatus = data.configured ? '✅ Налаштовано' : '⚠️ Потрібна конфігурація';
+                    showResult(data.configured ? 'success' : 'warning', `v${data.version || '?'} — ${configStatus}`); 
+                } else {
+                    showResult('warning', 'Помилка: ' + response.status);
+                }
+            } catch (e) { 
+                showResult('error', e.name === 'AbortError' ? 'Таймаут' : "Немає з'єднання"); 
+            } finally { 
+                btn.disabled = false; 
+                safeSetText(text, "Перевірити з'єднання"); 
+                // [EN] Restore original icon / [UK] Повертаємо оригінальну іконку
+                updateLucideIcon('test-api-icon', 'activity', 'w-4 h-4');
+                if (typeof lucide !== 'undefined') lucide.createIcons(); 
+            }
+        }
+
+        function saveSettings() {
+            const isCustom = document.getElementById('api-custom').checked;
+            if (isCustom) { 
+                const url = document.getElementById('custom-api-input').value.trim(); 
+                if (!url) { showNotification('Введіть URL', 'warning'); return; } 
+                try { new URL(url); } catch { showNotification('Невірний URL', 'error'); return; } 
+                saveCustomApi(url); 
+            } else {
+                clearCustomApi();
+            }
+            
+            saveRefreshInterval(document.getElementById('refresh-interval-select').value);
+            showNotification('Збережено', 'success'); 
+            closeSettings();
+            if (!document.getElementById('dashboard-section').classList.contains('hidden')) refresh(true);
+        }
+
+        function getRefreshInterval() { return localStorage.getItem('esvitlo_refresh_interval') || '5min'; }
+        
+        function saveRefreshInterval(interval) { 
+            localStorage.setItem('esvitlo_refresh_interval', interval); 
+            setupAutoRefresh(); 
+        }
+        
+        function setupAutoRefresh() {
+            if (autoRefreshInterval) { clearInterval(autoRefreshInterval); autoRefreshInterval = null; }
+            const intervalMs = REFRESH_INTERVALS[getRefreshInterval()]; 
+            if (intervalMs === 0) return;
+            autoRefreshInterval = setInterval(() => { 
+                if (!document.getElementById('dashboard-section').classList.contains('hidden')) refresh(false); 
+            }, intervalMs);
+        }
+        
+        function updateUsageEstimator() {
+            const interval = document.getElementById('refresh-interval-select').value; 
+            const usage = REFRESH_USAGE[interval];
+            safeSetText(document.getElementById('usage-percent'), usage.percent + '%'); 
+            document.getElementById('usage-bar').style.width = Math.max(parseFloat(usage.percent), 0.2) + '%';
+            safeSetText(document.getElementById('usage-daily'), usage.daily === 0 ? '0 запитів/день' : `~${usage.daily} запитів/день`);
+        }
+        document.addEventListener('DOMContentLoaded', () => { 
+            const sel = document.getElementById('refresh-interval-select'); 
+            if (sel) sel.addEventListener('change', updateUsageEstimator); 
+        });
+
+        function toggleTheme() { 
+            const isDark = document.documentElement.classList.toggle('dark'); 
+            localStorage.theme = isDark ? 'dark' : 'light'; 
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('password-input'); 
+            const isHidden = input.type === 'password'; 
+            input.type = isHidden ? 'text' : 'password';
+            
+            // [EN] Swap eye icon correctly / [UK] Правильно міняємо іконку ока
+            updateLucideIcon('eye-icon', isHidden ? 'eye-off' : 'eye', 'w-4 h-4');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // ==========================================
+        // ── MAIN APP FLOW ──
+        // ==========================================
+        function showLoginScreen() {
+            document.getElementById('loading-section').classList.add('hidden'); 
+            document.getElementById('login-section').classList.remove('hidden');
+            document.getElementById('dashboard-section').classList.add('hidden'); 
+            document.getElementById('logout-btn').classList.add('hidden');
+            document.getElementById('refresh-btn').classList.add('hidden'); 
+            document.getElementById('header-divider').classList.add('hidden');
+            document.getElementById('account-switcher-container').classList.add('hidden'); 
+            
+            safeSetText(document.getElementById('connection-text'), 'Очікування');
+            document.getElementById('status-dot').className = 'relative inline-flex rounded-full h-2 w-2 bg-slate-300 dark:bg-slate-600 transition-colors';
+        }
+
+        async function logoutCurrentAccount() {
+            const account = await getActiveAccount();
+            if (account) { 
+                const token = getAccountToken(account.id);
+                try { 
+                    await fetch(getEndpoint('api/v1/logout'), { 
+                        method: 'POST', 
+                        headers: { 'Content-Type': 'application/json' }, 
+                        body: JSON.stringify({ token: token || undefined }) 
+                    }); 
+                } catch {} 
+                removeAccount(account.id); 
+            }
+            
+            const remaining = getAllAccountsRaw();
+            if (remaining.length > 0) { 
+                setActiveAccountId(remaining[0].id); 
+                init(); 
+            } else { 
+                setActiveAccountId(null); 
+                showLoginScreen(); 
+            }
+            
+            if (timerInterval) clearInterval(timerInterval); 
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            showNotification('Вихід виконано', 'success');
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const label = document.getElementById('login-label').value.trim() || 'Дім';
+            const email = document.getElementById('email-input').value.trim();
+            const password = document.getElementById('password-input').value;
+            const region = document.getElementById('region-select').value;
+            const remember = document.getElementById('remember-check').checked;
+            
+            const btn = document.getElementById('login-btn'); 
+            const btnText = document.getElementById('login-btn-text');
+            const btnLoader = document.getElementById('login-btn-loader'); 
+            const errorDiv = document.getElementById('login-error');
+            
+            if (!region) { safeSetText(errorDiv, 'Оберіть область'); errorDiv.classList.remove('hidden'); return; }
+            
+            btn.disabled = true; 
+            safeSetText(btnText, 'Вхід...'); 
+            btnLoader.classList.remove('hidden'); 
+            errorDiv.classList.add('hidden');
+            
+            try {
+                const token = await loginAndGetToken(email, password, region);
+                const data = await fetchWithRetry(getEndpoint('api/v1/schedule'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token })
+                });
+                
+                if (data.error) throw new Error(data.error);
+                
+                localStorage.setItem('esvitlo_last_region', region);
+                
+                let accountId; 
+                if (remember) { 
+                    accountId = await addAccount(label, email, password, region);
+                    saveAccountToken(accountId, token);
+                    saveDashboardCache(data, accountId); 
+                } else { 
+                    accountId = 'temp_' + Date.now(); 
+                    saveAccountToken(accountId, token);
+                }
+                
+                setActiveAccountId(accountId); 
+                currentData = data; 
+                showDashboard(data, { id: accountId, label, email, region }); 
+                showNotification('Вхід успішний!', 'success');
+            } catch (error) { 
+                safeSetText(errorDiv, error.message); 
+                errorDiv.classList.remove('hidden'); 
+            } finally { 
+                btn.disabled = false; 
+                safeSetText(btnText, 'Увійти'); 
+                btnLoader.classList.add('hidden'); 
+            }
+        });
+
+        async function refresh(force = false) {
+            if (refreshDebounceTimeout || isRefreshing) return;
+            refreshDebounceTimeout = setTimeout(() => { refreshDebounceTimeout = null; }, REFRESH_DEBOUNCE_MS);
+            
+            const account = await getActiveAccount();
+            if (!account) { 
+                if (!activeAccountId?.startsWith('temp_')) { showLoginScreen(); return; } 
+            }
+            
+            if (!navigator.onLine) {
+                const cached = getDashboardCache(activeAccountId);
+                if (cached) { 
+                    renderDashboard(cached); 
+                    updateOnlineStatus(); 
+                    showNotification('Офлайн — кеш', 'info', 2000); 
+                } 
+                return;
+            }
+            
+            isRefreshing = true; 
+            const refreshIcon = document.getElementById('refresh-icon'); 
+            refreshIcon?.classList.add('animate-spin');
+            
+            const connText = document.getElementById('connection-text'); 
+            const statusDot = document.getElementById('status-dot'); 
+            const pingDot = document.getElementById('ping-dot');
+            
+            safeSetText(connText, 'Оновлення'); 
+            statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-yellow-400 transition-colors'; 
+            pingDot?.classList.remove('hidden');
+            
+            try {
+                const data = await fetchScheduleWithToken(activeAccountId, account, force);
+                
+                currentData = data; 
+                saveDashboardCache(data, activeAccountId); 
+                renderDashboard(data);
+                
+                safeSetText(connText, 'Онлайн'); 
+                statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-colors';
+                pingDot?.classList.add('hidden'); 
+                document.getElementById('error-message').classList.add('hidden');
+                safeSetText(document.getElementById('last-update'), new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+                
+                if (force) showNotification('Оновлено', 'success', 1500);
+            } catch (error) {
+                if (error.message.includes('логін') || error.message.includes('пароль') || error.message.includes('Невірний')) {
+                    showNotification('Помилка авторизації. Увійдіть знову.', 'error');
+                    removeAccountToken(activeAccountId);
+                    setActiveAccountId(null);
+                    showLoginScreen();
+                    if (timerInterval) clearInterval(timerInterval); 
+                    if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+                    return;
+                }
+                
+                const cached = getDashboardCache(activeAccountId);
+                if (cached) { 
+                    renderDashboard(cached); 
+                    safeSetText(connText, 'Кеш'); 
+                    statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-400 transition-colors'; 
+                    showNotification('Помилка — кеш', 'warning', 3000); 
+                } else { 
+                    safeSetText(connText, 'Збій'); 
+                    statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-red-500 transition-colors'; 
+                    document.getElementById('error-message').classList.remove('hidden'); 
+                    safeSetText(document.getElementById('error-text'), error.message); 
+                    showNotification('Помилка', 'error'); 
+                }
+                pingDot?.classList.add('hidden');
+            } finally { 
+                refreshIcon?.classList.remove('animate-spin'); 
+                isRefreshing = false; 
+            }
+        }
+
+        // ==========================================
+        // ── DASHBOARD RENDERING ──
+        // ==========================================
+        function showDashboard(data, account) {
+            document.getElementById('loading-section').classList.add('hidden'); 
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('dashboard-section').classList.remove('hidden'); 
+            document.getElementById('logout-btn').classList.remove('hidden');
+            document.getElementById('refresh-btn').classList.remove('hidden'); 
+            document.getElementById('header-divider').classList.remove('hidden');
+            document.getElementById('account-switcher-container').classList.remove('hidden');
+            
+            safeSetText(document.getElementById('connection-text'), 'Онлайн');
+            document.getElementById('status-dot').className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-colors';
+            safeSetText(document.getElementById('last-update'), new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+            
+            updateCurrentAccountUI(account); 
+            renderDashboard(data); 
+            setupAutoRefresh();
+        }
+
+        function formatDateHeader(dateStr) {
+            const [day, month, year] = dateStr.split('-').map(Number); 
+            const date = new Date(year, month - 1, day);
+            const today = new Date(); 
+            today.setHours(0, 0, 0, 0); 
+            const tomorrow = new Date(today); 
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            const check = new Date(date); 
+            check.setHours(0, 0, 0, 0);
+            
+            if (check.getTime() === today.getTime()) return "Сьогодні";
+            if (check.getTime() === tomorrow.getTime()) return "Завтра";
+            return date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', weekday: 'long' });
+        }
+
+        function getTodayKey() { 
+            const now = new Date(); 
+            return `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear()}`; 
+        }
+
+        function findActiveOutage(schedule) {
+            const now = Date.now(); 
+            const dates = [getTodayKey()];
+            const yesterday = new Date(); 
+            yesterday.setDate(yesterday.getDate() - 1);
+            dates.push(`${String(yesterday.getDate()).padStart(2, '0')}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${yesterday.getFullYear()}`);
+            
+            for (const dateKey of dates) {
+                if (!schedule[dateKey]) continue;
+                for (const interval of schedule[dateKey]) {
+                    if (interval.isFreeDay) continue;
+                    const [day, month, year] = dateKey.split('-').map(Number);
+                    const [startH, startM] = interval.start.split(':').map(Number); 
+                    const [endH, endM] = interval.end.split(':').map(Number);
+                    
+                    const start = new Date(year, month - 1, day, startH, startM).getTime(); 
+                    let end = new Date(year, month - 1, day, endH, endM).getTime();
+                    if (end <= start) end += 86400000;
+                    
+                    if (now >= start && now < end) return { ...interval, endDate: new Date(end) };
+                }
+            } 
+            return null;
+        }
+
+        function findNextOutage(schedule) {
+            const now = Date.now(); 
+            const future = [];
+            
+            for (const dateKey of Object.keys(schedule)) {
+                const [day, month, year] = dateKey.split('-').map(Number);
+                for (const interval of schedule[dateKey]) {
+                    if (interval.isFreeDay) continue;
+                    const [startH, startM] = interval.start.split(':').map(Number);
+                    const start = new Date(year, month - 1, day, startH, startM);
+                    if (start.getTime() > now) future.push({ ...interval, startDate: start, startMs: start.getTime() });
+                }
+            }
+            future.sort((a, b) => a.startMs - b.startMs); 
+            return future[0] || null;
+        }
+
+        function startTimer(targetDate) {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            const blocks = document.getElementById('timer-blocks'); 
+            const special = document.getElementById('timer-special');
+            const daysBlock = document.getElementById('timer-days-block'); 
+            const daysSep = document.getElementById('timer-days-separator');
+            
+            if (!targetDate || isNaN(targetDate.getTime())) { 
+                blocks.classList.add('hidden'); 
+                special.classList.remove('hidden'); 
+                safeSetText(special, '--:--'); 
+                return; 
+            }
+            
+            let expired = false;
+            function update() {
+                const diff = targetDate.getTime() - Date.now();
+                if (diff <= 0) {
+                    if (!expired) { 
+                        expired = true; 
+                        blocks.classList.add('hidden'); 
+                        special.classList.remove('hidden'); 
+                        safeSetText(special, 'Зараз!'); 
+                        special.classList.add('animate-pulse'); 
+                        clearInterval(timerInterval); 
+                        setTimeout(() => refresh(true), 3000); 
+                    } 
+                    return;
+                }
+                
+                blocks.classList.remove('hidden'); 
+                special.classList.add('hidden'); 
+                special.classList.remove('animate-pulse');
+                
+                const total = Math.floor(diff / 1000); 
+                const days = Math.floor(total / 86400); 
+                const hours = Math.floor((total % 86400) / 3600); 
+                const mins = Math.floor((total % 3600) / 60); 
+                const secs = total % 60;
+                
+                if (days > 0) { 
+                    daysBlock.classList.remove('hidden'); 
+                    daysBlock.classList.add('flex'); 
+                    daysSep.classList.remove('hidden'); 
+                    safeSetText(document.getElementById('timer-days'), String(days).padStart(2, '0')); 
+                } else { 
+                    daysBlock.classList.add('hidden'); 
+                    daysBlock.classList.remove('flex'); 
+                    daysSep.classList.add('hidden'); 
+                }
+                
+                safeSetText(document.getElementById('timer-hours'), String(hours).padStart(2, '0')); 
+                safeSetText(document.getElementById('timer-minutes'), String(mins).padStart(2, '0')); 
+                safeSetText(document.getElementById('timer-seconds'), String(secs).padStart(2, '0'));
+            }
+            update(); 
+            timerInterval = setInterval(update, 1000);
+        }
+
+        function showNoOutages() {
+            document.getElementById('timer-blocks').classList.add('hidden');
+            const special = document.getElementById('timer-special'); 
+            special.classList.remove('hidden', 'animate-pulse');
+            safeSetText(special, '∞'); 
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        function renderDashboard(data) {
+            let schedule = data.schedule || {};
+            const queue = data.queue || '--';
+            
+            const msgBanner = document.getElementById('official-message');
+            if (data.message) { 
+                safeSetText(document.getElementById('official-message-text'), data.message); 
+                safeSetText(document.getElementById('filia-name'), data.filia || 'Офіційне повідомлення'); 
+                msgBanner.classList.remove('hidden'); 
+            } else {
+                msgBanner.classList.add('hidden');
+            }
+
+            if (data.disconnections) {
+                schedule = {};
+                const todayStr = getTodayKey();
+                const tomDate = new Date(); 
+                tomDate.setDate(tomDate.getDate() + 1);
+                const tomorrowStr = `${String(tomDate.getDate()).padStart(2, '0')}-${String(tomDate.getMonth() + 1).padStart(2, '0')}-${tomDate.getFullYear()}`;
+                
+                if (Array.isArray(data.disconnections.gpv_schedule)) {
+                    if (!schedule[todayStr]) schedule[todayStr] = [];
+                    data.disconnections.gpv_schedule.forEach(item => { 
+                        schedule[todayStr].push({ start: item.start_time, end: item.end_time, duration: formatDuration(item.diff_time), reason: 'Стабілізаційні відключення (ГПВ)' }); 
+                    });
+                }
+                
+                if (data.disconnections.date_tomorrow) {
+                    if (!schedule[tomorrowStr]) schedule[tomorrowStr] = [];
+                    if (Array.isArray(data.disconnections.gpv_tomorrow) && data.disconnections.gpv_tomorrow.length > 0) {
+                        data.disconnections.gpv_tomorrow.forEach(item => { schedule[tomorrowStr].push({ start: item.start_time, end: item.end_time, duration: formatDuration(item.diff_time), reason: 'Стабілізаційні відключення (ГПВ)' }); });
+                    } else {
+                        schedule[tomorrowStr].push({ isFreeDay: true, reason: 'Відключень не заплановано 🎉' });
+                    }
+                }
+                
+                if (Array.isArray(data.disconnections.current)) {
+                    data.disconnections.current.forEach(item => {
+                        const dateMatch = item.acc_begin?.match(/(\d{2}-\d{2}-\d{4})/);
+                        const startMatch = item.acc_begin?.match(/(\d{2}:\d{2})/);
+                        const endMatch = item.accend_plan?.match(/(\d{2}:\d{2})/);
+                        if (dateMatch && startMatch && endMatch) {
+                            const date = dateMatch[1]; if (!schedule[date]) schedule[date] = [];
+                            let reason = 'Аварійне відключення'; if (item.typeid) reason = `🚨 ${item.typeid}`;
+                            schedule[date].push({ start: startMatch[1], end: endMatch[1], reason, isEmergency: true });
+                        }
+                    });
+                }
+                
+                if (Array.isArray(data.disconnections.planned)) {
+                    data.disconnections.planned.forEach(item => {
+                        const dateMatch = item.acc_begin?.match(/(\d{2}-\d{2}-\d{4})/);
+                        const startMatch = item.acc_begin?.match(/(\d{2}:\d{2})/);
+                        const endMatch = item.accend_plan?.match(/(\d{2}:\d{2})/);
+                        if (dateMatch && startMatch && endMatch) {
+                            const date = dateMatch[1]; if (!schedule[date]) schedule[date] = [];
+                            const exists = schedule[date].some(x => x.start === startMatch[1] && x.end === endMatch[1]);
+                            if (!exists) schedule[date].push({ start: startMatch[1], end: endMatch[1], reason: item.typeid || 'Обмеження / Ремонт' });
+                        }
+                    });
+                }
+                
+                for (const day in schedule) {
+                    schedule[day].sort((a, b) => { 
+                        if (a.isFreeDay) return -1; 
+                        if (b.isFreeDay) return 1; 
+                        return a.start.localeCompare(b.start); 
+                    });
+                }
+            }
+
+            const cardBg = document.getElementById('hero-bg');
+            const heroCard = document.getElementById('hero-card');
+            const statusText = document.getElementById('hero-status-text');
+            const timerLabel = document.getElementById('timer-label');
+            safeSetText(document.getElementById('queue-number'), queue);
+            
+            cardBg.className = 'absolute inset-0 transition-all duration-1000';
+            heroCard.className = heroCard.className.replace(/glow-\w+/g, '').trim();
+
+            const active = findActiveOutage(schedule);
+            const next = findNextOutage(schedule);
+
+            // [EN] Update hero icon securely / [UK] Безпечно оновлюємо іконку статусу
+            if (active) {
+                cardBg.classList.add('bg-gradient-to-br', 'from-[#dc2626]', 'via-[#ef4444]', 'to-[#f97316]');
+                heroCard.classList.add('glow-red');
+                updateLucideIcon('hero-icon', 'power-off', 'w-3.5 h-3.5'); 
+                
+                safeSetText(statusText, 'Світла немає'); 
+                safeSetText(timerLabel, 'до включення');
+                startTimer(active.endDate);
+            } else {
+                cardBg.classList.add('bg-gradient-to-br', 'from-[#059669]', 'via-[#10b981]', 'to-[#34d399]');
+                heroCard.classList.add('glow-green');
+                updateLucideIcon('hero-icon', 'zap', 'w-3.5 h-3.5');
+                
+                safeSetText(statusText, 'Світло є');
+                if (next) { 
+                    safeSetText(timerLabel, 'до відключення'); 
+                    startTimer(next.startDate); 
+                } else { 
+                    safeSetText(timerLabel, 'відключень не заплановано'); 
+                    showNoOutages(); 
+                }
+            }
+
+            const container = document.getElementById('planned-list');
+            container.innerHTML = '';
+
+            if (!schedule || Object.keys(schedule).length === 0) {
+                const empty = createElement('div', { className: 'glass-strong rounded-3xl p-10 sm:p-12 text-center border-2 border-dashed border-slate-200 dark:border-slate-700/50' });
+                const iconW = createElement('div', { className: 'inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-4' });
+                iconW.appendChild(createIcon('calendar-check', 'w-8 h-8 text-slate-300 dark:text-slate-600'));
+                empty.appendChild(iconW); 
+                empty.appendChild(createElement('h3', { className: 'text-lg font-bold text-slate-600 dark:text-slate-400' }, 'Графік чистий'));
+                empty.appendChild(createElement('p', { className: 'text-sm text-slate-400 mt-1' }, 'Відключень не заплановано'));
+                container.appendChild(empty); 
+                if (typeof lucide !== 'undefined') lucide.createIcons(); 
+                return;
+            }
+
+            container.appendChild(createElement('div', { className: 'absolute left-[27px] sm:left-[29px] top-6 bottom-6 w-0.5 timeline-line rounded-full z-0', 'aria-hidden': 'true' }));
+
+            const sortedDates = Object.keys(schedule).sort((a, b) => {
+                const [dA, mA, yA] = a.split('-').map(Number); 
+                const [dB, mB, yB] = b.split('-').map(Number);
+                return new Date(yA, mA - 1, dA) - new Date(yB, mB - 1, dB);
+            });
+            const nowMs = Date.now();
+
+            sortedDates.forEach((dateKey, index) => {
+                const intervals = schedule[dateKey]; 
+                if (intervals.length === 0) return;
+                
+                const group = createElement('div', { className: 'relative z-10' });
+                const header = createElement('div', { className: 'flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4' });
+                const numW = createElement('div', { className: 'w-14 sm:w-[58px] text-center shrink-0' });
+                
+                const todayKey = getTodayKey();
+                const isToday = dateKey === todayKey;
+                const dotClass = isToday
+                    ? 'w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg shadow-orange-500/25 flex items-center justify-center font-bold text-white text-xs'
+                    : 'w-11 h-11 mx-auto rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 shadow-sm flex items-center justify-center font-bold text-slate-400 text-xs';
+                
+                numW.appendChild(createElement('div', { className: dotClass }, String(index + 1)));
+                header.appendChild(numW);
+                
+                const headerLabel = createElement('div', { className: 'flex items-center gap-2 flex-wrap' });
+                headerLabel.appendChild(createElement('h4', { className: `text-sm font-bold uppercase tracking-widest ${isToday ? 'text-orange-600 dark:text-orange-400' : 'text-slate-400'} bg-slate-100/80 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg` }, formatDateHeader(dateKey)));
+                header.appendChild(headerLabel);
+                group.appendChild(header);
+
+                const intervalsDiv = createElement('div', { className: 'space-y-2.5 sm:space-y-3 pl-[58px] sm:pl-[74px] pr-1', role: 'list' });
+
+                intervals.forEach(interval => {
+                    if (interval.isFreeDay) {
+                        const card = createElement('div', { className: 'schedule-card bg-emerald-50/80 dark:bg-emerald-900/10 border border-emerald-200/60 dark:border-emerald-500/20 p-4 rounded-2xl', role: 'listitem' });
+                        const content = createElement('div', { className: 'flex items-center gap-3' });
+                        const iconW = createElement('div', { className: 'p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-800/40 shrink-0' });
+                        iconW.appendChild(createIcon('sun', 'w-5 h-5 text-emerald-500 dark:text-emerald-400')); 
+                        content.appendChild(iconW);
+                        content.appendChild(createElement('p', { className: 'font-bold text-emerald-700 dark:text-emerald-300 text-sm' }, interval.reason));
+                        card.appendChild(content); 
+                        intervalsDiv.appendChild(card); 
+                        return;
+                    }
+
+                    const [day, month, year] = dateKey.split('-').map(Number);
+                    const [startH, startM] = interval.start.split(':').map(Number); 
+                    const [endH, endM] = interval.end.split(':').map(Number);
+                    
+                    const start = new Date(year, month - 1, day, startH, startM).getTime(); 
+                    let end = new Date(year, month - 1, day, endH, endM).getTime();
+                    if (end <= start) end += 86400000;
+                    
+                    const isActive = nowMs >= start && nowMs < end; 
+                    const isPast = nowMs >= end;
+
+                    let cardClass = 'schedule-card bg-white/80 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/60 shadow-sm';
+                    let timeClass = 'text-slate-800 dark:text-slate-200'; 
+                    let iconColor = 'text-slate-400'; 
+                    let typeIcon = 'clock';
+
+                    if (isPast) {
+                        cardClass += ' opacity-40';
+                    } else if (interval.isEmergency) {
+                        cardClass = 'schedule-card bg-red-50/80 dark:bg-red-900/10 border border-red-200/60 dark:border-red-500/20 ring-1 ring-red-200/60 dark:ring-red-500/20 shadow-sm';
+                        timeClass = 'text-red-700 dark:text-red-400'; 
+                        iconColor = 'text-red-500'; 
+                        typeIcon = 'alert-octagon';
+                    } else if (isActive) {
+                        cardClass = 'schedule-card bg-orange-50/80 dark:bg-orange-900/10 border border-orange-200/60 dark:border-orange-500/20 ring-1 ring-orange-200/60 dark:ring-orange-500/20 shadow-md';
+                        timeClass = 'text-orange-700 dark:text-orange-400'; 
+                        iconColor = 'text-orange-500';
+                    }
+
+                    if (!interval.isEmergency) {
+                        if (interval.reason?.includes('обмеження')) typeIcon = 'alert-triangle';
+                        else if (interval.reason?.includes('ремонт')) typeIcon = 'wrench';
+                    }
+                    if (isActive) typeIcon = 'power-off';
+
+                    const card = createElement('div', { className: `${cardClass} p-4 rounded-2xl`, role: 'listitem' });
+                    const content = createElement('div', { className: 'flex items-start gap-3 sm:gap-4' });
+                    const iconW = createElement('div', { className: `mt-0.5 p-2 rounded-xl ${isPast ? 'bg-slate-50 dark:bg-slate-800' : isActive ? 'bg-orange-100/80 dark:bg-orange-900/30' : interval.isEmergency ? 'bg-red-100/80 dark:bg-red-900/30' : 'bg-slate-50 dark:bg-slate-800/60'} shrink-0` });
+                    iconW.appendChild(createIcon(typeIcon, `w-4 h-4 ${iconColor}`)); 
+                    content.appendChild(iconW);
+
+                    const textW = createElement('div', { className: 'flex-1 min-w-0' });
+                    const timeRow = createElement('div', { className: 'flex flex-wrap justify-between items-center gap-2' });
+                    const timeWrap = createElement('div', { className: 'flex items-center gap-2 flex-wrap' });
+                    const time = createElement('div', { className: `font-bold text-base sm:text-lg ${timeClass} tracking-tight` });
+                    time.appendChild(document.createTextNode(interval.start));
+                    time.appendChild(createElement('span', { className: 'text-slate-300 dark:text-slate-600 px-1.5 font-normal' }, '→'));
+                    time.appendChild(document.createTextNode(interval.end));
+                    timeWrap.appendChild(time);
+                    
+                    if (interval.duration) timeWrap.appendChild(createElement('span', { className: 'text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md' }, interval.duration));
+                    
+                    timeRow.appendChild(timeWrap);
+                    if (isActive) timeRow.appendChild(createElement('span', { className: 'animate-pulse bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase shrink-0 tracking-wider' }, '● Зараз'));
+                    textW.appendChild(timeRow);
+                    textW.appendChild(createElement('p', { className: 'text-xs text-slate-400 mt-1.5 whitespace-pre-line leading-relaxed' }, interval.reason || 'Заплановане відключення'));
+                    content.appendChild(textW); 
+                    card.appendChild(content); 
+                    intervalsDiv.appendChild(card);
+                });
+
+                group.appendChild(intervalsDiv); 
+                container.appendChild(group);
+            });
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // ==========================================
+        // ── INITIALIZATION ──
+        // ==========================================
+        async function init() {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            updateApiIndicator(); 
+            updateOnlineStatus(); 
+            loadProviders(); 
+            await migrateOldCredentials();
+            
+            const accounts = getAllAccountsRaw(); 
+            let activeId = getActiveAccountId();
+            if (!activeId && accounts.length > 0) { 
+                activeId = accounts[0].id; 
+                setActiveAccountId(activeId); 
+            }
+            activeAccountId = activeId;
+            
+            if (!activeId || accounts.length === 0) { 
+                showLoginScreen(); 
+                return; 
+            }
+            
+            const account = await getActiveAccount();
+            if (!account) { 
+                if (accounts.length > 0) { 
+                    setActiveAccountId(accounts[0].id); 
+                    init(); 
+                } else {
+                    showLoginScreen();
+                }
+                return; 
+            }
+            
+            if (!navigator.onLine) {
+                const cached = getDashboardCache(activeId);
+                if (cached) { 
+                    document.getElementById('loading-section').classList.add('hidden'); 
+                    showDashboard(cached, account); 
+                    updateOnlineStatus(); 
+                    showNotification('Офлайн — кеш', 'info', 3000); 
+                } else { 
+                    showLoginScreen(); 
+                    showNotification('Немає кешу', 'warning', 4000); 
+                } 
+                return;
+            }
+            
+            try {
+                const data = await fetchScheduleWithToken(activeId, account);
+                
+                currentData = data; 
+                saveDashboardCache(data, activeId); 
+                showDashboard(data, account); 
+            } catch (error) {
+                const cached = getDashboardCache(activeId);
+                if (cached) { 
+                    document.getElementById('loading-section').classList.add('hidden'); 
+                    showDashboard(cached, account); 
+                    showNotification('Помилка — показано кеш', 'warning', 3000); 
+                } else { 
+                    showLoginScreen(); 
+                    safeSetText(document.getElementById('login-error'), "Помилка: " + error.message); 
+                    document.getElementById('login-error').classList.remove('hidden'); 
+                }
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init); 
+        } else {
+            init();
+        }
+    </script>
+
+    <div id="pwa-install-banner" class="hidden fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-[140]">
+        <div class="glass-strong rounded-2xl p-4 sm:p-5 shadow-2xl border border-orange-200/30 dark:border-orange-700/20">
+            <div class="flex items-start gap-3.5">
+                <div class="shrink-0 p-2.5 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 shadow-lg shadow-orange-500/25">
+                    <i data-lucide="download" class="w-5 h-5 text-white" aria-hidden="true"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h3 class="text-sm font-extrabold text-slate-800 dark:text-white tracking-tight">Встановити додаток</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">Швидкий доступ з головного екрану</p>
+                    <div class="flex gap-2.5 mt-3">
+                        <button onclick="pwaInstall()" id="pwa-install-btn"
+                            class="flex-1 py-2.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl text-xs shadow-lg shadow-orange-500/25 btn-press flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            Встановити
+                        </button>
+                        <button onclick="pwaDismiss()"
+                            class="py-2.5 px-3.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 font-bold rounded-xl text-xs transition-all btn-press">
+                            Не зараз
+                        </button>
+                    </div>
+                </div>
+                <button onclick="pwaDismiss()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-all shrink-0" aria-label="Закрити">
+                    <i data-lucide="x" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// ==========================================
+// ── PWA: SERVICE WORKER + INSTALL PROMPT ──
+// ==========================================
+(function() {
+    'use strict';
+
+    let deferredInstallPrompt = null;
+    const DISMISS_KEY = 'pwa_install_dismissed';
+    const DISMISS_DURATION = 7 * 24 * 60 * 60 * 1000; // [EN] Wait 7 days after dismiss / [UK] Чекати 7 днів після закриття банеру
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                .then(reg => {
+                    console.log('[PWA] SW registered, scope:', reg.scope);
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        if (!newWorker) return;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'activated' && navigator.serviceWorker.controller) {
+                                showNotification('Додаток оновлено! Перезавантажте сторінку.', 'info', 5000);
+                            }
+                        });
+                    });
+                })
+                .catch(err => console.warn('[PWA] SW registration failed:', err.message));
+        });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        console.log('[PWA] Install prompt captured');
+        if (!isDismissedRecently()) showInstallBanner();
+    });
+
+    window.addEventListener('appinstalled', () => {
+        console.log('[PWA] App installed successfully');
+        deferredInstallPrompt = null;
+        hideInstallBanner();
+        showNotification('Додаток встановлено! 🎉', 'success', 3000);
+        localStorage.removeItem(DISMISS_KEY);
+    });
+
+    function isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isDismissedRecently() {
+        const dismissed = localStorage.getItem(DISMISS_KEY);
+        if (!dismissed) return false;
+        if (Date.now() - parseInt(dismissed, 10) > DISMISS_DURATION) {
+            localStorage.removeItem(DISMISS_KEY);
+            return false;
+        }
+        return true;
+    }
+
+    function showInstallBanner() {
+        if (isStandalone()) return;
+        const banner = document.getElementById('pwa-install-banner');
+        if (!banner) return;
+        banner.classList.remove('hidden');
+        banner.style.animation = 'notifEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function hideInstallBanner() {
+        const banner = document.getElementById('pwa-install-banner');
+        if (!banner) return;
+        banner.style.animation = 'notifExit 0.3s cubic-bezier(0.55, 0, 1, 0.45) forwards';
+        setTimeout(() => banner.classList.add('hidden'), 300);
+    }
+
+    window.pwaInstall = async function() {
+        if (!deferredInstallPrompt) {
+            showNotification('Використайте меню браузера → "Додати на головний екран"', 'info', 5000);
+            hideInstallBanner();
+            return;
+        }
+        try {
+            deferredInstallPrompt.prompt();
+            const result = await deferredInstallPrompt.userChoice;
+            if (result.outcome === 'accepted') showNotification('Встановлення...', 'success', 2000);
+        } catch (err) {
+            console.warn('[PWA] Install error:', err);
+        } finally {
+            deferredInstallPrompt = null;
+            hideInstallBanner();
+        }
+    };
+
+    window.pwaDismiss = function() {
+        hideInstallBanner();
+        localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    };
+
+    // [EN] iOS Safari Fallback / [UK] Підказка для iOS Safari (де немає системного банера)
+    function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream; }
+    function isSafari() { return /^((?!chrome|android).)*safari/i.test(navigator.userAgent); }
+
+    if (isIOS() && isSafari() && !isStandalone() && !isDismissedRecently()) {
+        setTimeout(() => {
+            const banner = document.getElementById('pwa-install-banner');
+            if (!banner) return;
+            const desc = banner.querySelector('p');
+            if (desc) desc.textContent = 'Натисніть "Поділитись" → "На Початковий екран"';
+            const installBtn = document.getElementById('pwa-install-btn');
+            if (installBtn) {
+                installBtn.innerHTML = '<span>Зрозуміло</span>';
+                // [EN] Save dismiss state to localStorage properly / [UK] Правильно зберігаємо статус приховання
+                installBtn.onclick = function() { pwaDismiss(); };
+            }
+            showInstallBanner();
+        }, 3000);
+    }
+})();
+</script>
+</body>
+</html>
