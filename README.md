@@ -1,4 +1,4 @@
-# ⚡ EnergoMonitor (ЕнергоМонітор)
+# ⚡ EnergoMonitor
 
 🌍 **[🇺🇦 Читати українською мовою](README.uk.md)**
 

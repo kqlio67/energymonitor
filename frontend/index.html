@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>ЕнергоМонітор | Моніторинг відключень світла</title>
+    <title>EnergoMonitor | Моніторинг відключень світла</title>
     <meta name="description" content="Моніторинг відключень електроенергії в реальному часі для України">
     
     <link rel="manifest" href="icons/site.webmanifest">
@@ -13,7 +13,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="ЕнергоМонітор">
+    <meta name="apple-mobile-web-app-title" content="EnergoMonitor">
     
     <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
     <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png">
@@ -77,26 +77,26 @@
         /* [EN] Glassmorphism effects / [UK] Ефекти матового скла */
         .glass {
             background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(10px) saturate(180%);
+            -webkit-backdrop-filter: blur(10px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, 0.6);
         }
         .dark .glass {
             background: rgba(15, 23, 42, 0.82);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(10px) saturate(180%);
+            -webkit-backdrop-filter: blur(10px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, 0.06);
         }
         .glass-strong {
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(24px) saturate(200%);
-            -webkit-backdrop-filter: blur(24px) saturate(200%);
+            backdrop-filter: blur(12px) saturate(200%);
+            -webkit-backdrop-filter: blur(12px) saturate(200%);
             box-shadow: 0 4px 24px -4px rgba(0,0,0,0.08), 0 0 0 1px rgba(255,255,255,0.8);
         }
         .dark .glass-strong {
             background: rgba(15, 23, 42, 0.92);
-            backdrop-filter: blur(24px) saturate(200%);
-            -webkit-backdrop-filter: blur(24px) saturate(200%);
+            backdrop-filter: blur(12px) saturate(200%);
+            -webkit-backdrop-filter: blur(12px) saturate(200%);
             box-shadow: 0 4px 24px -4px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
         }
 
@@ -201,9 +201,9 @@
 <body class="bg-gradient-to-br from-slate-50 via-white to-orange-50/30 dark:from-[#0a0f1e] dark:via-[#0b1121] dark:to-[#0d1528] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-500">
 
     <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div class="absolute top-[-15%] left-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-blue-400/15 to-cyan-300/10 dark:from-blue-600/8 dark:to-cyan-500/5 rounded-full blur-[100px] animate-float"></div>
-        <div class="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-orange-400/15 to-yellow-300/10 dark:from-orange-600/8 dark:to-yellow-500/5 rounded-full blur-[100px] animate-float-delayed"></div>
-        <div class="absolute top-[40%] left-[50%] -translate-x-1/2 w-[30%] h-[30%] bg-gradient-to-br from-purple-400/8 to-pink-300/5 dark:from-purple-600/5 dark:to-pink-500/3 rounded-full blur-[80px] animate-float" style="animation-delay:-4s"></div>
+        <div class="absolute top-[-15%] left-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-blue-400/15 to-cyan-300/10 dark:from-blue-600/8 dark:to-cyan-500/5 rounded-full blur-[60px] sm:blur-[100px] sm:animate-float"></div>
+        <div class="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-orange-400/15 to-yellow-300/10 dark:from-orange-600/8 dark:to-yellow-500/5 rounded-full blur-[60px] sm:blur-[100px] sm:animate-float-delayed"></div>
+        <div class="absolute top-[40%] left-[50%] -translate-x-1/2 w-[30%] h-[30%] bg-gradient-to-br from-purple-400/8 to-pink-300/5 dark:from-purple-600/5 dark:to-pink-500/3 rounded-full blur-[40px] sm:blur-[80px] sm:animate-float" style="animation-delay:-4s"></div>
     </div>
 
     <div id="offline-banner" class="hidden fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-auto z-[150]" role="status" aria-live="polite">
@@ -2206,29 +2206,36 @@
         }
     </script>
 
-    <div id="pwa-install-banner" class="hidden fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-[140]">
-        <div class="glass-strong rounded-2xl p-4 sm:p-5 shadow-2xl border border-orange-200/30 dark:border-orange-700/20">
-            <div class="flex items-start gap-3.5">
-                <div class="shrink-0 p-2.5 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 shadow-lg shadow-orange-500/25">
-                    <i data-lucide="download" class="w-5 h-5 text-white" aria-hidden="true"></i>
+    <div id="pwa-install-banner" class="hidden fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-[140] fade-in-up">
+        <div class="glass-strong rounded-[1.5rem] p-5 shadow-[0_8px_32px_rgba(249,115,22,0.15)] border border-orange-200/50 dark:border-orange-500/30 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-amber-500/5 dark:from-orange-500/10 dark:to-amber-500/10 pointer-events-none"></div>
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-orange-400/20 dark:bg-orange-500/20 rounded-full blur-2xl pointer-events-none"></div>
+            
+            <div class="relative z-10 flex items-start gap-4">
+                <div class="shrink-0 p-3 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-500 shadow-[0_0_20px_rgba(249,115,22,0.4)]">
+                    <i data-lucide="smartphone" class="w-6 h-6 text-white" aria-hidden="true"></i>
                 </div>
-                <div class="flex-1 min-w-0">
-                    <h3 class="text-sm font-extrabold text-slate-800 dark:text-white tracking-tight">Встановити додаток</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">Швидкий доступ з головного екрану</p>
-                    <div class="flex gap-2.5 mt-3">
+                <div class="flex-1 min-w-0 pt-0.5">
+                    <h3 class="text-base font-extrabold text-slate-800 dark:text-white tracking-tight flex items-center gap-1.5">
+                        Встановити додаток
+                    </h3>
+                    <p class="text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest mt-0.5 mb-1.5">Install App</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">Швидкий доступ до графіків <br><span class="opacity-70 font-normal">Quick access from home screen</span></p>
+                    
+                    <div class="flex gap-2 mt-4">
                         <button onclick="pwaInstall()" id="pwa-install-btn"
-                            class="flex-1 py-2.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl text-xs shadow-lg shadow-orange-500/25 btn-press flex items-center justify-center gap-1.5">
-                            <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                            Встановити
+                            class="flex-1 py-2.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl text-sm shadow-lg shadow-orange-500/30 btn-press flex items-center justify-center gap-2 transition-transform">
+                            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+                            Установка
                         </button>
                         <button onclick="pwaDismiss()"
-                            class="py-2.5 px-3.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 font-bold rounded-xl text-xs transition-all btn-press">
-                            Не зараз
+                            class="py-2.5 px-4 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold rounded-xl text-sm transition-all btn-press">
+                            Skip
                         </button>
                     </div>
                 </div>
-                <button onclick="pwaDismiss()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-all shrink-0" aria-label="Закрити">
-                    <i data-lucide="x" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <button onclick="pwaDismiss()" class="absolute top-0 right-0 p-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800/50 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all btn-press" aria-label="Закрити">
+                    <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -2340,11 +2347,12 @@
         setTimeout(() => {
             const banner = document.getElementById('pwa-install-banner');
             if (!banner) return;
-            const desc = banner.querySelector('p');
-            if (desc) desc.textContent = 'Натисніть "Поділитись" → "На Початковий екран"';
+            const desc = banner.querySelectorAll('p')[1];
+            if (desc) desc.innerHTML = 'Натисніть "Поділитись" → "На Початковий екран"<br><span class="opacity-70 font-normal">Tap "Share" → "Add to Home Screen"</span>';
             const installBtn = document.getElementById('pwa-install-btn');
             if (installBtn) {
-                installBtn.innerHTML = '<span>Зрозуміло</span>';
+                installBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Зрозуміло / Got it</span>';
+                lucide.createIcons();
                 // [EN] Save dismiss state to localStorage properly / [UK] Правильно зберігаємо статус приховання
                 installBtn.onclick = function() { pwaDismiss(); };
             }

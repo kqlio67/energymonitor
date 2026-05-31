@@ -1,14 +1,14 @@
 {
     "id": "/",
-    "name": "ЕнергоМонітор (EnergoMonitor)",
-    "short_name": "ЕнергоМонітор",
+    "name": "EnergoMonitor",
+    "short_name": "EnergoMonitor",
     "description": "Моніторинг відключень електроенергії в реальному часі. Real-time power outage schedules for Ukraine.",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#0b1121",
+    "background_color": "#0a0f1e",
     "theme_color": "#f97316",
-    "orientation": "any",
+    "orientation": "portrait",
     "lang": "uk",
     "icons": [
         {

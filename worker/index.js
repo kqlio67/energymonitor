@@ -1,5 +1,5 @@
 // ==========================================
-// ⚡ EnergoMonitor API v1.0.0
+// ⚡ EnergoMonitor API v1.0.1
 // [EN] Cloudflare Worker — REST API (Stateless Encrypted Token Auth)
 // [UK] Cloudflare Worker — REST API (Авторизація через зашифровані токени без БД)
 // ==========================================
@@ -19,7 +19,7 @@ const REGIONS = {
   'ek': { provider: 'esvitlo', url: 'https://ek.e-svitlo.com.ua', name: 'Загальний (EK)',            emoji: '🔌'  }
 };
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 const CACHE_TTL = { 
   SESSION: 1800,   // [EN] 30 mins: Local e-svitlo session cache / [UK] 30 хвилин: локальний кеш сесії
@@ -42,7 +42,7 @@ const RATE_LIMITS = {
 // ── ALLOWED ORIGINS (CORS) ──
 // ==========================================
 const ALLOWED_ORIGINS = [
-  'https://divided451.github.io',
+  //'https://user.github.io',
   'http://localhost:3000',
   'http://localhost:5500',
   'http://127.0.0.1:3000',
@@ -315,7 +315,7 @@ class ESvitloProvider {
         { method: 'POST', body: gpvBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
       const gpvData = await gpvRes.json();
-      gpvSchedule = gpvData?.data?.lst_time_disc || [];
+      gpvSchedule = gpvData?.data?.gpv_schedule || gpvData?.data?.lst_time_disc || [];
       textShow    = gpvData?.data?.text_show || '';
       filiaName   = gpvData?.data?.filia_name || '';
       
