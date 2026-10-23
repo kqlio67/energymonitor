@@ -490,6 +490,25 @@
     function formatD(d) { return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}`; }
     function getTodayKey() { return formatD(new Date()); }
 
+    function formatDateHeader(dateStr) {
+        const parts = dateStr.split(/[-.]/).map(Number);
+        if (parts.length < 3) return dateStr;
+        const [day, month, year] = parts;
+        const date = new Date(year, month - 1, day);
+        if (isNaN(date.getTime())) return dateStr;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const check = new Date(date);
+        check.setHours(0, 0, 0, 0);
+
+        if (check.getTime() === today.getTime()) return "Сьогодні";
+        if (check.getTime() === tomorrow.getTime()) return "Завтра";
+        return date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', weekday: 'long' });
+    }
+
     function showNotification(message, type = 'info', duration = 3000) {
         const container = document.getElementById('notification-container');
         const colors = {
@@ -903,23 +922,25 @@
 
         // Emergency
         (data.disconnections.current || []).forEach(item => {
-            const dm = item.acc_begin?.match(/(\d{2}-\d{2}-\d{4})/);
+            const dm = item.acc_begin?.match(/(\d{2}[-.]\d{2}[-.]\d{4})/);
             const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
             const em = item.accend_plan?.match(/(\d{2}:\d{2})/);
             if (dm && sm && em) {
-                if (!schedule[dm[1]]) schedule[dm[1]] = [];
-                schedule[dm[1]].push({ start: sm[1], end: em[1], reason: `🚨 ${item.typeid || 'Аварійне відключення'}`, isEmergency: true });
+                const date = dm[1].replace(/\./g, '-');
+                if (!schedule[date]) schedule[date] = [];
+                schedule[date].push({ start: sm[1], end: em[1], reason: `🚨 ${item.typeid || 'Аварійне відключення'}`, isEmergency: true });
             }
         });
 
         // Planned
         (data.disconnections.planned || []).forEach(item => {
-            const dm = item.acc_begin?.match(/(\d{2}-\d{2}-\d{4})/);
+            const dm = item.acc_begin?.match(/(\d{2}[-.]\d{2}[-.]\d{4})/);
             const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
             const em = item.accend_plan?.match(/(\d{2}:\d{2})/);
             if (dm && sm && em) {
-                if (!schedule[dm[1]]) schedule[dm[1]] = [];
-                schedule[dm[1]].push({ start: sm[1], end: em[1], reason: item.typeid || 'Планові роботи' });
+                const date = dm[1].replace(/\./g, '-');
+                if (!schedule[date]) schedule[date] = [];
+                schedule[date].push({ start: sm[1], end: em[1], reason: item.typeid || 'Планові роботи' });
             }
         });
 
@@ -985,8 +1006,8 @@
         container.appendChild(createElement('div', { className: 'absolute left-[27px] sm:left-[29px] top-6 bottom-6 w-0.5 timeline-line rounded-full z-0' }));
 
         const sortedDates = Object.keys(schedule).sort((a, b) => {
-            const [dA,mA,yA] = a.split('-').map(Number);
-            const [dB,mB,yB] = b.split('-').map(Number);
+            const [dA,mA,yA] = a.split(/[-.]/).map(Number);
+            const [dB,mB,yB] = b.split(/[-.]/).map(Number);
             return new Date(yA, mA-1, dA) - new Date(yB, mB-1, dB);
         });
 
@@ -1020,7 +1041,7 @@
                     card.appendChild(row); cardsDiv.appendChild(card); return;
                 }
 
-                const [day, month, year] = dateKey.split('-').map(Number);
+                const [day, month, year] = dateKey.split(/[-.]/).map(Number);
                 const [sh, sm] = inv.start.split(':').map(Number);
                 const [eh, em] = inv.end.split(':').map(Number);
                 const s = new Date(year, month-1, day, sh, sm).getTime();

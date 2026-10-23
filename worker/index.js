@@ -1,5 +1,5 @@
 // ==========================================
-// ⚡ EnergoMonitor API v1.0.1
+// ⚡ EnergoMonitor API v1.0.2
 // [EN] Cloudflare Worker — REST API (Stateless Encrypted Token Auth)
 // [UK] Cloudflare Worker — REST API (Авторизація через зашифровані токени без БД)
 // ==========================================
@@ -19,7 +19,7 @@ const REGIONS = {
   'ek': { provider: 'esvitlo', url: 'https://ek.e-svitlo.com.ua', name: 'Загальний (EK)',            emoji: '🔌'  }
 };
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 
 const CACHE_TTL = { 
   SESSION: 1800,   // [EN] 30 mins: Local e-svitlo session cache / [UK] 30 хвилин: локальний кеш сесії
@@ -70,6 +70,19 @@ class CryptoManager {
   static async getKey() {
     if (!this._secret) throw new Error('WORKER_SECRET not configured');
     const encoder = new TextEncoder();
+    const keyData = await crypto.subtle.digest("SHA-256", encoder.encode(this._secret));
+    return await crypto.subtle.importKey(
+      "raw",
+      keyData,
+      { name: "AES-GCM" },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  static async getLegacyKey() {
+    if (!this._secret) throw new Error('WORKER_SECRET not configured');
+    const encoder = new TextEncoder();
     const keyString = this._secret.padEnd(32, '0').slice(0, 32);
     return await crypto.subtle.importKey(
       "raw",
@@ -106,7 +119,6 @@ class CryptoManager {
 
   static async decryptToken(tokenBase64) {
     try {
-      const key = await this.getKey();
       const binaryStr = atob(tokenBase64);
       const combined = new Uint8Array(binaryStr.length);
       for (let i = 0; i < binaryStr.length; i++) {
@@ -116,11 +128,24 @@ class CryptoManager {
       const iv = combined.slice(0, 12);
       const data = combined.slice(12);
 
-      const decrypted = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: iv },
-        key,
-        data
-      );
+      let decrypted;
+      try {
+        const key = await this.getKey();
+        decrypted = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: iv },
+          key,
+          data
+        );
+      } catch (err) {
+        // [EN] Fallback to legacy key derivation for tokens issued prior to SHA-256 derivation
+        // [UK] Фолбек на застарілу деривацію ключа для токенів, створених до впровадження SHA-256
+        const legacyKey = await this.getLegacyKey();
+        decrypted = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: iv },
+          legacyKey,
+          data
+        );
+      }
 
       const decoded = new TextDecoder().decode(decrypted);
       const parsed = JSON.parse(decoded);
@@ -254,7 +279,9 @@ class ESvitloProvider {
       `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main/login_api.json`,
       { method: 'POST', body: body.toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
     );
-    const sc = res.headers.get('set-cookie');
+    const sc = typeof res.headers.getSetCookie === 'function'
+      ? res.headers.getSetCookie().join('; ')
+      : res.headers.get('set-cookie');
     if (!sc) throw new Error('Невірний логін або пароль');
     
     const session = this._validateSessionFormat(sc);
@@ -274,7 +301,7 @@ class ESvitloProvider {
     } catch { return false; }
   }
 
-  async fetchDashboardData(cookie) {
+  async fetchDashboardData(cookie, targetAccountId = null) {
     // 1. Fetch Accounts
     const accountsRes = await fetchWithTimeout(
       `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main_reg/short_list_ls_api.json`,
@@ -282,7 +309,17 @@ class ESvitloProvider {
     );
     if (!accountsRes.ok) throw new Error('Помилка завантаження списку адрес');
     const accountsData = await accountsRes.json();
-    const accountId = accountsData?.data?.lst_ls?.[0]?.a;
+    const lst = accountsData?.data?.lst_ls || [];
+    if (!lst.length) throw new Error('Адресу не знайдено в кабінеті');
+
+    let selectedAccount = null;
+    if (targetAccountId) {
+      selectedAccount = lst.find(acc => String(acc.a) === String(targetAccountId));
+    }
+    if (!selectedAccount) {
+      selectedAccount = lst[0];
+    }
+    const accountId = selectedAccount?.a;
     if (!accountId) throw new Error('Адресу не знайдено в кабінеті');
 
     // 2. Fetch Details + Disconnections
@@ -737,6 +774,7 @@ export default {
 
         const token = body.token;
         const forceRefresh = !!body.force;
+        const targetAccountId = body.accountId || body.account_id || null;
 
         if (!token) return errorResponse('Необхідно вказати token. Використайте /api/v1/login', 400, request);
 
@@ -745,24 +783,25 @@ export default {
         if (!authData) return jsonResponse({ error: 'Невалідний або протермінований токен. Увійдіть знову.', code: 'TOKEN_INVALID' }, 401, request);
 
         const { email, password, region } = authData;
-        const userHash = await hashKey(email + region);
+        const sessionHash = await hashKey(email + region);
+        const dataHash = await hashKey(email + region + (targetAccountId ? `:${targetAccountId}` : ''));
 
         // [EN] Rate Limit for Data Fetching / [UK] Ліміт на отримання даних
-        const dataLimit = await rateLimiter.checkLimit(userHash, 'data');
+        const dataLimit = await rateLimiter.checkLimit(dataHash, 'data');
         if (!dataLimit.allowed) {
           return jsonResponse({ error: `Забагато запитів. Зачекайте ${dataLimit.remainingTime} сек` }, 429, request);
         }
 
         // [EN] Check Data Cache / [UK] Кеш даних
         if (!forceRefresh) {
-          const cached = await dataCache.getData(userHash);
+          const cached = await dataCache.getData(dataHash);
           if (cached) return jsonResponse(cached, 200, request, { 'X-Cache': 'HIT', 'X-RateLimit-Remaining': String(dataLimit.remaining) });
         }
 
         const provider = getProvider(region);
 
         // [EN] Auto-heal session logic / [UK] Логіка автоматичного відновлення сесії
-        let sessionCookie = await cache.match(new Request(`https://session.local/${encodeURIComponent(userHash)}`)).then(r => r ? r.text() : null);
+        let sessionCookie = await cache.match(new Request(`https://session.local/${encodeURIComponent(sessionHash)}`)).then(r => r ? r.text() : null);
         
         let isValid = false;
         if (sessionCookie) isValid = await provider.isSessionValid(sessionCookie);
@@ -770,15 +809,15 @@ export default {
         if (!isValid) {
           log('Auto-healing session for', email);
           sessionCookie = await provider.login(email, password);
-          ctx.waitUntil(cache.put(new Request(`https://session.local/${encodeURIComponent(userHash)}`), new Response(sessionCookie, { headers: { 'Cache-Control': `max-age=${CACHE_TTL.SESSION}` } })));
+          ctx.waitUntil(cache.put(new Request(`https://session.local/${encodeURIComponent(sessionHash)}`), new Response(sessionCookie, { headers: { 'Cache-Control': `max-age=${CACHE_TTL.SESSION}` } })));
         }
 
         // [EN] Fetch and clean schedule / [UK] Отримуємо та очищуємо графіки від особистих даних
-        const payload = await provider.fetchDashboardData(sessionCookie);
+        const payload = await provider.fetchDashboardData(sessionCookie, targetAccountId);
         const cleanPayload = stripBannedFields(payload);
         
         // [EN] Save to cache / [UK] Записуємо в кеш
-        await dataCache.setData(userHash, cleanPayload, ctx);
+        await dataCache.setData(dataHash, cleanPayload, ctx);
 
         return jsonResponse(cleanPayload, 200, request, { 'X-Cache': 'MISS', 'X-RateLimit-Remaining': String(dataLimit.remaining) });
 

@@ -4,7 +4,7 @@
 // [UK] Відповідає за офлайн-роботу, кешування файлів та фонові процеси
 // ==========================================
 
-const CACHE_VERSION = 'v1.0.1';
+const CACHE_VERSION = 'v1.0.2';
 const CACHE_NAME = `energomonitor-${CACHE_VERSION}`;
 
 // [EN] Core files required for the app to load offline
@@ -105,10 +105,10 @@ self.addEventListener('fetch', (event) => {
 
     // [EN] Strategy 1: HTML Navigation -> Network First (with fallback)
     // [UK] Стратегія 1: Навігація по HTML -> Спочатку мережа (з фолбеком на кеш)
-	if (request.mode === 'navigate') {
-		const fallback = await caches.match('/index.html');
-		if (fallback) return fallback;
-	}
+    if (request.mode === 'navigate') {
+        event.respondWith(networkFirst(request));
+        return;
+    }
 
     // [EN] Strategy 2: External CDNs (Tailwind, Fonts) -> Stale While Revalidate
     // [UK] Стратегія 2: Зовнішні CDN (Tailwind, Шрифти) -> Кеш, з фоновим оновленням

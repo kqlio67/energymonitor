@@ -709,24 +709,44 @@
         // ── ENCRYPTION SERVICE (Web Crypto API) ──
         // [EN] Encrypts user credentials in LocalStorage / [UK] Шифрує паролі в LocalStorage
         // ==========================================
+        let legacyEncryptionKey = null;
+
         function isEncryptionAvailable() { return !!(window.crypto && window.crypto.subtle); }
 
-        async function getEncryptionKey() {
-            if (encryptionKey) return encryptionKey;
+        function getDeviceSalt() {
+            try {
+                let salt = localStorage.getItem('esvitlo_device_salt');
+                if (!salt) {
+                    const bytes = crypto.getRandomValues(new Uint8Array(16));
+                    salt = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+                    localStorage.setItem('esvitlo_device_salt', salt);
+                }
+                return salt;
+            } catch {
+                return ENCRYPTION_SALT;
+            }
+        }
+
+        async function getEncryptionKey(useLegacy = false) {
+            if (useLegacy && legacyEncryptionKey) return legacyEncryptionKey;
+            if (!useLegacy && encryptionKey) return encryptionKey;
             if (!isEncryptionAvailable()) return null;
             try {
                 const encoder = new TextEncoder();
-                const keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(window.location.origin + ENCRYPTION_SALT), 'PBKDF2', false, ['deriveKey']);
-                encryptionKey = await crypto.subtle.deriveKey(
-                    { name: 'PBKDF2', salt: encoder.encode(ENCRYPTION_SALT), iterations: 100000, hash: 'SHA-256' },
+                const salt = useLegacy ? ENCRYPTION_SALT : getDeviceSalt();
+                const keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(window.location.origin + salt), 'PBKDF2', false, ['deriveKey']);
+                const key = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt: encoder.encode(salt), iterations: 100000, hash: 'SHA-256' },
                     keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
                 );
-                return encryptionKey;
+                if (useLegacy) legacyEncryptionKey = key;
+                else encryptionKey = key;
+                return key;
             } catch { return null; }
         }
 
         async function encrypt(text) {
-            const key = await getEncryptionKey();
+            const key = await getEncryptionKey(false);
             if (!key) return obfuscate(text);
             try {
                 const encoder = new TextEncoder();
@@ -742,13 +762,26 @@
         async function decrypt(encryptedData) {
             if (!encryptedData) return null;
             if (encryptedData.startsWith('AES:')) {
-                const key = await getEncryptionKey();
-                if (!key) return null;
-                try {
-                    const combined = Uint8Array.from(atob(encryptedData.slice(4)), c => c.charCodeAt(0));
-                    const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: combined.slice(0, 12) }, key, combined.slice(12));
-                    return new TextDecoder().decode(decrypted);
-                } catch { return null; }
+                // Try device-derived key first
+                const key = await getEncryptionKey(false);
+                if (key) {
+                    try {
+                        const combined = Uint8Array.from(atob(encryptedData.slice(4)), c => c.charCodeAt(0));
+                        const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: combined.slice(0, 12) }, key, combined.slice(12));
+                        return new TextDecoder().decode(decrypted);
+                    } catch {
+                        // Fallback to legacy key (static ENCRYPTION_SALT)
+                    }
+                }
+                const legacyKey = await getEncryptionKey(true);
+                if (legacyKey) {
+                    try {
+                        const combined = Uint8Array.from(atob(encryptedData.slice(4)), c => c.charCodeAt(0));
+                        const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: combined.slice(0, 12) }, legacyKey, combined.slice(12));
+                        return new TextDecoder().decode(decrypted);
+                    } catch {}
+                }
+                return null;
             } else if (encryptedData.startsWith('OBF:')) {
                 return deobfuscate(encryptedData);
             }
@@ -1765,8 +1798,11 @@
         }
 
         function formatDateHeader(dateStr) {
-            const [day, month, year] = dateStr.split('-').map(Number); 
+            const parts = dateStr.split(/[-.]/).map(Number); 
+            if (parts.length < 3) return dateStr;
+            const [day, month, year] = parts;
             const date = new Date(year, month - 1, day);
+            if (isNaN(date.getTime())) return dateStr;
             const today = new Date(); 
             today.setHours(0, 0, 0, 0); 
             const tomorrow = new Date(today); 
@@ -1796,7 +1832,7 @@
                 if (!schedule[dateKey]) continue;
                 for (const interval of schedule[dateKey]) {
                     if (interval.isFreeDay) continue;
-                    const [day, month, year] = dateKey.split('-').map(Number);
+                    const [day, month, year] = dateKey.split(/[-.]/).map(Number);
                     const [startH, startM] = interval.start.split(':').map(Number); 
                     const [endH, endM] = interval.end.split(':').map(Number);
                     
@@ -1815,7 +1851,7 @@
             const future = [];
             
             for (const dateKey of Object.keys(schedule)) {
-                const [day, month, year] = dateKey.split('-').map(Number);
+                const [day, month, year] = dateKey.split(/[-.]/).map(Number);
                 for (const interval of schedule[dateKey]) {
                     if (interval.isFreeDay) continue;
                     const [startH, startM] = interval.start.split(':').map(Number);
@@ -1933,11 +1969,11 @@
                 
                 if (Array.isArray(data.disconnections.current)) {
                     data.disconnections.current.forEach(item => {
-                        const dateMatch = item.acc_begin?.match(/(\d{2}-\d{2}-\d{4})/);
+                        const dateMatch = item.acc_begin?.match(/(\d{2}[-.]\d{2}[-.]\d{4})/);
                         const startMatch = item.acc_begin?.match(/(\d{2}:\d{2})/);
                         const endMatch = item.accend_plan?.match(/(\d{2}:\d{2})/);
                         if (dateMatch && startMatch && endMatch) {
-                            const date = dateMatch[1]; if (!schedule[date]) schedule[date] = [];
+                            const date = dateMatch[1].replace(/\./g, '-'); if (!schedule[date]) schedule[date] = [];
                             let reason = 'Аварійне відключення'; if (item.typeid) reason = `🚨 ${item.typeid}`;
                             schedule[date].push({ start: startMatch[1], end: endMatch[1], reason, isEmergency: true });
                         }
@@ -1946,11 +1982,11 @@
                 
                 if (Array.isArray(data.disconnections.planned)) {
                     data.disconnections.planned.forEach(item => {
-                        const dateMatch = item.acc_begin?.match(/(\d{2}-\d{2}-\d{4})/);
+                        const dateMatch = item.acc_begin?.match(/(\d{2}[-.]\d{2}[-.]\d{4})/);
                         const startMatch = item.acc_begin?.match(/(\d{2}:\d{2})/);
                         const endMatch = item.accend_plan?.match(/(\d{2}:\d{2})/);
                         if (dateMatch && startMatch && endMatch) {
-                            const date = dateMatch[1]; if (!schedule[date]) schedule[date] = [];
+                            const date = dateMatch[1].replace(/\./g, '-'); if (!schedule[date]) schedule[date] = [];
                             const exists = schedule[date].some(x => x.start === startMatch[1] && x.end === endMatch[1]);
                             if (!exists) schedule[date].push({ start: startMatch[1], end: endMatch[1], reason: item.typeid || 'Обмеження / Ремонт' });
                         }
@@ -2020,8 +2056,8 @@
             container.appendChild(createElement('div', { className: 'absolute left-[27px] sm:left-[29px] top-6 bottom-6 w-0.5 timeline-line rounded-full z-0', 'aria-hidden': 'true' }));
 
             const sortedDates = Object.keys(schedule).sort((a, b) => {
-                const [dA, mA, yA] = a.split('-').map(Number); 
-                const [dB, mB, yB] = b.split('-').map(Number);
+                const [dA, mA, yA] = a.split(/[-.]/).map(Number); 
+                const [dB, mB, yB] = b.split(/[-.]/).map(Number);
                 return new Date(yA, mA - 1, dA) - new Date(yB, mB - 1, dB);
             });
             const nowMs = Date.now();
@@ -2063,7 +2099,7 @@
                         return;
                     }
 
-                    const [day, month, year] = dateKey.split('-').map(Number);
+                    const [day, month, year] = dateKey.split(/[-.]/).map(Number);
                     const [startH, startM] = interval.start.split(':').map(Number); 
                     const [endH, endM] = interval.end.split(':').map(Number);
                     
