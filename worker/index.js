@@ -19,7 +19,7 @@ const REGIONS = {
   'ek': { provider: 'esvitlo', url: 'https://ek.e-svitlo.com.ua', name: 'Загальний (EK)',            emoji: '🔌'  }
 };
 
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 
 const CACHE_TTL = { 
   SESSION: 1800,   // [EN] 30 mins: Local e-svitlo session cache / [UK] 30 хвилин: локальний кеш сесії
@@ -183,7 +183,11 @@ const BANNED_FIELDS = [
   'accidentid', 'accident_id', 'ls', 'account',
   'fider', 'podst', 'filial_code', 'filial', 'res_code', 'tp',
   'phone', 'email', 'name', 'fio', 'passport', 'inn', 'iban',
-  'lat', 'lng', 'latitude', 'longitude', 'coordinates', 'geo'
+  'lat', 'lng', 'latitude', 'longitude', 'coordinates', 'geo',
+  'borg', 'last_pay', 'date_last_pay', 'lastmeasure', 'lastmeasured',
+  'lastmeasureg', 'lastmeasuren', 'lastmeasurep', 'lastmeasures',
+  'pok1', 'pok2', 'pok3', 'pokgen', 'potr1', 'potr2', 'potr3',
+  'potrgen', 'countersn', 'countertype', 'nom_dog', 'perep'
 ];
 
 function sanitizeDisconnectionItem(item) {
@@ -322,11 +326,12 @@ class ESvitloProvider {
     const accountId = selectedAccount?.a;
     if (!accountId) throw new Error('Адресу не знайдено в кабінеті');
 
-    // 2. Fetch Details + Disconnections
+    // 2. Fetch Details + Disconnections + Warning Notice
     const detBody = new URLSearchParams({ a: accountId });
     const discBody = new URLSearchParams({ a: accountId, type_user: '1' });
+    const warnBody = new URLSearchParams({ a: accountId });
 
-    const [detRes, discRes] = await Promise.all([
+    const [detRes, discRes, warnRes] = await Promise.all([
       fetchWithTimeout(
         `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main_reg/all_details_ls_api.json`,
         { method: 'POST', body: detBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
@@ -334,14 +339,41 @@ class ESvitloProvider {
       fetchWithTimeout(
         `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main_reg/show_disconnections_all_api.json`,
         { method: 'POST', body: discBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
-      )
+      ),
+      fetchWithTimeout(
+        `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main_reg/get_disconnections_warnperson_borg_api.json`,
+        { method: 'POST', body: warnBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
+      ).catch(() => null)
     ]);
 
     if (!detRes.ok) throw new Error('Помилка завантаження деталей адреси');
     const detData  = await detRes.json();
     const queue    = detData?.data?.cherga || 'Невідомо';
-    const queueInt = detData?.data?.lst_cherga?.[0];
+    const accountNumber = detData?.data?.accountNumber || selectedAccount?.ls || null;
+
+    // [EN] Resolve internal queue code (e.g. Q4S2 from lst_cherga[0] or parsed from 4.2)
+    // [UK] Визначаємо внутрішній код черги (наприклад Q4S2 з lst_cherga[0] або формуємо з 4.2)
+    let queueInt = detData?.data?.lst_cherga?.[0];
+    if (!queueInt && queue && queue !== 'Невідомо') {
+      const qm = String(queue).match(/^(\d+)(?:\.(\d+))?$/);
+      if (qm) queueInt = qm[2] ? `Q${qm[1]}S${qm[2]}` : `Q${qm[1]}`;
+    }
+
     const discData = await discRes.json();
+
+    // [EN] Check individual disconnection warning from provider
+    // [UK] Перевірка індивідуального попередження про відключення
+    let warningNotice = null;
+    if (warnRes && warnRes.ok) {
+      try {
+        const warnData = await warnRes.json();
+        if (warnData?.data && !warnData?.error) {
+          warningNotice = typeof warnData.data === 'string' ? warnData.data : (warnData.data.message || warnData.data.text || null);
+        } else if (warnData?.warning) {
+          warningNotice = String(warnData.warning);
+        }
+      } catch {}
+    }
 
     // 3. Fetch GPV (потребує queueInt)
     let gpvSchedule = [], gpvTomorrow = [], dateTomorrow = null, textShow = '', filiaName = '';
@@ -352,8 +384,15 @@ class ESvitloProvider {
         { method: 'POST', body: gpvBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
       const gpvData = await gpvRes.json();
-      gpvSchedule = gpvData?.data?.gpv_schedule || gpvData?.data?.lst_time_disc || [];
-      textShow    = gpvData?.data?.text_show || '';
+
+      // [EN] Respect no_data flag from E-Svitlo server
+      // [UK] Враховуємо прапорець no_data від сервера E-Svitlo
+      if (gpvData?.data?.no_data !== true) {
+        gpvSchedule = gpvData?.data?.gpv_schedule || gpvData?.data?.lst_time_disc || [];
+      }
+
+      const msgs = [gpvData?.data?.text_show, gpvData?.data?.text_dod].filter(m => m && typeof m === 'string' && m.trim());
+      textShow    = msgs.join('\n\n').trim();
       filiaName   = gpvData?.data?.filia_name || '';
       
       if (gpvData?.data?.dict_tom?.no_data === false) {
@@ -363,7 +402,12 @@ class ESvitloProvider {
     }
 
     return {
-      provider: 'esvitlo', queue, message: textShow, filia: filiaName,
+      provider: 'esvitlo',
+      queue,
+      account_number: accountNumber ? String(accountNumber).trim() : null,
+      message: textShow,
+      filia: filiaName,
+      warning: warningNotice,
       disconnections: {
         planned:       sanitizeDisconnectionList(discData?.data?.planned_list_cab),
         current:       sanitizeDisconnectionList(discData?.data?.current_list_cab),
@@ -472,11 +516,21 @@ const jsonResponse = (data, status = 200, request, extra = {}) =>
 const errorResponse = (msg, status = 400, request) => 
   jsonResponse({ error: msg, status }, status, request);
 
+// [EN] Mobile client headers matching official Android E-Svitlo client (okhttp/5.1.0)
+// [UK] Заголовки мобільного клієнта для повної сумісності з серверами обленерго
+const MOBILE_CLIENT_HEADERS = {
+  'User-Agent': 'okhttp/5.1.0',
+  'Accept': 'application/json, text/plain, */*',
+  'Accept-Encoding': 'gzip',
+  'Connection': 'Keep-Alive'
+};
+
 // [EN] Fetch wrapper with modern AbortSignal (FIXED: Handles body streaming timeouts securely)
 // [UK] Обгортка fetch з сучасним AbortSignal (ВИПРАВЛЕНО: надійно обробляє таймаути)
 async function fetchWithTimeout(url, opts = {}, timeoutMs = FETCH_TIMEOUT) {
   try {
-    return await fetch(url, { ...opts, signal: AbortSignal.timeout(timeoutMs) });
+    const headers = { ...MOBILE_CLIENT_HEADERS, ...(opts.headers || {}) };
+    return await fetch(url, { ...opts, headers, signal: AbortSignal.timeout(timeoutMs) });
   } catch (e) {
     throw (e.name === 'TimeoutError' || e.name === 'AbortError') 
       ? new Error('Час очікування відповіді від сервера вичерпано') 

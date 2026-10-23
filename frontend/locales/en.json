@@ -65,7 +65,9 @@
     "seconds": "sec",
     "official_provider": "Power Company",
     "official_notice": "Official notice",
-    "last_updated": "Updated:"
+    "last_updated": "Updated:",
+    "disconnection_warning_title": "Provider Warning",
+    "account_number_badge": "Account № {num}"
   },
   "schedule": {
     "today": "Today",

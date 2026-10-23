@@ -65,7 +65,9 @@
     "seconds": "сек",
     "official_provider": "Облэнерго",
     "official_notice": "Официальное сообщение",
-    "last_updated": "Обновлено:"
+    "last_updated": "Обновлено:",
+    "disconnection_warning_title": "Предупреждение облэнерго",
+    "account_number_badge": "Л/с № {num}"
   },
   "schedule": {
     "today": "Сегодня",

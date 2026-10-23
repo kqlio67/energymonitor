@@ -386,6 +386,20 @@
                 </div>
             </div>
 
+            <div id="disconnection-warning" class="hidden fade-in-up stagger-2">
+                <div class="glass-strong bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-700/50 rounded-2xl p-4 sm:p-5 border-l-4 border-l-amber-500 shadow-sm">
+                    <div class="flex gap-3 items-start">
+                        <div class="p-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 shrink-0">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest mb-1" data-i18n="dashboard.disconnection_warning_title">Попередження обленерго</h4>
+                            <p class="text-sm font-medium text-amber-800 dark:text-amber-200 leading-relaxed" id="disconnection-warning-text"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div id="official-message" class="hidden fade-in-up stagger-2">
                 <div class="glass-strong rounded-2xl p-4 sm:p-5 border-l-4 border-l-blue-500 shadow-sm">
                     <div class="flex gap-3 items-start">
@@ -928,6 +942,15 @@
         const todayStr = getTodayKey();
         const tomDate = new Date(); tomDate.setDate(tomDate.getDate() + 1);
         const tomorrowStr = formatD(tomDate);
+
+        // Warning notice
+        const warnBanner = document.getElementById('disconnection-warning');
+        if (data.warning && warnBanner) {
+            safeSetText(document.getElementById('disconnection-warning-text'), data.warning);
+            warnBanner.classList.remove('hidden');
+        } else if (warnBanner) {
+            warnBanner.classList.add('hidden');
+        }
 
         // Official message
         const msgBanner = document.getElementById('official-message');
