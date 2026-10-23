@@ -67,7 +67,11 @@
     "official_notice": "Official notice",
     "last_updated": "Updated:",
     "disconnection_warning_title": "Provider Warning",
-    "account_number_badge": "Account № {num}"
+    "account_number_badge": "Account № {num}",
+    "queue_select_title": "Select Queue",
+    "my_queue_default": "My Queue",
+    "viewing_custom_queue": "Viewing Queue {q}",
+    "reset_to_my_queue": "Reset to my queue"
   },
   "schedule": {
     "today": "Today",

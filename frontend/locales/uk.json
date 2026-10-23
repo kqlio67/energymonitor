@@ -67,7 +67,11 @@
     "official_notice": "Офіційне повідомлення",
     "last_updated": "Оновлено:",
     "disconnection_warning_title": "Попередження обленерго",
-    "account_number_badge": "О/р № {num}"
+    "account_number_badge": "О/р № {num}",
+    "queue_select_title": "Вибір черги",
+    "my_queue_default": "Моя черга",
+    "viewing_custom_queue": "Перегляд черги {q}",
+    "reset_to_my_queue": "Скинути до моєї черги"
   },
   "schedule": {
     "today": "Сьогодні",

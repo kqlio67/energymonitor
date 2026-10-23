@@ -635,9 +635,37 @@
                     </div>
 
                     <div class="flex items-center gap-2 mb-5 flex-wrap justify-center">
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10">
-                            <i data-lucide="hash" class="w-3 h-3" aria-hidden="true"></i>
-                            <span class="text-[11px] font-bold tracking-wider uppercase"><span id="queue-label-text" data-i18n="dashboard.queue_word">Queue</span> <span id="queue-number">--</span></span>
+                        <div class="relative" id="queue-switcher-container">
+                            <button onclick="toggleQueueDropdown()" id="queue-switcher-btn"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 transition-all cursor-pointer btn-press text-white"
+                                aria-label="Select Queue" data-i18n-aria="dashboard.queue_select_title">
+                                <i data-lucide="hash" class="w-3 h-3" aria-hidden="true"></i>
+                                <span class="text-[11px] font-bold tracking-wider uppercase">
+                                    <span id="queue-label-text" data-i18n="dashboard.queue_word">Queue</span>
+                                    <span id="queue-number">--</span>
+                                </span>
+                                <i data-lucide="chevron-down" class="w-2.5 h-2.5 opacity-70" aria-hidden="true"></i>
+                            </button>
+                            
+                            <!-- Queue Selector Dropdown -->
+                            <div id="queue-dropdown" class="account-dropdown absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 glass-strong bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-2xl p-3 z-[65] text-left border border-white/20 dark:border-white/10">
+                                <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-i18n="dashboard.queue_select_title">Select Queue</span>
+                                    <span id="queue-custom-indicator" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 uppercase">Custom</span>
+                                </div>
+                                <button onclick="selectQueue(null)" id="btn-queue-default"
+                                    class="w-full text-left px-2.5 py-2 mb-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between transition-colors btn-press">
+                                    <span class="flex items-center gap-2">
+                                        <i data-lucide="home" class="w-3.5 h-3.5 text-orange-500"></i>
+                                        <span data-i18n="dashboard.my_queue_default">My Queue</span>
+                                        <span id="queue-default-num" class="text-orange-500 font-bold"></span>
+                                    </span>
+                                    <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden" id="check-queue-default"></i>
+                                </button>
+                                <div class="grid grid-cols-4 gap-1.5" id="queue-grid">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
                         </div>
                         <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 shadow-sm">
                             <i id="hero-icon" data-lucide="loader" class="w-3.5 h-3.5 animate-spin" aria-hidden="true"></i>
@@ -789,6 +817,59 @@
         let autoRefreshInterval = null;
         let activeAccountId = null;
 
+        let activeCustomQueue = null;
+        const AVAILABLE_QUEUES = ['1.1', '1.2', '2.1', '2.2', '3.1', '3.2', '4.1', '4.2', '5.1', '5.2', '6.1', '6.2'];
+
+        function toggleQueueDropdown() {
+            const dropdown = document.getElementById('queue-dropdown');
+            dropdown?.classList.toggle('open');
+            renderQueueGrid();
+        }
+
+        function renderQueueGrid() {
+            const grid = document.getElementById('queue-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            
+            const nativeQ = currentData?.native_queue || currentData?.queue || '--';
+            safeSetText(document.getElementById('queue-default-num'), `(${nativeQ})`);
+            
+            const checkDefault = document.getElementById('check-queue-default');
+            if (checkDefault) {
+                if (!activeCustomQueue || activeCustomQueue === nativeQ) checkDefault.classList.remove('hidden');
+                else checkDefault.classList.add('hidden');
+            }
+
+            const customIndicator = document.getElementById('queue-custom-indicator');
+            if (customIndicator) {
+                if (activeCustomQueue && activeCustomQueue !== nativeQ) customIndicator.classList.remove('hidden');
+                else customIndicator.classList.add('hidden');
+            }
+
+            AVAILABLE_QUEUES.forEach(q => {
+                const isSelected = activeCustomQueue === q || (!activeCustomQueue && q === nativeQ);
+                const btn = createElement('button', {
+                    className: `py-1.5 px-2 rounded-xl text-center text-xs font-bold transition-all btn-press ${isSelected ? 'bg-orange-500 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'}`,
+                    onClick: () => selectQueue(q)
+                }, q);
+                grid.appendChild(btn);
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        async function selectQueue(queue) {
+            const nativeQ = currentData?.native_queue || currentData?.queue;
+            if (queue === nativeQ || queue === null) {
+                activeCustomQueue = null;
+            } else {
+                activeCustomQueue = queue;
+            }
+            document.getElementById('queue-dropdown')?.classList.remove('open');
+            await refresh(true);
+            renderQueueGrid();
+        }
+
+
         // ==========================================
         // ── ENCRYPTION SERVICE (Web Crypto API) ──
         // [EN] Encrypts user credentials in LocalStorage / [UK] Шифрує паролі в LocalStorage
@@ -939,7 +1020,7 @@
             const data = await fetchWithRetry(getEndpoint('api/v1/schedule'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ token, force })
+                body: JSON.stringify({ token, force, queue: activeCustomQueue || undefined })
             });
 
             // Токен невалідний — перелогінюємось автоматично
@@ -1327,6 +1408,10 @@
             if (langContainer && !langContainer.contains(e.target)) {
                 document.getElementById('lang-dropdown')?.classList.remove('open');
             }
+            const queueContainer = document.getElementById('queue-switcher-container');
+            if (queueContainer && !queueContainer.contains(e.target)) {
+                document.getElementById('queue-dropdown')?.classList.remove('open');
+            }
         });
 
         async function renderAccountDropdown() {
@@ -1363,6 +1448,7 @@
 
         async function switchAccount(accountId) {
             if (accountId === activeAccountId) return;
+            activeCustomQueue = null;
             setActiveAccountId(accountId);
             const account = await getActiveAccount();
             if (account) { 
@@ -2093,6 +2179,7 @@
             const statusText = document.getElementById('hero-status-text');
             const timerLabel = document.getElementById('timer-label');
             safeSetText(document.getElementById('queue-number'), queue);
+            renderQueueGrid();
             
             cardBg.className = 'absolute inset-0 transition-all duration-1000';
             heroCard.className = heroCard.className.replace(/glow-\w+/g, '').trim();

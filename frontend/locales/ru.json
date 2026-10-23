@@ -67,7 +67,11 @@
     "official_notice": "Официальное сообщение",
     "last_updated": "Обновлено:",
     "disconnection_warning_title": "Предупреждение облэнерго",
-    "account_number_badge": "Л/с № {num}"
+    "account_number_badge": "Л/с № {num}",
+    "queue_select_title": "Выбор очереди",
+    "my_queue_default": "Моя очередь",
+    "viewing_custom_queue": "Просмотр очереди {q}",
+    "reset_to_my_queue": "Сбросить на мою очередь"
   },
   "schedule": {
     "today": "Сегодня",

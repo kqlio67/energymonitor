@@ -19,7 +19,7 @@ const REGIONS = {
   'ek': { provider: 'esvitlo', url: 'https://ek.e-svitlo.com.ua', name: 'Загальний (EK)',            emoji: '🔌'  }
 };
 
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 
 const CACHE_TTL = { 
   SESSION: 1800,   // [EN] 30 mins: Local e-svitlo session cache / [UK] 30 хвилин: локальний кеш сесії
@@ -305,7 +305,7 @@ class ESvitloProvider {
     } catch { return false; }
   }
 
-  async fetchDashboardData(cookie, targetAccountId = null) {
+  async fetchDashboardData(cookie, targetAccountId = null, targetQueue = null) {
     // 1. Fetch Accounts
     const accountsRes = await fetchWithTimeout(
       `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main_reg/short_list_ls_api.json`,
@@ -359,6 +359,22 @@ class ESvitloProvider {
       if (qm) queueInt = qm[2] ? `Q${qm[1]}S${qm[2]}` : `Q${qm[1]}`;
     }
 
+    // [EN] Custom Queue Override: Allow users to view GPV schedule for any queue in the region
+    // [UK] Довільна черга: дозволяє переглядати графік ГПВ для будь-якої черги регіону
+    let effectiveQueue = queue;
+    let effectiveQueueInt = queueInt;
+    let isCustomQueue = false;
+
+    if (targetQueue) {
+      const cleanQ = String(targetQueue).trim();
+      const qm = cleanQ.match(/^Q?(\d+)(?:[._S](\d+))?$/i);
+      if (qm) {
+        effectiveQueueInt = qm[2] ? `Q${qm[1]}S${qm[2]}` : `Q${qm[1]}`;
+        effectiveQueue = qm[2] ? `${qm[1]}.${qm[2]}` : qm[1];
+        isCustomQueue = true;
+      }
+    }
+
     const discData = await discRes.json();
 
     // [EN] Check individual disconnection warning from provider
@@ -377,8 +393,8 @@ class ESvitloProvider {
 
     // 3. Fetch GPV (потребує queueInt)
     let gpvSchedule = [], gpvTomorrow = [], dateTomorrow = null, textShow = '', filiaName = '';
-    if (queueInt) {
-      const gpvBody = new URLSearchParams({ a: accountId, cherga: queueInt, mobile_v: 'true' });
+    if (effectiveQueueInt) {
+      const gpvBody = new URLSearchParams({ a: accountId, cherga: effectiveQueueInt, mobile_v: 'true' });
       const gpvRes = await fetchWithTimeout(
         `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main/get_user_disconnections_image_api.json`,
         { method: 'POST', body: gpvBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
@@ -403,7 +419,9 @@ class ESvitloProvider {
 
     return {
       provider: 'esvitlo',
-      queue,
+      queue: effectiveQueue,
+      native_queue: queue,
+      is_custom_queue: isCustomQueue,
       account_number: accountNumber ? String(accountNumber).trim() : null,
       message: textShow,
       filia: filiaName,
@@ -829,6 +847,7 @@ export default {
         const token = body.token;
         const forceRefresh = !!body.force;
         const targetAccountId = body.accountId || body.account_id || null;
+        const targetQueue = sanitize(body.queue || body.targetQueue || '', 10) || null;
 
         if (!token) return errorResponse('Необхідно вказати token. Використайте /api/v1/login', 400, request);
 
@@ -838,7 +857,7 @@ export default {
 
         const { email, password, region } = authData;
         const sessionHash = await hashKey(email + region);
-        const dataHash = await hashKey(email + region + (targetAccountId ? `:${targetAccountId}` : ''));
+        const dataHash = await hashKey(email + region + (targetAccountId ? `:${targetAccountId}` : '') + (targetQueue ? `:q_${targetQueue}` : ''));
 
         // [EN] Rate Limit for Data Fetching / [UK] Ліміт на отримання даних
         const dataLimit = await rateLimiter.checkLimit(dataHash, 'data');
@@ -867,7 +886,7 @@ export default {
         }
 
         // [EN] Fetch and clean schedule / [UK] Отримуємо та очищуємо графіки від особистих даних
-        const payload = await provider.fetchDashboardData(sessionCookie, targetAccountId);
+        const payload = await provider.fetchDashboardData(sessionCookie, targetAccountId, targetQueue);
         const cleanPayload = stripBannedFields(payload);
         
         // [EN] Save to cache / [UK] Записуємо в кеш
