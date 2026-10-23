@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>EnergoMonitor | ДЕМО РЕЖИМ</title>
-    <meta name="description" content="Демонстраційна версія додатку ЕнергоМонітор">
+    <title>EnergoMonitor</title>
+    <meta name="description" content="Demonstration stand for EnergoMonitor">
     
     <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
     <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png">
@@ -117,7 +117,7 @@
                 <div class="p-1.5 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
                     <i data-lucide="sparkles" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
                 </div>
-                <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider hidden sm:inline">Демо</span>
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider hidden sm:inline" data-i18n="demo.badge">Demo</span>
             </div>
             <div class="flex bg-slate-100 dark:bg-slate-800/80 rounded-xl p-1 w-full overflow-x-auto hide-scrollbar gap-1">
                 <button onclick="setDemoMode('auto')" id="btn-demo-auto" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-white dark:bg-slate-600 shadow-sm text-blue-600 dark:text-blue-400 whitespace-nowrap btn-press" data-i18n="demo_auto_btn">Авто</button>
@@ -139,8 +139,8 @@
                             <i data-lucide="users" class="w-5 h-5 text-white"></i>
                         </div>
                         <div>
-                            <h2 class="text-lg font-bold text-slate-800 dark:text-white">Мої адреси</h2>
-                            <p class="text-xs text-slate-500">Демонстраційні адреси</p>
+                            <h2 class="text-lg font-bold text-slate-800 dark:text-white" data-i18n="accounts.title">My Addresses</h2>
+                            <p class="text-xs text-slate-500" data-i18n="accounts.desc">Demo addresses</p>
                         </div>
                     </div>
                     <button onclick="closeAccountsModal()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 btn-press">
@@ -150,17 +150,17 @@
                 <div class="px-6 pb-4 overflow-y-auto flex-1"><div id="accounts-list" class="space-y-2.5"></div></div>
                 <div class="px-6 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800/50">
                     <button onclick="showAddAccountForm()" id="add-account-btn" class="w-full py-3.5 px-4 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-orange-400 rounded-2xl text-slate-400 hover:text-orange-600 font-semibold transition-all flex items-center justify-center gap-2 btn-press">
-                        <i data-lucide="plus-circle" class="w-5 h-5"></i> Додати адресу
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i> <span data-i18n="accounts.add_btn">Add address</span>
                     </button>
                 </div>
                 <div id="add-account-form" class="hidden px-6 pb-6">
                     <div class="bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-5 space-y-4 border border-slate-100 dark:border-slate-700/50">
-                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4 text-orange-500"></i> Нова адреса</h3>
-                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Назва</label><input type="text" id="new-account-label" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="Офіс, Дача..."></div>
-                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Логін (будь-який)</label><input type="text" id="new-account-email" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="demo@test.com"></div>
+                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4 text-orange-500"></i> <span data-i18n="accounts.new_title">New Address</span></h3>
+                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="accounts.address_name">Address Name</label><input type="text" id="new-account-label" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="Home, Parents, Office..." data-i18n-ph="accounts.address_ph"></div>
+                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="accounts.login_label">Login</label><input type="text" id="new-account-email" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="demo@test.com" data-i18n-ph="accounts.login_ph"></div>
                         <div class="flex gap-3 pt-1">
-                            <button onclick="hideAddAccountForm()" class="flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-700/60 text-slate-600 font-semibold rounded-xl text-sm btn-press">Скасувати</button>
-                            <button onclick="submitAddAccount()" class="flex-1 py-3 px-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold rounded-xl shadow-lg text-sm btn-press">Додати</button>
+                            <button onclick="hideAddAccountForm()" class="flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-700/60 text-slate-600 font-semibold rounded-xl text-sm btn-press" data-i18n="accounts.cancel">Cancel</button>
+                            <button onclick="submitAddAccount()" class="flex-1 py-3 px-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold rounded-xl shadow-lg text-sm btn-press" data-i18n="accounts.add">Add</button>
                         </div>
                     </div>
                 </div>
@@ -188,7 +188,7 @@
                                 <span id="ping-dot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 hidden"></span>
                                 <span id="status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-slate-300 dark:bg-slate-600 shrink-0 transition-colors"></span>
                             </span>
-                            <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate" id="connection-text">Очікування</p>
+                            <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate" id="connection-text" data-i18n="header.status_waiting">Waiting</p>
                         </div>
                     </div>
                 </div>
@@ -210,7 +210,7 @@
                         </div>
                     </div>
 
-                    <button onclick="refresh()" id="refresh-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 transition-all btn-press" title="Оновити демо-дані">
+                    <button onclick="refresh()" id="refresh-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 transition-all btn-press" title="Refresh demo data" data-i18n-title="header.refresh">
                         <i data-lucide="refresh-cw" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" id="refresh-icon"></i>
                     </button>
                     <!-- Language Switcher -->
@@ -262,8 +262,8 @@
                 <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-500/30 mb-5">
                     <i data-lucide="loader" class="w-9 h-9 animate-spin"></i>
                 </div>
-                <h2 class="text-xl font-extrabold text-slate-800 dark:text-white">Завантаження</h2>
-                <p class="text-sm text-slate-400 mt-2">Ініціалізація демо-режиму...</p>
+                <h2 class="text-xl font-extrabold text-slate-800 dark:text-white" data-i18n="login.loading">Loading</h2>
+                <p class="text-sm text-slate-400 mt-2" data-i18n="login.checking_auth">Initializing demo mode...</p>
                 <div class="mt-6 flex justify-center gap-1">
                     <div class="w-2 h-2 rounded-full bg-orange-400 animate-shimmer"></div>
                     <div class="w-2 h-2 rounded-full bg-orange-400 animate-shimmer" style="animation-delay:0.2s"></div>
@@ -285,9 +285,8 @@
                 <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-xl p-4 mb-6">
                     <div class="flex gap-2.5 items-start">
                         <i data-lucide="info" class="w-4 h-4 text-blue-500 shrink-0 mt-0.5"></i>
-                        <p class="text-xs text-blue-700 dark:text-blue-300 leading-relaxed" data-i18n="demo_info_box">
-                            <strong>Це демо-версія.</strong> Реального підключення до обленерго немає. 
-                            Всі дані згенеровані для показу можливостей додатку.
+                        <p class="text-xs text-blue-700 dark:text-blue-300 leading-relaxed" data-i18n="demo.info_box">
+                            This is a demo mode. Real connection to power companies is not active. All data is simulated to showcase application features.
                         </p>
                     </div>
                 </div>
@@ -295,7 +294,7 @@
                 <form id="login-form" class="space-y-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="address_name_label">Назва адреси</label>
-                        <input type="text" id="login-label" class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white" value="Моя Адреса (Demo)">
+                        <input type="text" id="login-label" class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white" value="Home (Demo)" data-i18n-ph="login.address_ph">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="login_label">Логін</label>
@@ -342,11 +341,11 @@
                     <div class="flex items-center gap-2 mb-5 flex-wrap justify-center">
                         <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10">
                             <i data-lucide="hash" class="w-3 h-3"></i>
-                            <span class="text-[11px] font-bold tracking-wider uppercase"><span id="queue-label-text">Черга</span> <span id="queue-number">--</span></span>
+                            <span class="text-[11px] font-bold tracking-wider uppercase"><span id="queue-label-text" data-i18n="dashboard.queue_word">Queue</span> <span id="queue-number">--</span></span>
                         </div>
                         <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 shadow-sm">
                             <i id="hero-icon" data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i>
-                            <span id="hero-status-text" class="text-[11px] font-bold tracking-widest uppercase">Завантаження</span>
+                            <span id="hero-status-text" class="text-[11px] font-bold tracking-widest uppercase" data-i18n="dashboard.power_loading">Loading</span>
                         </div>
                     </div>
 
@@ -382,7 +381,7 @@
                             </div>
                         </div>
                         <h2 id="timer-special" class="hidden text-5xl sm:text-6xl md:text-7xl font-black tracking-tight drop-shadow-xl">∞</h2>
-                        <p id="timer-label" class="text-xs sm:text-sm font-medium opacity-70 mt-4 sm:mt-5 tracking-wide">отримання даних...</p>
+                        <p id="timer-label" class="text-xs sm:text-sm font-medium opacity-70 mt-4 sm:mt-5 tracking-wide" data-i18n="dashboard.fetching">fetching data...</p>
                     </div>
                 </div>
             </div>
@@ -394,7 +393,7 @@
                             <i data-lucide="info" class="w-4 h-4 text-blue-500"></i>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1" id="filia-name">Обленерго</h4>
+                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1" id="filia-name" data-i18n="dashboard.official_provider">Power Company</h4>
                             <p class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed" id="official-message-text"></p>
                         </div>
                     </div>
@@ -416,7 +415,7 @@
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">EnergoMonitor</p>
                 <span class="bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">Demo</span>
             </div>
-            <p class="text-[10px] text-slate-400/80">Оновлено: <time id="last-update" class="font-mono font-semibold">--:--:--</time></p>
+            <p class="text-[10px] text-slate-400/80"><span data-i18n="dashboard.last_updated">Updated:</span> <time id="last-update" class="font-mono font-semibold">--:--:--</time></p>
         </div>
     </footer>
 
@@ -545,22 +544,8 @@
     function getTodayKey() { return formatD(new Date()); }
 
     function formatDateHeader(dateStr) {
-        const parts = dateStr.split(/[-.]/).map(Number);
-        if (parts.length < 3) return dateStr;
-        const [day, month, year] = parts;
-        const date = new Date(year, month - 1, day);
-        if (isNaN(date.getTime())) return dateStr;
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-
-        const check = new Date(date);
-        check.setHours(0, 0, 0, 0);
-
-        if (check.getTime() === today.getTime()) return "Сьогодні";
-        if (check.getTime() === tomorrow.getTime()) return "Завтра";
-        return date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', weekday: 'long' });
+        if (window.EnergoI18n) return window.EnergoI18n.formatDateHeader(dateStr);
+        return dateStr;
     }
 
     function showNotification(message, type = 'info', duration = 3000) {
@@ -596,11 +581,11 @@
         // [EN] Generate unique queue and network name per account
         // [UK] Генеруємо унікальну чергу та назву мережі для кожного акаунта
         let fakeQueue = '3.1';
-        let fakeFilia = '✨ Демо-Обленерго';
+        let fakeFilia = '✨ ' + t('dashboard.official_provider') + ' (Demo)';
         if (activeAccountId) {
             const hash = activeAccountId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
             fakeQueue = `${(hash % 6) + 1}.${(hash % 3) + 1}`; 
-            fakeFilia = hash % 2 === 0 ? '🏢 Міські електромережі (Демо)' : '🌳 Обласні електромережі (Демо)';
+            fakeFilia = hash % 2 === 0 ? ('🏢 ' + t('dashboard.official_provider') + ' City (Demo)') : ('🌳 ' + t('dashboard.official_provider') + ' Regional (Demo)');
         }
 
         let isCurrentlyOff = false;
@@ -691,7 +676,7 @@
         const list = document.getElementById('account-dropdown-list');
         const accounts = await getAllAccounts();
         list.innerHTML = '';
-        if (!accounts.length) { list.innerHTML = '<p class="px-4 py-3 text-sm text-slate-500">Немає адрес</p>'; return; }
+        if (!accounts.length) { list.innerHTML = `<p class="px-4 py-3 text-sm text-slate-500">${t('accounts.empty')}</p>`; return; }
 
         accounts.forEach(acc => {
             const isActive = acc.id === activeAccountId;
@@ -715,7 +700,7 @@
         if (id === activeAccountId) return;
         setActiveAccountId(id);
         const acc = await getActiveAccount();
-        if (acc) { updateAccountUI(acc); refresh(); showNotification(`Перемкнуто: ${acc.label}`, 'success', 2000); }
+        if (acc) { updateAccountUI(acc); refresh(); showNotification(t('accounts.address_switched', { label: acc.label }), 'success', 2000); }
     }
 
     function updateAccountUI(acc) {
@@ -730,7 +715,7 @@
         const list = document.getElementById('accounts-list');
         const accounts = await getAllAccounts();
         list.innerHTML = '';
-        if (!accounts.length) { list.innerHTML = '<div class="text-center py-10"><p class="text-sm text-slate-400">Немає збережених адрес</p></div>'; return; }
+        if (!accounts.length) { list.innerHTML = `<div class="text-center py-10"><p class="text-sm text-slate-400">${t('accounts.empty')}</p></div>`; return; }
 
         accounts.forEach(acc => {
             const isActive = acc.id === activeAccountId;
@@ -741,14 +726,14 @@
             const tw = createElement('div', { className: 'flex-1 min-w-0' });
             const lr = createElement('div', { className: 'flex items-center gap-2' });
             lr.appendChild(createElement('p', { className: 'text-sm font-bold text-slate-800 dark:text-white truncate' }, acc.label));
-            if (isActive) lr.appendChild(createElement('span', { className: 'text-[9px] font-bold uppercase text-orange-600 bg-orange-100 dark:bg-orange-900/40 px-1.5 py-0.5 rounded-md' }, 'Активна'));
+            if (isActive) lr.appendChild(createElement('span', { className: 'text-[9px] font-bold uppercase text-orange-600 bg-orange-100 dark:bg-orange-900/40 px-1.5 py-0.5 rounded-md' }, t('accounts.active')));
             tw.appendChild(lr); tw.appendChild(createElement('p', { className: 'text-xs text-slate-400 mt-0.5' }, acc.email)); row.appendChild(tw);
             const acts = createElement('div', { className: 'flex items-center gap-0.5' });
             if (!isActive) {
                 const sb = createElement('button', { className: 'p-2 rounded-xl text-slate-400 hover:text-orange-500 btn-press', onClick: () => { switchAccount(acc.id); closeAccountsModal(); } });
                 sb.appendChild(createIcon('log-in', 'w-4 h-4')); acts.appendChild(sb);
             }
-            const db = createElement('button', { className: 'p-2 rounded-xl text-slate-400 hover:text-red-500 btn-press', onClick: () => { removeAccount(acc.id); renderAccountsList(); if (!getAllAccountsRaw().length) { closeAccountsModal(); showLoginScreen(); } else showNotification('Видалено', 'success'); } });
+            const db = createElement('button', { className: 'p-2 rounded-xl text-slate-400 hover:text-red-500 btn-press', onClick: () => { removeAccount(acc.id); renderAccountsList(); if (!getAllAccountsRaw().length) { closeAccountsModal(); showLoginScreen(); } else showNotification(t('accounts.address_deleted', { label: '' }), 'success'); } });
             db.appendChild(createIcon('trash-2', 'w-4 h-4')); acts.appendChild(db);
             row.appendChild(acts); card.appendChild(row); list.appendChild(card);
         });
@@ -759,13 +744,13 @@
     function hideAddAccountForm() { document.getElementById('add-account-btn').classList.remove('hidden'); document.getElementById('add-account-form').classList.add('hidden'); }
 
     async function submitAddAccount() {
-        const label = document.getElementById('new-account-label').value.trim() || 'Нова адреса';
+        const label = document.getElementById('new-account-label').value.trim() || t('accounts.new_title');
         const email = document.getElementById('new-account-email').value.trim() || 'demo@test.com';
         const id = await addAccount(label, email, 'demo', 'demo');
         if (!getActiveAccountId()) { setActiveAccountId(id); closeAccountsModal(); showDashboardUI(await getActiveAccount()); refresh(); }
         else { renderAccountsList(); hideAddAccountForm(); }
         renderAccountDropdown();
-        showNotification(`"${label}" додано`, 'success');
+        showNotification(t('accounts.address_added', { label }), 'success');
     }
 
     function toggleTheme() { const isDark = document.documentElement.classList.toggle('dark'); localStorage.theme = isDark ? 'dark' : 'light'; }
@@ -806,7 +791,7 @@
         document.getElementById('login-section').classList.remove('hidden');
         document.getElementById('dashboard-section').classList.add('hidden');
         ['logout-btn', 'refresh-btn', 'header-divider', 'account-switcher-container', 'demo-control-panel'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
-        safeSetText(document.getElementById('connection-text'), 'Очікування');
+        safeSetText(document.getElementById('connection-text'), t('header.status_waiting'));
         document.getElementById('status-dot').className = 'relative inline-flex rounded-full h-2 w-2 bg-slate-300 dark:bg-slate-600 transition-colors';
     }
 
@@ -816,7 +801,7 @@
         document.getElementById('dashboard-section').classList.remove('hidden');
         ['logout-btn', 'refresh-btn', 'header-divider', 'account-switcher-container', 'demo-control-panel'].forEach(id => document.getElementById(id)?.classList.remove('hidden'));
 
-        safeSetText(document.getElementById('connection-text'), 'Демо');
+        safeSetText(document.getElementById('connection-text'), t('demo.badge'));
         document.getElementById('status-dot').className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-colors';
 
         if (account) updateAccountUI(account);
@@ -832,13 +817,13 @@
     // ==========================================
     document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const label = document.getElementById('login-label').value || 'Дім (Demo)';
+        const label = document.getElementById('login-label').value || (t('login.default_label_home') + ' (Demo)');
         const email = document.getElementById('email-input').value || 'demo@demo.com';
         const btn = document.getElementById('login-btn');
         const btnText = document.getElementById('login-btn-text');
         const btnLoader = document.getElementById('login-btn-loader');
 
-        btn.disabled = true; safeSetText(btnText, 'Вхід...'); btnLoader.classList.remove('hidden');
+        btn.disabled = true; safeSetText(btnText, t('login.signing_in')); btnLoader.classList.remove('hidden');
 
         await sleep(1000); // Simulate login delay
 
@@ -848,9 +833,9 @@
         const account = await getActiveAccount();
         showDashboardUI(account);
         refresh();
-        showNotification('Демо-режим активовано! 🎉', 'success');
+        showNotification(t('login.login_success'), 'success');
 
-        btn.disabled = false; safeSetText(btnText, 'Увійти в Демо'); btnLoader.classList.add('hidden');
+        btn.disabled = false; safeSetText(btnText, t('demo.login_btn')); btnLoader.classList.add('hidden');
     });
 
     // ==========================================
@@ -877,7 +862,7 @@
         if (remaining.length > 0) { setActiveAccountId(remaining[0].id); showDashboardUI(await getActiveAccount()); refresh(); }
         else { setActiveAccountId(null); showLoginScreen(); }
         if (timerInterval) clearInterval(timerInterval);
-        showNotification('Вихід виконано', 'info');
+        showNotification(t('login.logged_out'), 'info');
     }
 
     // ==========================================
@@ -898,7 +883,7 @@
             const diff = targetDate.getTime() - Date.now();
             if (diff <= 0) {
                 blocks.classList.add('hidden'); special.classList.remove('hidden');
-                safeSetText(special, 'Зараз!'); special.classList.add('animate-pulse');
+                safeSetText(special, t('dashboard.timer_now')); special.classList.add('animate-pulse');
                 clearInterval(timerInterval);
                 setTimeout(() => refresh(), 3000);
                 return;
@@ -948,7 +933,7 @@
         const msgBanner = document.getElementById('official-message');
         if (data.message) {
             safeSetText(document.getElementById('official-message-text'), data.message);
-            safeSetText(document.getElementById('filia-name'), data.filia || 'Обленерго');
+            safeSetText(document.getElementById('filia-name'), data.filia || t('dashboard.official_provider'));
             msgBanner.classList.remove('hidden');
         } else { msgBanner.classList.add('hidden'); }
 
@@ -966,11 +951,11 @@
             if (data.disconnections.gpv_tomorrow.length > 0) {
                 schedule[tomorrowStr] = data.disconnections.gpv_tomorrow.map(i => ({
                     start: i.start_time, end: i.end_time,
-                    duration: i.diff_time ? i.diff_time.replace(' 00 хв.', '').trim() : null,
-                    reason: 'Стабілізаційні відключення (ГПВ)'
+                    duration: window.EnergoI18n ? window.EnergoI18n.formatDuration(i.diff_time) : (i.diff_time ? i.diff_time.replace(' 00 хв.', '').trim() : null),
+                    reason: t('schedule.gpv_reason')
                 }));
             } else {
-                schedule[tomorrowStr] = [{ isFreeDay: true, reason: t('no_outages_free') }];
+                schedule[tomorrowStr] = [{ isFreeDay: true, reason: t('schedule.no_outages_free') }];
             }
         }
 
@@ -982,7 +967,7 @@
             if (dm && sm && em) {
                 const date = dm[1].replace(/\./g, '-');
                 if (!schedule[date]) schedule[date] = [];
-                schedule[date].push({ start: sm[1], end: em[1], reason: `🚨 ${item.typeid || 'Аварійне відключення'}`, isEmergency: true });
+                schedule[date].push({ start: sm[1], end: em[1], reason: `🚨 ${item.typeid || t('schedule.emergency_reason')}`, isEmergency: true });
             }
         });
 
@@ -994,7 +979,7 @@
             if (dm && sm && em) {
                 const date = dm[1].replace(/\./g, '-');
                 if (!schedule[date]) schedule[date] = [];
-                schedule[date].push({ start: sm[1], end: em[1], reason: item.typeid || 'Планові роботи' });
+                schedule[date].push({ start: sm[1], end: em[1], reason: item.typeid || t('schedule.maintenance_reason') });
             }
         });
 
@@ -1033,15 +1018,15 @@
             cardBg.classList.add('bg-gradient-to-br', 'from-[#dc2626]', 'via-[#ef4444]', 'to-[#f97316]');
             heroCard.classList.add('glow-red');
             updateLucideIcon('hero-icon', 'power-off', 'w-3.5 h-3.5');
-            safeSetText(statusText, 'Світла немає'); safeSetText(timerLabel, 'до включення');
+            safeSetText(statusText, t('dashboard.power_off')); safeSetText(timerLabel, t('dashboard.until_on'));
             startTimer(active.endDate);
         } else {
             cardBg.classList.add('bg-gradient-to-br', 'from-[#059669]', 'via-[#10b981]', 'to-[#34d399]');
             heroCard.classList.add('glow-green');
             updateLucideIcon('hero-icon', 'zap', 'w-3.5 h-3.5');
-            safeSetText(statusText, 'Світло є');
-            if (next) { safeSetText(timerLabel, 'до відключення'); startTimer(next.startDate); }
-            else { safeSetText(timerLabel, 'відключень не заплановано'); showNoOutages(); }
+            safeSetText(statusText, t('dashboard.power_on'));
+            if (next) { safeSetText(timerLabel, t('dashboard.until_off')); startTimer(next.startDate); }
+            else { safeSetText(timerLabel, t('dashboard.no_outages')); showNoOutages(); }
         }
 
         // Render schedule cards
@@ -1050,8 +1035,8 @@
 
         if (!Object.keys(schedule).length) {
             container.appendChild(createElement('div', { className: 'glass-strong rounded-3xl p-10 text-center border-2 border-dashed border-slate-200 dark:border-slate-700/50' }, [
-                createElement('h3', { className: 'text-lg font-bold text-slate-600 dark:text-slate-400' }, 'Графік чистий'),
-                createElement('p', { className: 'text-sm text-slate-400 mt-1' }, 'Відключень не заплановано')
+                createElement('h3', { className: 'text-lg font-bold text-slate-600 dark:text-slate-400' }, t('schedule.clear_title')),
+                createElement('p', { className: 'text-sm text-slate-400 mt-1' }, t('schedule.clear_desc'))
             ]));
             if (typeof lucide !== 'undefined') lucide.createIcons();
             return;
