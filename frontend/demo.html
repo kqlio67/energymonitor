@@ -541,7 +541,8 @@
     }
 
     function selectQueue(queue) {
-        if (queue === '4.2' || queue === null) {
+        const nativeQ = currentData?.native_queue || '3.1';
+        if (queue === nativeQ || queue === null) {
             activeCustomQueue = null;
         } else {
             activeCustomQueue = queue;
@@ -674,13 +675,14 @@
 
         // [EN] Generate unique queue and network name per account
         // [UK] Генеруємо унікальну чергу та назву мережі для кожного акаунта
-        let fakeQueue = '3.1';
+        let nativeQueue = '3.1';
         let fakeFilia = '✨ ' + t('dashboard.official_provider') + ' (Demo)';
         if (activeAccountId) {
             const hash = activeAccountId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-            fakeQueue = `${(hash % 6) + 1}.${(hash % 3) + 1}`; 
+            nativeQueue = `${(hash % 6) + 1}.${(hash % 2) + 1}`; 
             fakeFilia = hash % 2 === 0 ? ('🏢 ' + t('dashboard.official_provider') + ' City (Demo)') : ('🌳 ' + t('dashboard.official_provider') + ' Regional (Demo)');
         }
+        const fakeQueue = activeCustomQueue || nativeQueue;
 
         let isCurrentlyOff = false;
         if (mode === 'power-off') isCurrentlyOff = true;
@@ -725,7 +727,9 @@
 
         const result = {
             provider: 'demo',
-            queue: fakeQueue, 
+            queue: fakeQueue,
+            native_queue: nativeQueue,
+            is_custom_queue: !!activeCustomQueue,
             message: t('demo_warning'),
             filia: fakeFilia, 
             disconnections: {
