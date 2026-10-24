@@ -13,7 +13,6 @@
     const SUPPORTED_LANGS = ['en', 'uk', 'ru'];
     const DEFAULT_LANG = 'en';
 
-    // Bundled dictionaries from frontend/locales/*.json (available synchronously without network delay)
     const DICTIONARY = {
         en: {
         "meta.title": "EnergoMonitor | Real-Time Power Outage Schedules",
@@ -329,7 +328,7 @@
         "demo.login_title": "Demonstration",
         "login_title": "Demonstration",
         "demo.login_subtitle": "Click \"Enter Demo Stand\" to explore the interface",
-        "login_subtitle": "Click \"Enter Demo Stand\" to explore the interface",
+        "login_subtitle": "Use credentials from your power provider",
         "demo.info_box": "This is a demo mode. Real connection to power companies is not active. All data is simulated to showcase application features.",
         "info_box": "This is a demo mode. Real connection to power companies is not active. All data is simulated to showcase application features.",
         "demo.auto_btn": "Auto",
@@ -346,7 +345,33 @@
         "no_connection": "Failed to connect",
         "common.api_error": "API Error",
         "common.server_no_token": "Server did not return a token",
-        "server_no_token": "Server did not return a token"
+        "server_no_token": "Server did not return a token",
+        "page_title": "EnergoMonitor | Real-Time Power Outage Schedules",
+        "demo_title": "EnergoMonitor | DEMO MODE",
+        "offline_mode": "Offline mode",
+        "my_addresses": "My Addresses",
+        "manage_addresses_desc": "Manage saved addresses and accounts",
+        "add_address": "Add address",
+        "new_address_title": "New Address",
+        "address_name_label": "Address Name",
+        "address_name_ph": "Home, Parents, Office...",
+        "settings_desc": "Customize to your needs",
+        "cabinet_login": "Cabinet Sign In",
+        "remember_address": "Remember address",
+        "demo_auto_btn": "Auto",
+        "demo_on_btn": "Power ON",
+        "demo_off_btn": "Power OFF",
+        "demo_none_btn": "No Outages",
+        "demo_login_title": "Demonstration",
+        "demo_login_subtitle": "Click \"Enter Demo Stand\" to explore the interface",
+        "demo_info_box": "This is a demo mode. Real connection to power companies is not active. All data is simulated to showcase application features.",
+        "demo_region": "✨ Demo Region",
+        "login_demo_btn": "Enter Demo Stand",
+        "demo_badge": "DEMO MODE",
+        "install_app_title": "Install App",
+        "install_app_badge": "Install App",
+        "install_app_sub": "Quick access to schedules",
+        "install_app_desc": "Open instantly from your home screen"
 },
         uk: {
         "meta.title": "EnergoMonitor | Моніторинг відключень світла",
@@ -662,7 +687,7 @@
         "demo.login_title": "Демонстрація",
         "login_title": "Демонстрація",
         "demo.login_subtitle": "Натисніть «Увійти» щоб побачити інтерфейс",
-        "login_subtitle": "Натисніть «Увійти» щоб побачити інтерфейс",
+        "login_subtitle": "Використовуйте дані від постачальника",
         "demo.info_box": "Це демо-версія. Реального підключення до обленерго немає. Всі дані згенеровані для показу можливостей додатку.",
         "info_box": "Це демо-версія. Реального підключення до обленерго немає. Всі дані згенеровані для показу можливостей додатку.",
         "demo.auto_btn": "Авто",
@@ -679,7 +704,33 @@
         "no_connection": "Не вдалось з'єднатись",
         "common.api_error": "Помилка API",
         "common.server_no_token": "Сервер не повернув токен",
-        "server_no_token": "Сервер не повернув токен"
+        "server_no_token": "Сервер не повернув токен",
+        "page_title": "EnergoMonitor | Моніторинг відключень світла",
+        "demo_title": "EnergoMonitor | ДЕМО РЕЖИМ",
+        "offline_mode": "Офлайн режим",
+        "my_addresses": "Мої адреси",
+        "manage_addresses_desc": "Керуйте збереженими адресами",
+        "add_address": "Додати адресу",
+        "new_address_title": "Нова адреса",
+        "address_name_label": "Назва адреси",
+        "address_name_ph": "Дім, Батьки, Офіс...",
+        "settings_desc": "Налаштуйте під себе",
+        "cabinet_login": "Вхід в кабінет",
+        "remember_address": "Запам'ятати адресу",
+        "demo_auto_btn": "Авто",
+        "demo_on_btn": "Світло є",
+        "demo_off_btn": "Немає світла",
+        "demo_none_btn": "Без відключень",
+        "demo_login_title": "Демонстрація",
+        "demo_login_subtitle": "Натисніть «Увійти» щоб побачити інтерфейс",
+        "demo_info_box": "Це демо-версія. Реального підключення до обленерго немає. Всі дані згенеровані для показу можливостей додатку.",
+        "demo_region": "✨ Демонстраційна область",
+        "login_demo_btn": "Увійти в Демо",
+        "demo_badge": "ДЕМО РЕЖИМ",
+        "install_app_title": "Встановити додаток",
+        "install_app_badge": "Встановити додаток",
+        "install_app_sub": "Швидкий доступ до графіків",
+        "install_app_desc": "Прямо з головного екрана смартфона"
 },
         ru: {
         "meta.title": "EnergoMonitor | Мониторинг отключений света",
@@ -995,7 +1046,7 @@
         "demo.login_title": "Демонстрация",
         "login_title": "Демонстрация",
         "demo.login_subtitle": "Нажмите «Войти» чтобы увидеть интерфейс",
-        "login_subtitle": "Нажмите «Войти» чтобы увидеть интерфейс",
+        "login_subtitle": "Используйте данные поставщика электроэнергии",
         "demo.info_box": "Это демо-версия. Реального подключения к облэнерго нет. Все данные смоделированы для показа возможностей приложения.",
         "info_box": "Это демо-версия. Реального подключения к облэнерго нет. Все данные смоделированы для показа возможностей приложения.",
         "demo.auto_btn": "Авто",
@@ -1012,19 +1063,36 @@
         "no_connection": "Не удалось подключиться",
         "common.api_error": "Ошибка API",
         "common.server_no_token": "Сервер не вернул токен",
-        "server_no_token": "Сервер не вернул токен"
+        "server_no_token": "Сервер не вернул токен",
+        "page_title": "EnergoMonitor | Мониторинг отключений света",
+        "demo_title": "EnergoMonitor | ДЕМО РЕЖИМ",
+        "offline_mode": "Офлайн режим",
+        "my_addresses": "Мои адреса",
+        "manage_addresses_desc": "Управление сохраненными адресами",
+        "add_address": "Добавить адрес",
+        "new_address_title": "Новый адрес",
+        "address_name_label": "Название адреса",
+        "address_name_ph": "Дом, Родители, Офис...",
+        "settings_desc": "Настройте под себя",
+        "cabinet_login": "Вход в кабинет",
+        "remember_address": "Запомнить адрес",
+        "demo_auto_btn": "Авто",
+        "demo_on_btn": "Свет есть",
+        "demo_off_btn": "Нет света",
+        "demo_none_btn": "Без отключений",
+        "demo_login_title": "Демонстрация",
+        "demo_login_subtitle": "Нажмите «Войти» чтобы увидеть интерфейс",
+        "demo_info_box": "Это демо-версия. Реального подключения к облэнерго нет. Все данные смоделированы для показа возможностей приложения.",
+        "demo_region": "✨ Демонстрационная область",
+        "login_demo_btn": "Войти в Демо",
+        "demo_badge": "ДЕМО РЕЖИМ",
+        "install_app_title": "Установить приложение",
+        "install_app_badge": "Установить приложение",
+        "install_app_sub": "Быстрый доступ к графикам",
+        "install_app_desc": "Прямо с главного экрана смартфона"
 }
     };
 
-    /**
-     * Auto-detect language based on browser and user preference.
-     * Rule:
-     * - If user explicitly selected a language in localStorage -> use it.
-     * - Else inspect browser languages (navigator.languages):
-     *   - If starts with 'uk' -> 'uk'
-     *   - If starts with 'ru' -> 'ru'
-     *   - Otherwise           -> 'en' (default fallback)
-     */
     function detectLanguage() {
         try {
             const saved = localStorage.getItem(STORAGE_KEY);
@@ -1172,7 +1240,7 @@
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.getAttribute('data-i18n');
             const translation = t(key);
-            if (translation && translation !== key) {
+            if (translation !== undefined && translation !== null) {
                 el.textContent = translation;
             }
         });
@@ -1181,7 +1249,7 @@
         document.querySelectorAll('[data-i18n-html]').forEach(el => {
             const key = el.getAttribute('data-i18n-html');
             const translation = t(key);
-            if (translation && translation !== key) {
+            if (translation !== undefined && translation !== null) {
                 el.innerHTML = translation;
             }
         });
@@ -1190,7 +1258,7 @@
         document.querySelectorAll('[data-i18n-ph]').forEach(el => {
             const key = el.getAttribute('data-i18n-ph');
             const translation = t(key);
-            if (translation && translation !== key) {
+            if (translation !== undefined && translation !== null) {
                 el.placeholder = translation;
             }
         });
@@ -1199,7 +1267,7 @@
         document.querySelectorAll('[data-i18n-aria]').forEach(el => {
             const key = el.getAttribute('data-i18n-aria');
             const translation = t(key);
-            if (translation && translation !== key) {
+            if (translation !== undefined && translation !== null) {
                 el.setAttribute('aria-label', translation);
             }
         });
@@ -1208,7 +1276,7 @@
         document.querySelectorAll('[data-i18n-title]').forEach(el => {
             const key = el.getAttribute('data-i18n-title');
             const translation = t(key);
-            if (translation && translation !== key) {
+            if (translation !== undefined && translation !== null) {
                 el.title = translation;
             }
         });
