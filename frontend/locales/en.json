@@ -81,6 +81,7 @@
     "no_outages_free": "No outages scheduled 🎉",
     "gpv_reason": "Stabilization Outage (GPV)",
     "emergency_reason": "Emergency Outage",
+    "until_restoration": "until restored",
     "maintenance_reason": "Maintenance / Repair",
     "scheduled_outage": "Scheduled Outage",
     "now_badge": "● NOW"

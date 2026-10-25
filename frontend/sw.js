@@ -4,7 +4,7 @@
 // [UK] Відповідає за офлайн-роботу, кешування файлів та фонові процеси
 // ==========================================
 
-const CACHE_VERSION = 'v1.0.4';
+const CACHE_VERSION = 'v1.0.5';
 const CACHE_NAME = `energomonitor-${CACHE_VERSION}`;
 
 // [EN] Core files required for the app to load offline

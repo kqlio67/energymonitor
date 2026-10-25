@@ -81,6 +81,7 @@
     "no_outages_free": "Отключений не запланировано 🎉",
     "gpv_reason": "Стабилизационные отключения (ГПО)",
     "emergency_reason": "Аварийное отключение",
+    "until_restoration": "до восстановления",
     "maintenance_reason": "Ограничение / Ремонт",
     "scheduled_outage": "Запланированное отключение",
     "now_badge": "● Сейчас"

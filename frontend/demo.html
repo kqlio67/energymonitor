@@ -1078,25 +1078,48 @@
 
         // Emergency
         (data.disconnections.current || []).forEach(item => {
-            const dm = item.acc_begin?.match(/(\d{2}[-.]\d{2}[-.]\d{4})/);
+            let date = null;
+            const dm = item.acc_begin?.match(/(\d{2})[-.](\d{2})[-.](\d{4})/);
+            if (dm) date = `${dm[1]}-${dm[2]}-${dm[3]}`;
+            else {
+                const iso = item.acc_begin?.match(/(\d{4})[-.](\d{2})[-.](\d{2})/);
+                if (iso) date = `${iso[3]}-${iso[2]}-${iso[1]}`;
+                else date = todayStr;
+            }
             const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
-            const em = item.accend_plan?.match(/(\d{2}:\d{2})/);
-            if (dm && sm && em) {
-                const date = dm[1].replace(/\./g, '-');
+            const em = (item.accend_plan || item.accend_fact)?.match(/(\d{2}:\d{2})/);
+            if (date && sm) {
                 if (!schedule[date]) schedule[date] = [];
-                schedule[date].push({ start: sm[1], end: em[1], reason: `🚨 ${item.typeid || t('schedule.emergency_reason')}`, isEmergency: true });
+                const labelParts = [];
+                if (item.type_name) labelParts.push(item.type_name);
+                else if (item.typeid) labelParts.push(item.typeid);
+                if (item.cause && item.cause !== item.type_name) labelParts.push(item.cause);
+                const reason = labelParts.length > 0 ? `🚨 ${labelParts.join(' — ')}` : `🚨 ${t('schedule.emergency_reason')}`;
+                const endTime = em ? em[1] : (t('schedule.until_restoration') || '??:??');
+                schedule[date].push({ start: sm[1], end: endTime, reason, isEmergency: true, isIndefinite: !em });
             }
         });
 
         // Planned
         (data.disconnections.planned || []).forEach(item => {
-            const dm = item.acc_begin?.match(/(\d{2}[-.]\d{2}[-.]\d{4})/);
+            let date = null;
+            const dm = item.acc_begin?.match(/(\d{2})[-.](\d{2})[-.](\d{4})/);
+            if (dm) date = `${dm[1]}-${dm[2]}-${dm[3]}`;
+            else {
+                const iso = item.acc_begin?.match(/(\d{4})[-.](\d{2})[-.](\d{2})/);
+                if (iso) date = `${iso[3]}-${iso[2]}-${iso[1]}`;
+                else date = todayStr;
+            }
             const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
-            const em = item.accend_plan?.match(/(\d{2}:\d{2})/);
-            if (dm && sm && em) {
-                const date = dm[1].replace(/\./g, '-');
+            const em = (item.accend_plan || item.accend_fact)?.match(/(\d{2}:\d{2})/);
+            if (date && sm && em) {
                 if (!schedule[date]) schedule[date] = [];
-                schedule[date].push({ start: sm[1], end: em[1], reason: item.typeid || t('schedule.maintenance_reason') });
+                const exists = schedule[date].some(x => x.start === sm[1] && x.end === em[1]);
+                if (!exists) {
+                    let reason = item.type_name || item.typeid || t('schedule.maintenance_reason');
+                    if (item.cause && item.cause !== reason) reason += ` (${item.cause})`;
+                    schedule[date].push({ start: sm[1], end: em[1], reason });
+                }
             }
         });
 
@@ -1122,11 +1145,16 @@
             for (const inv of schedule[dateKey]) {
                 if (inv.isFreeDay) continue;
                 const [sh, sm] = inv.start.split(':').map(Number);
-                const [eh, em] = inv.end.split(':').map(Number);
                 const s = new Date(year, month - 1, day, sh, sm).getTime();
-                let e = new Date(year, month - 1, day, eh, em).getTime();
-                if (e <= s) e += 86400000;
-                if (nowMs >= s && nowMs < e) active = { ...inv, endDate: new Date(e) };
+                let e;
+                if (inv.end && /^\d{2}:\d{2}$/.test(inv.end)) {
+                    const [eh, em] = inv.end.split(':').map(Number);
+                    e = new Date(year, month - 1, day, eh, em).getTime();
+                    if (e <= s) e += 86400000;
+                } else {
+                    e = new Date(year, month - 1, day, 23, 59, 59, 999).getTime();
+                }
+                if (nowMs >= s && nowMs < e) active = { ...inv, endDate: inv.isIndefinite ? null : new Date(e) };
                 if (s > nowMs && (!next || s < next.startDate.getTime())) next = { ...inv, startDate: new Date(s) };
             }
         }
@@ -1200,12 +1228,17 @@
 
                 const [day, month, year] = dateKey.split(/[-.]/).map(Number);
                 const [sh, sm] = inv.start.split(':').map(Number);
-                const [eh, em] = inv.end.split(':').map(Number);
                 const s = new Date(year, month-1, day, sh, sm).getTime();
-                let e = new Date(year, month-1, day, eh, em).getTime();
-                if (e <= s) e += 86400000;
+                let e;
+                if (inv.end && /^\d{2}:\d{2}$/.test(inv.end)) {
+                    const [eh, em] = inv.end.split(':').map(Number);
+                    e = new Date(year, month-1, day, eh, em).getTime();
+                    if (e <= s) e += 86400000;
+                } else {
+                    e = new Date(year, month-1, day, 23, 59, 59, 999).getTime();
+                }
                 const isAct = nowMs >= s && nowMs < e;
-                const isPast = nowMs >= e;
+                const isPast = !inv.isIndefinite && nowMs >= e;
 
                 let cardClass = 'schedule-card bg-white/80 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/60 shadow-sm';
                 let timeClass = 'text-slate-800 dark:text-slate-200';
