@@ -148,7 +148,9 @@
         /* [EN] Dropdowns / [UK] Випадаючі списки */
         .account-dropdown { display: none; }
         .account-dropdown.open { display: block; animation: dropFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .account-dropdown.open.dropdown-center { animation: dropFadeCenter 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes dropFade { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes dropFadeCenter { from { opacity: 0; transform: translate(-50%, -8px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 
         /* [EN] Interactive Elements / [UK] Інтерактивні елементи */
         button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
@@ -621,11 +623,14 @@
 
         <div id="dashboard-section" class="hidden space-y-5 sm:space-y-6">
 
-            <div id="hero-card" class="fade-in-up group relative rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-7 md:p-8 text-white shadow-2xl overflow-hidden min-h-[250px] sm:min-h-[280px] flex flex-col items-center justify-center bg-slate-800">
-                <div id="hero-bg" class="absolute inset-0 bg-slate-800 transition-all duration-1000" aria-hidden="true"></div>
-                <div class="absolute inset-0 hero-pattern" aria-hidden="true"></div>
-                <div class="absolute -top-32 -right-32 w-72 h-72 bg-white/10 rounded-full blur-3xl" aria-hidden="true"></div>
-                <div class="absolute -bottom-32 -left-32 w-72 h-72 bg-black/15 rounded-full blur-3xl" aria-hidden="true"></div>
+            <div id="hero-card" class="fade-in-up group relative z-20 rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-7 md:p-8 text-white shadow-2xl min-h-[250px] sm:min-h-[280px] flex flex-col items-center justify-center bg-slate-800">
+                <!-- Background decorative elements safely clipped to card rounded corners -->
+                <div class="absolute inset-0 rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden pointer-events-none" aria-hidden="true">
+                    <div id="hero-bg" class="absolute inset-0 bg-slate-800 transition-all duration-1000"></div>
+                    <div class="absolute inset-0 hero-pattern"></div>
+                    <div class="absolute -top-32 -right-32 w-72 h-72 bg-white/10 rounded-full blur-3xl"></div>
+                    <div class="absolute -bottom-32 -left-32 w-72 h-72 bg-black/15 rounded-full blur-3xl"></div>
+                </div>
 
                 <div class="relative z-10 flex flex-col items-center justify-center text-center w-full">
                     
@@ -648,7 +653,7 @@
                             </button>
                             
                             <!-- Queue Selector Dropdown -->
-                            <div id="queue-dropdown" class="account-dropdown absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 glass-strong bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-2xl p-3 z-[65] text-left border border-white/20 dark:border-white/10">
+                            <div id="queue-dropdown" class="account-dropdown dropdown-center absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[min(380px,calc(100vh-160px))] overflow-y-auto glass-strong bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-2xl p-3 z-[65] text-left border border-white/20 dark:border-white/10">
                                 <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
                                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-i18n="dashboard.queue_select_title">Select Queue</span>
                                     <span id="queue-custom-indicator" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 uppercase" data-i18n="dashboard.custom_badge">Custom</span>
