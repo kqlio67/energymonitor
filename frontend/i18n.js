@@ -15,6 +15,21 @@
 
     const DICTIONARY = {
         en: {
+        "page_title": "EnergoMonitor",
+        "regions.vn": "Vinnytsia Oblast",
+        "vn": "Vinnytsia Oblast",
+        "regions.kv": "Kyiv Oblast",
+        "kv": "Kyiv Oblast",
+        "regions.sm": "Sumy Oblast",
+        "sm": "Sumy Oblast",
+        "regions.cn": "Chernihiv Oblast",
+        "cn": "Chernihiv Oblast",
+        "regions.dp": "Dnipropetrovsk Oblast",
+        "dp": "Dnipropetrovsk Oblast",
+        "regions.lg": "Luhansk Oblast",
+        "lg": "Luhansk Oblast",
+        "regions.ek": "General (EK)",
+        "ek": "General (EK)",
         "meta.title": "EnergoMonitor | Real-Time Power Outage Schedules",
         "title": "EnergoMonitor | DEMO MODE",
         "meta.description": "Real-time power outage schedules and emergency alerts for Ukraine",
@@ -383,6 +398,21 @@
         "pwa_installing": "Installing..."
 },
         uk: {
+        "page_title": "EnergoMonitor",
+        "regions.vn": "Вінницька область",
+        "vn": "Вінницька область",
+        "regions.kv": "Київська область",
+        "kv": "Київська область",
+        "regions.sm": "Сумська область",
+        "sm": "Сумська область",
+        "regions.cn": "Чернігівська область",
+        "cn": "Чернігівська область",
+        "regions.dp": "Дніпропетровська область",
+        "dp": "Дніпропетровська область",
+        "regions.lg": "Луганська область",
+        "lg": "Луганська область",
+        "regions.ek": "Загальний (EK)",
+        "ek": "Загальний (EK)",
         "meta.title": "EnergoMonitor | Моніторинг відключень світла",
         "title": "EnergoMonitor | ДЕМО РЕЖИМ",
         "meta.description": "Моніторинг відключень електроенергії в реальному часі для України",
@@ -751,6 +781,21 @@
         "pwa_installing": "Встановлення..."
 },
         ru: {
+        "page_title": "EnergoMonitor",
+        "regions.vn": "Винницкая область",
+        "vn": "Винницкая область",
+        "regions.kv": "Киевская область",
+        "kv": "Киевская область",
+        "regions.sm": "Сумская область",
+        "sm": "Сумская область",
+        "regions.cn": "Черниговская область",
+        "cn": "Черниговская область",
+        "regions.dp": "Днепропетровская область",
+        "dp": "Днепропетровская область",
+        "regions.lg": "Луганская область",
+        "lg": "Луганская область",
+        "regions.ek": "Общий (EK)",
+        "ek": "Общий (EK)",
         "meta.title": "EnergoMonitor | Мониторинг отключений света",
         "title": "EnergoMonitor | ДЕМО РЕЖИМ",
         "meta.description": "Мониторинг отключений электроэнергии в реальном времени для Украины",
@@ -1309,8 +1354,9 @@
         });
 
         // Document Title
-        const pageTitleKey = document.querySelector('body')?.getAttribute('data-page-title-key') || 'meta.title';
-        document.title = t(pageTitleKey);
+        const pageTitleKey = document.querySelector('body')?.getAttribute('data-page-title-key') || 'page_title';
+        const docTitle = t(pageTitleKey);
+        document.title = (docTitle && docTitle !== pageTitleKey) ? docTitle : "EnergoMonitor";
 
         // Document Meta Description
         const metaDesc = document.querySelector('meta[name="description"]');

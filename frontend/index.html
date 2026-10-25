@@ -796,6 +796,14 @@
             updateUsageEstimator();
             const acc = getAllAccountsRaw().find(a => a.id === activeAccountId);
             if (acc) updateCurrentAccountUI(acc);
+            
+            // Re-render provider selects in newly selected language
+            const cachedProviders = localStorage.getItem('esvitlo_providers');
+            const providers = cachedProviders ? JSON.parse(cachedProviders) : (typeof DEFAULT_REGIONS !== 'undefined' ? DEFAULT_REGIONS : []);
+            if (providers.length) {
+                renderProviderSelects(providers, [document.getElementById('region-select'), document.getElementById('new-account-region')]);
+            }
+            
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
@@ -1328,10 +1336,21 @@
         // ==========================================
         // ── PROVIDERS FETCHING ──
         // ==========================================
+        const DEFAULT_REGIONS = [
+            { id: 'vn', emoji: '🏙️', name: 'Вінницька область' },
+            { id: 'kv', emoji: '🏛️', name: 'Київська область' },
+            { id: 'sm', emoji: '🌻', name: 'Сумська область' },
+            { id: 'cn', emoji: '🏰', name: 'Чернігівська область' },
+            { id: 'dp', emoji: '⚙️', name: 'Дніпропетровська область' },
+            { id: 'lg', emoji: '🌾', name: 'Луганська область' },
+            { id: 'ek', emoji: '🔌', name: 'Загальний (EK)' }
+        ];
+
         async function loadProviders() {
             const selects = [document.getElementById('region-select'), document.getElementById('new-account-region')];
             const cached = localStorage.getItem('esvitlo_providers');
-            if (cached) renderProviderSelects(JSON.parse(cached), selects);
+            const initialProviders = cached ? JSON.parse(cached) : DEFAULT_REGIONS;
+            renderProviderSelects(initialProviders, selects);
             
             try {
                 const controller = new AbortController();
@@ -1343,7 +1362,7 @@
                     renderProviderSelects(data.providers, selects); 
                 }
             } catch (e) { 
-                if (!cached) selects.forEach(s => { if(s) s.innerHTML = `<option value="" disabled selected>${t('common.api_error')}</option>`; }); 
+                if (!cached) renderProviderSelects(DEFAULT_REGIONS, selects);
             }
         }
 
@@ -1358,13 +1377,16 @@
                 const placeholder = document.createElement('option');
                 placeholder.value = '';
                 placeholder.disabled = true;
-                placeholder.textContent = t('select_region_ph');
+                placeholder.textContent = t('login.select_region_ph') || t('select_region_ph') || 'Select region...';
                 select.appendChild(placeholder);
                 
                 providers.forEach(p => {
                     const opt = document.createElement('option');
                     opt.value = p.id;
-                    opt.textContent = `${p.emoji} ${p.name}`;
+                    const locKey = `regions.${p.id}`;
+                    const locName = t(locKey);
+                    const displayName = (locName && locName !== locKey) ? locName : p.name;
+                    opt.textContent = `${p.emoji} ${displayName}`;
                     select.appendChild(opt);
                 });
                 
@@ -1378,6 +1400,12 @@
                 }
             });
         }
+
+        window.addEventListener('languagechange', () => {
+            const cachedProviders = localStorage.getItem('esvitlo_providers');
+            const providers = cachedProviders ? JSON.parse(cachedProviders) : DEFAULT_REGIONS;
+            renderProviderSelects(providers, [document.getElementById('region-select'), document.getElementById('new-account-region')]);
+        });
 
         // ==========================================
         // ── UI INTERACTIONS ──

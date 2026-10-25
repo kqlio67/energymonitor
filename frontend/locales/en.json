@@ -1,4 +1,14 @@
 {
+  "page_title": "EnergoMonitor",
+  "regions": {
+    "vn": "Vinnytsia Oblast",
+    "kv": "Kyiv Oblast",
+    "sm": "Sumy Oblast",
+    "cn": "Chernihiv Oblast",
+    "dp": "Dnipropetrovsk Oblast",
+    "lg": "Luhansk Oblast",
+    "ek": "General (EK)"
+  },
   "meta": {
     "title": "EnergoMonitor | Real-Time Power Outage Schedules",
     "description": "Real-time power outage schedules and emergency alerts for Ukraine"
