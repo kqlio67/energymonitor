@@ -371,7 +371,7 @@ class ESvitloProvider {
       if (qm) {
         effectiveQueueInt = qm[2] ? `Q${qm[1]}S${qm[2]}` : `Q${qm[1]}`;
         effectiveQueue = qm[2] ? `${qm[1]}.${qm[2]}` : qm[1];
-        isCustomQueue = true;
+        isCustomQueue = (effectiveQueue !== queue);
       }
     }
 

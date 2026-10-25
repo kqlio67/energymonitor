@@ -514,7 +514,7 @@
         if (!grid) return;
         grid.innerHTML = '';
         
-        const nativeQ = '4.2';
+        const nativeQ = currentData?.native_queue || '3.1';
         safeSetText(document.getElementById('queue-default-num'), `(${nativeQ})`);
         
         const checkDefault = document.getElementById('check-queue-default');
@@ -684,45 +684,55 @@
         }
         const fakeQueue = activeCustomQueue || nativeQueue;
 
+        // [EN] Queue schedule offset: Each queue (1.1 to 6.2) gets a unique time offset and distinct outage slots
+        // [UK] Зсув графіка черги: кожна черга отримує свій унікальний розклад вимкнень
+        const qm = String(fakeQueue).match(/^(\d+)(?:\.(\d+))?$/);
+        const qMajor = qm ? parseInt(qm[1], 10) : 3;
+        const qMinor = qm && qm[2] ? parseInt(qm[2], 10) : 1;
+        const queueShift = ((qMajor - 1) * 4 + (qMinor - 1) * 2) % 24;
+
+        // Outage slots for this queue
+        const slot1Start = queueShift;
+        const slot1End = (slot1Start + 3) % 24;
+        const slot2Start = (queueShift + 12) % 24;
+        const slot2End = (slot2Start + 3) % 24;
+
+        const isInSlot = (hour, start, end) => {
+            return start < end ? (hour >= start && hour < end) : (hour >= start || hour < end);
+        };
+        const queueIsOffNow = isInSlot(h, slot1Start, slot1End) || isInSlot(h, slot2Start, slot2End);
+
         let isCurrentlyOff = false;
         if (mode === 'power-off') isCurrentlyOff = true;
         else if (mode === 'power-on' || mode === 'no-outages') isCurrentlyOff = false;
-        else isCurrentlyOff = (h % 4 < 2);
+        else isCurrentlyOff = queueIsOffNow;
 
         const gpvToday = [];
         const gpvTomorrow = [];
 
         if (mode === 'no-outages') {
             // [EN] No outages at all / [UK] Графік повністю порожній
-        } else if (isCurrentlyOff) {
-            const startH = h;
-            const startM = Math.max(0, now.getMinutes() - 30);
-            const endH = (h + 2) % 24;
-            gpvToday.push({ start_time: `${pad2(startH)}:${pad2(startM)}`, end_time: `${pad2(endH)}:00`, diff_time: '2 год. 00 хв.' });
-
-            const futureH = (h + 5) % 24;
-            if (futureH > h) {
-                gpvToday.push({ start_time: `${pad2(futureH)}:00`, end_time: `${pad2((futureH + 3) % 24)}:00`, diff_time: '3 год. 00 хв.' });
-            }
-
-            gpvTomorrow.push(
-                { start_time: '06:00', end_time: '10:00', diff_time: '4 год. 00 хв.' },
-                { start_time: '18:00', end_time: '22:00', diff_time: '4 год. 00 хв.' }
-            );
         } else {
-            const nextH = (h + 2) % 24;
-            if (nextH > h) {
-                gpvToday.push({ start_time: `${pad2(nextH)}:00`, end_time: `${pad2((nextH + 3) % 24)}:00`, diff_time: '3 год. 00 хв.' });
-            }
+            const makeIntervals = (shift) => {
+                const s1 = shift % 24;
+                const e1 = (s1 + 3) % 24;
+                const s2 = (shift + 12) % 24;
+                const e2 = (s2 + 3) % 24;
+                const raw = [];
+                if (s1 < e1) raw.push({ s: s1, e: e1 });
+                else { raw.push({ s: s1, e: 24 }); if (e1 > 0) raw.push({ s: 0, e: e1 }); }
+                if (s2 < e2) raw.push({ s: s2, e: e2 });
+                else { raw.push({ s: s2, e: 24 }); if (e2 > 0) raw.push({ s: 0, e: e2 }); }
+                raw.sort((a, b) => a.s - b.s);
+                return raw.map(x => ({
+                    start_time: `${pad2(x.s)}:00`,
+                    end_time: x.e === 24 ? '24:00' : `${pad2(x.e)}:00`,
+                    diff_time: `${x.e - x.s} год. 00 хв.`
+                }));
+            };
 
-            if (h >= 6) {
-                gpvToday.unshift({ start_time: '02:00', end_time: '05:00', diff_time: '3 год. 00 хв.' });
-            }
-
-            gpvTomorrow.push(
-                { start_time: '08:00', end_time: '12:00', diff_time: '4 год. 00 хв.' },
-                { start_time: '16:00', end_time: '20:00', diff_time: '4 год. 00 хв.' }
-            );
+            gpvToday.push(...makeIntervals(queueShift));
+            gpvTomorrow.push(...makeIntervals((queueShift + 2) % 24));
         }
 
         const result = {

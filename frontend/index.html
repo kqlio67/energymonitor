@@ -1032,7 +1032,7 @@
                 const retryData = await fetchWithRetry(getEndpoint('api/v1/schedule'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ token, force })
+                    body: JSON.stringify({ token, force, queue: activeCustomQueue || undefined })
                 });
 
                 if (retryData.error) throw new Error(retryData.error);
@@ -1912,7 +1912,7 @@
                 const data = await fetchScheduleWithToken(activeAccountId, account, force);
                 
                 currentData = data; 
-                saveDashboardCache(data, activeAccountId); 
+                if (!activeCustomQueue) saveDashboardCache(data, activeAccountId); 
                 renderDashboard(data);
                 
                 safeSetText(connText, t('status_online')); 
