@@ -82,8 +82,10 @@
     "disconnection_warning_title": "Предупреждение облэнерго",
     "account_number_badge": "Л/с № {num}",
     "queue_select_title": "Выбор очереди",
+    "custom_badge": "Другая очередь",
     "my_queue_default": "Моя очередь",
     "viewing_custom_queue": "Просмотр очереди {q}",
+    "no_outages_for_queue": "Для очереди {q} отключений не запланировано 🎉",
     "reset_to_my_queue": "Сбросить на мою очередь"
   },
   "schedule": {

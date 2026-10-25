@@ -629,8 +629,8 @@
 
                 <div class="relative z-10 flex flex-col items-center justify-center text-center w-full">
                     
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 mb-2.5 text-white/90">
-                        <i data-lucide="home" class="w-3 h-3" aria-hidden="true"></i>
+                    <div id="hero-account-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 mb-2.5 text-white/90 transition-all">
+                        <i data-lucide="home" id="hero-acc-icon" class="w-3 h-3" aria-hidden="true"></i>
                         <span id="hero-account-label" class="text-[11px] font-bold tracking-widest uppercase">—</span>
                     </div>
 
@@ -651,7 +651,7 @@
                             <div id="queue-dropdown" class="account-dropdown absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 glass-strong bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-2xl p-3 z-[65] text-left border border-white/20 dark:border-white/10">
                                 <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
                                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-i18n="dashboard.queue_select_title">Select Queue</span>
-                                    <span id="queue-custom-indicator" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 uppercase">Custom</span>
+                                    <span id="queue-custom-indicator" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 uppercase" data-i18n="dashboard.custom_badge">Custom</span>
                                 </div>
                                 <button onclick="selectQueue(null)" id="btn-queue-default"
                                     class="w-full text-left px-2.5 py-2 mb-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between transition-colors btn-press">
@@ -856,8 +856,10 @@
 
             AVAILABLE_QUEUES.forEach(q => {
                 const isSelected = activeCustomQueue === q || (!activeCustomQueue && q === nativeQ);
+                const isNative = (q === nativeQ);
                 const btn = createElement('button', {
-                    className: `py-1.5 px-2 rounded-xl text-center text-xs font-bold transition-all btn-press ${isSelected ? 'bg-orange-500 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'}`,
+                    className: `py-1.5 px-2 rounded-xl text-center text-xs font-bold transition-all btn-press ${isSelected ? 'bg-orange-500 text-white shadow-sm ring-2 ring-orange-400/50' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'}`,
+                    title: isNative ? `${t('dashboard.my_queue_default')} (${nativeQ})` : `${t('dashboard.queue_word')} ${q}`,
                     onClick: () => selectQueue(q)
                 }, q);
                 grid.appendChild(btn);
@@ -873,6 +875,13 @@
                 activeCustomQueue = queue;
             }
             document.getElementById('queue-dropdown')?.classList.remove('open');
+            renderQueueGrid();
+            
+            const connText = document.getElementById('connection-text');
+            const statusDot = document.getElementById('status-dot');
+            safeSetText(connText, t('status_updating'));
+            if (statusDot) statusDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-yellow-400 transition-colors';
+            
             await refresh(true);
             renderQueueGrid();
         }
@@ -2221,6 +2230,14 @@
                     });
                 }
                 
+                // If today has no outages at all (no GPV, no emergency, no planned):
+                if (schedule[todayStr] && schedule[todayStr].length === 0) {
+                    const customNotice = data.is_custom_queue 
+                        ? (t('dashboard.no_outages_for_queue', { q: data.queue }) || `${t('schedule.no_outages_free')} (${t('dashboard.queue_word')} ${data.queue})`)
+                        : t('schedule.no_outages_free');
+                    schedule[todayStr].push({ isFreeDay: true, reason: customNotice });
+                }
+
                 for (const day in schedule) {
                     schedule[day].sort((a, b) => { 
                         if (a.isFreeDay) return -1; 
@@ -2236,6 +2253,34 @@
             const timerLabel = document.getElementById('timer-label');
             safeSetText(document.getElementById('queue-number'), queue);
             renderQueueGrid();
+
+            // Update queue switcher button style
+            const qSwitcherBtn = document.getElementById('queue-switcher-btn');
+            if (qSwitcherBtn) {
+                if (data.is_custom_queue) {
+                    qSwitcherBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-500/80 hover:bg-orange-500 text-white backdrop-blur-md border border-orange-400/50 shadow-md transition-all cursor-pointer btn-press';
+                } else {
+                    qSwitcherBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 transition-all cursor-pointer btn-press text-white';
+                }
+            }
+
+            // Update hero account badge
+            const heroAccLabel = document.getElementById('hero-account-label');
+            const heroAccPill = document.getElementById('hero-account-pill') || heroAccLabel?.parentElement;
+            if (heroAccLabel && heroAccPill) {
+                if (data.is_custom_queue) {
+                    heroAccLabel.textContent = t('dashboard.viewing_custom_queue', { q: data.queue }) || `Перегляд черги ${data.queue}`;
+                    heroAccPill.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/25 backdrop-blur-md border border-amber-300/40 mb-2.5 text-amber-100 shadow-sm transition-all';
+                    updateLucideIcon('hero-acc-icon', 'eye', 'w-3 h-3 text-amber-300');
+                } else {
+                    const acc = getAllAccountsRaw().find(a => a.id === activeAccountId);
+                    const accName = acc?.label || t('accounts.active');
+                    const accNum = data.account_number ? ` (№ ${data.account_number})` : '';
+                    heroAccLabel.textContent = accName + accNum;
+                    heroAccPill.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 mb-2.5 text-white/90 transition-all';
+                    updateLucideIcon('hero-acc-icon', 'home', 'w-3 h-3');
+                }
+            }
             
             cardBg.className = 'absolute inset-0 transition-all duration-1000';
             heroCard.className = heroCard.className.replace(/glow-\w+/g, '').trim();
@@ -2270,7 +2315,9 @@
             const container = document.getElementById('planned-list');
             container.innerHTML = '';
 
-            if (!schedule || Object.keys(schedule).length === 0) {
+            const totalIntervals = Object.values(schedule || {}).reduce((sum, arr) => sum + arr.length, 0);
+
+            if (!schedule || totalIntervals === 0) {
                 const empty = createElement('div', { className: 'glass-strong rounded-3xl p-10 sm:p-12 text-center border-2 border-dashed border-slate-200 dark:border-slate-700/50' });
                 const iconW = createElement('div', { className: 'inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-4' });
                 iconW.appendChild(createIcon('calendar-check', 'w-8 h-8 text-slate-300 dark:text-slate-600'));

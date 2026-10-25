@@ -82,8 +82,10 @@
     "disconnection_warning_title": "Попередження обленерго",
     "account_number_badge": "О/р № {num}",
     "queue_select_title": "Вибір черги",
+    "custom_badge": "Інша черга",
     "my_queue_default": "Моя черга",
     "viewing_custom_queue": "Перегляд черги {q}",
+    "no_outages_for_queue": "Для черги {q} відключень не заплановано 🎉",
     "reset_to_my_queue": "Скинути до моєї черги"
   },
   "schedule": {

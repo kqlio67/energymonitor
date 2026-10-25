@@ -82,8 +82,10 @@
     "disconnection_warning_title": "Provider Warning",
     "account_number_badge": "Account № {num}",
     "queue_select_title": "Select Queue",
+    "custom_badge": "Custom",
     "my_queue_default": "My Queue",
     "viewing_custom_queue": "Viewing Queue {q}",
+    "no_outages_for_queue": "No outages scheduled for Queue {q} 🎉",
     "reset_to_my_queue": "Reset to my queue"
   },
   "schedule": {
