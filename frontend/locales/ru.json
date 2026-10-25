@@ -16,6 +16,8 @@
     "settings": "Настройки",
     "theme_toggle": "Сменить тему",
     "lang_switch": "Сменить язык",
+    "notifications": "Уведомления",
+    "menu": "Меню",
     "logout": "Выйти"
   },
   "offline": {
@@ -28,6 +30,7 @@
   },
   "login": {
     "title": "Вход в кабинет",
+    "default_label_home": "Дом",
     "subtitle": "Используйте данные поставщика электроэнергии",
     "loading": "Загрузка",
     "checking_auth": "Проверка авторизации...",

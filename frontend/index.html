@@ -1421,7 +1421,7 @@
             list.innerHTML = '';
             
             if (accounts.length === 0) { 
-                list.innerHTML = `<p class="px-4 py-3 text-sm text-slate-500">${t('no_saved_addresses')}</p>`; 
+                list.innerHTML = `<p class="px-4 py-3 text-sm text-slate-500">${t('accounts.empty')}</p>`; 
                 return; 
             }
             
@@ -1483,7 +1483,7 @@
             list.innerHTML = '';
             
             if (accounts.length === 0) {
-                list.innerHTML = `<div class="text-center py-10"><div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3"><i data-lucide="home" class="w-7 h-7 text-slate-300 dark:text-slate-600"></i></div><p class="text-sm text-slate-400 font-medium">${t('no_saved_addresses')}</p></div>`;
+                list.innerHTML = `<div class="text-center py-10"><div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3"><i data-lucide="home" class="w-7 h-7 text-slate-300 dark:text-slate-600"></i></div><p class="text-sm text-slate-400 font-medium">${t('accounts.empty')}</p></div>`;
                 if (typeof lucide !== 'undefined') lucide.createIcons(); 
                 return;
             }
@@ -1834,7 +1834,7 @@
             const btnLoader = document.getElementById('login-btn-loader'); 
             const errorDiv = document.getElementById('login-error');
             
-            if (!region) { safeSetText(errorDiv, t('select_region_error')); errorDiv.classList.remove('hidden'); return; }
+            if (!region) { safeSetText(errorDiv, t('login.error_select_region')); errorDiv.classList.remove('hidden'); return; }
             
             btn.disabled = true; 
             safeSetText(btnText, t('signing_in')); 
@@ -2247,8 +2247,8 @@
                 const iconW = createElement('div', { className: 'inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-4' });
                 iconW.appendChild(createIcon('calendar-check', 'w-8 h-8 text-slate-300 dark:text-slate-600'));
                 empty.appendChild(iconW); 
-                empty.appendChild(createElement('h3', { className: 'text-lg font-bold text-slate-600 dark:text-slate-400' }, t('schedule_clear')));
-                empty.appendChild(createElement('p', { className: 'text-sm text-slate-400 mt-1' }, t('no_outages_planned')));
+                empty.appendChild(createElement('h3', { className: 'text-lg font-bold text-slate-600 dark:text-slate-400' }, t('schedule.clear_title')));
+                empty.appendChild(createElement('p', { className: 'text-sm text-slate-400 mt-1' }, t('schedule.clear_desc')));
                 container.appendChild(empty); 
                 if (typeof lucide !== 'undefined') lucide.createIcons(); 
                 return;
@@ -2506,7 +2506,7 @@
                         if (!newWorker) return;
                         newWorker.addEventListener('statechange', () => {
                             if (newWorker.state === 'activated' && navigator.serviceWorker.controller) {
-                                showNotification(t('pwa_updated'), 'info', 5000);
+                                showNotification(t('pwa.app_updated'), 'info', 5000);
                             }
                         });
                     });
@@ -2526,7 +2526,7 @@
         console.log('[PWA] App installed successfully');
         deferredInstallPrompt = null;
         hideInstallBanner();
-        showNotification(t('pwa_installed'), 'success', 3000);
+        showNotification(t('pwa.app_installed'), 'success', 3000);
         localStorage.removeItem(DISMISS_KEY);
     });
 
@@ -2562,14 +2562,14 @@
 
     window.pwaInstall = async function() {
         if (!deferredInstallPrompt) {
-            showNotification(t('pwa_browser_prompt'), 'info', 5000);
+            showNotification(t('pwa.browser_prompt'), 'info', 5000);
             hideInstallBanner();
             return;
         }
         try {
             deferredInstallPrompt.prompt();
             const result = await deferredInstallPrompt.userChoice;
-            if (result.outcome === 'accepted') showNotification(t('pwa_installing'), 'success', 2000);
+            if (result.outcome === 'accepted') showNotification(t('pwa.installing'), 'success', 2000);
         } catch (err) {
             console.warn('[PWA] Install error:', err);
         } finally {

@@ -16,6 +16,8 @@
     "settings": "Settings",
     "theme_toggle": "Toggle theme",
     "lang_switch": "Change language",
+    "notifications": "Notifications",
+    "menu": "Menu",
     "logout": "Logout"
   },
   "offline": {
@@ -28,6 +30,7 @@
   },
   "login": {
     "title": "Cabinet Sign In",
+    "default_label_home": "Home",
     "subtitle": "Use credentials from your power provider",
     "loading": "Loading",
     "checking_auth": "Checking authorization...",

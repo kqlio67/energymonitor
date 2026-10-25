@@ -4,7 +4,7 @@
 
 Real-time power outage monitoring dashboard for Ukraine.
 
-![Version](https://img.shields.io/badge/version-1.0.0-orange)
+![Version](https://img.shields.io/badge/version-1.1.0-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![PWA](https://img.shields.io/badge/PWA-ready-green)
 ![Security](https://img.shields.io/badge/encryption-AES--256--GCM-green)
@@ -50,6 +50,9 @@ EnergoMonitor is a progressive web application (PWA) that helps users track sche
 - ⏱️ **Live Countdown Timer** — see exactly when power will go on/off.
 - 📅 **Multi-Day Schedule** — detailed timeline for today and tomorrow.
 - 🔢 **Queue & Status Display** — know your disconnection group and current status.
+- 🔀 **Interactive Queue Switcher** — view schedules for any group (`1.1` to `6.2`) across your region.
+- 🚨 **Emergency Outage & Breakdown Tracking** — real-time alerts for accidents and provider notices.
+- 🌐 **Multilingual (i18n)** — Ukrainian, English, and Russian with automatic browser detection.
 - 🔄 **Smart Auto-Refresh** — updates automatically with exponential backoff.
 - 📴 **Offline Support** — Service Worker caches assets and last fetched data for offline viewing.
 

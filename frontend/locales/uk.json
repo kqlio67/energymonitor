@@ -16,6 +16,8 @@
     "settings": "Налаштування",
     "theme_toggle": "Змінити тему",
     "lang_switch": "Змінити мову",
+    "notifications": "Сповіщення",
+    "menu": "Меню",
     "logout": "Вийти"
   },
   "offline": {
@@ -28,6 +30,7 @@
   },
   "login": {
     "title": "Вхід в кабінет",
+    "default_label_home": "Дім",
     "subtitle": "Використовуйте дані від постачальника",
     "loading": "Завантаження",
     "checking_auth": "Перевірка авторизації...",
