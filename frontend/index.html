@@ -2172,15 +2172,18 @@
                 
                 if (Array.isArray(data.disconnections.gpv_schedule)) {
                     if (!schedule[todayStr]) schedule[todayStr] = [];
-                    data.disconnections.gpv_schedule.forEach(item => { 
-                        schedule[todayStr].push({ start: item.start_time, end: item.end_time, duration: formatDuration(item.diff_time), reason: t('gpv_reason') }); 
-                    });
+                    data.disconnections.gpv_schedule
+                        .filter(item => item.status === undefined || item.status !== 3)
+                        .forEach(item => { 
+                            schedule[todayStr].push({ start: item.start_time, end: item.end_time, duration: formatDuration(item.diff_time), reason: t('gpv_reason') }); 
+                        });
                 }
                 
                 if (data.disconnections.date_tomorrow) {
                     if (!schedule[tomorrowStr]) schedule[tomorrowStr] = [];
-                    if (Array.isArray(data.disconnections.gpv_tomorrow) && data.disconnections.gpv_tomorrow.length > 0) {
-                        data.disconnections.gpv_tomorrow.forEach(item => { schedule[tomorrowStr].push({ start: item.start_time, end: item.end_time, duration: formatDuration(item.diff_time), reason: t('gpv_reason') }); });
+                    const tomGpv = (data.disconnections.gpv_tomorrow || []).filter(item => item.status === undefined || item.status !== 3);
+                    if (tomGpv.length > 0) {
+                        tomGpv.forEach(item => { schedule[tomorrowStr].push({ start: item.start_time, end: item.end_time, duration: formatDuration(item.diff_time), reason: t('gpv_reason') }); });
                     } else {
                         schedule[tomorrowStr].push({ isFreeDay: true, reason: t('no_outages_free') });
                     }

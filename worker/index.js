@@ -19,7 +19,7 @@ const REGIONS = {
   'ek': { provider: 'esvitlo', url: 'https://ek.e-svitlo.com.ua', name: 'Загальний (EK)',            emoji: '🔌'  }
 };
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 
 const CACHE_TTL = { 
   SESSION: 1800,   // [EN] 30 mins: Local e-svitlo session cache / [UK] 30 хвилин: локальний кеш сесії
@@ -392,19 +392,25 @@ class ESvitloProvider {
     }
 
     // 3. Fetch GPV (потребує queueInt)
-    let gpvSchedule = [], gpvTomorrow = [], dateTomorrow = null, textShow = '', filiaName = '';
+    let gpvSchedule = [], gpvTomorrow = [], dateTomorrow = null, textShow = '', filiaName = '', gpvData = null;
     if (effectiveQueueInt) {
       const gpvBody = new URLSearchParams({ a: accountId, cherga: effectiveQueueInt, mobile_v: 'true' });
       const gpvRes = await fetchWithTimeout(
         `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main/get_user_disconnections_image_api.json`,
         { method: 'POST', body: gpvBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
-      const gpvData = await gpvRes.json();
+      gpvData = await gpvRes.json();
 
-      // [EN] Respect no_data flag from E-Svitlo server
-      // [UK] Враховуємо прапорець no_data від сервера E-Svitlo
+      // [EN] Prefer lst_time_disc (exact outage intervals). Fall back to gpv_schedule filtering out normal status (3)
+      // [UK] Надаємо перевагу lst_time_disc (список відключень). gpv_schedule є повною матрицею доби (48 слотів)
       if (gpvData?.data?.no_data !== true) {
-        gpvSchedule = gpvData?.data?.gpv_schedule || gpvData?.data?.lst_time_disc || [];
+        if (Array.isArray(gpvData?.data?.lst_time_disc)) {
+          gpvSchedule = gpvData.data.lst_time_disc;
+        } else if (Array.isArray(gpvData?.data?.gpv_schedule)) {
+          gpvSchedule = gpvData.data.gpv_schedule.filter(item => item.status === undefined || item.status !== 3);
+        } else {
+          gpvSchedule = [];
+        }
       }
 
       const msgs = [gpvData?.data?.text_show, gpvData?.data?.text_dod].filter(m => m && typeof m === 'string' && m.trim());
@@ -412,15 +418,23 @@ class ESvitloProvider {
       filiaName   = gpvData?.data?.filia_name || '';
       
       if (gpvData?.data?.dict_tom?.no_data === false) {
-        gpvTomorrow  = gpvData.data.dict_tom.lst_time_disc || [];
+        if (Array.isArray(gpvData?.data?.dict_tom?.lst_time_disc)) {
+          gpvTomorrow  = gpvData.data.dict_tom.lst_time_disc;
+        } else if (Array.isArray(gpvData?.data?.dict_tom?.gpv_schedule)) {
+          gpvTomorrow  = gpvData.data.dict_tom.gpv_schedule.filter(item => item.status === undefined || item.status !== 3);
+        } else {
+          gpvTomorrow  = [];
+        }
         dateTomorrow = gpvData.data.dict_tom.date_today || null;
       }
     }
 
+    const authoritativeQueue = gpvData?.data?.cherga_n || queue;
+
     return {
       provider: 'esvitlo',
       queue: effectiveQueue,
-      native_queue: queue,
+      native_queue: authoritativeQueue,
       is_custom_queue: isCustomQueue,
       account_number: accountNumber ? String(accountNumber).trim() : null,
       message: textShow,
