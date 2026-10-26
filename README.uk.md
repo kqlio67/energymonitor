@@ -1,10 +1,10 @@
 # ⚡ EnergoMonitor
 
-🌍 **[🇬🇧 Read in English](README.md)**
+🌍 **[🇬🇧 English](README.md) | [🇺🇦 Українська](README.uk.md) | [🇷🇺 Русский](README.ru.md)**
 
 Панель моніторингу відключень електроенергії в реальному часі для України.
 
-![Version](https://img.shields.io/badge/version-1.1.0-orange)
+![Version](https://img.shields.io/badge/version-1.2.0-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![PWA](https://img.shields.io/badge/PWA-ready-green)
 ![Security](https://img.shields.io/badge/encryption-AES--256--GCM-green)
@@ -221,7 +221,7 @@ EnergoMonitor — це прогресивний веб-додаток (PWA), я�
 
 * [ ] 🔔 **Push-сповіщення** — оповіщення перед початком відключень.
 * [ ] 🤖 **Telegram Bot** — отримання оновлень через Telegram.
-* [ ] 🌐 **Підтримка i18n** — Мультимовний інтерфейс.
+* [x] 🌐 **Підтримка i18n** — Мультимовний інтерфейс (EN / UK / RU).
 
 ### Як зробити внесок
 

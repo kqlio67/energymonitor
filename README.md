@@ -1,10 +1,10 @@
 # ⚡ EnergoMonitor
 
-🌍 **[🇺🇦 Читати українською мовою](README.uk.md)**
+🌍 **[🇬🇧 English](README.md) | [🇺🇦 Українська](README.uk.md) | [🇷🇺 Русский](README.ru.md)**
 
 Real-time power outage monitoring dashboard for Ukraine.
 
-![Version](https://img.shields.io/badge/version-1.1.0-orange)
+![Version](https://img.shields.io/badge/version-1.2.0-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![PWA](https://img.shields.io/badge/PWA-ready-green)
 ![Security](https://img.shields.io/badge/encryption-AES--256--GCM-green)
@@ -221,7 +221,7 @@ Destroys the session on the provider's side and clears the edge cache.
 
 * [ ] 🔔 **Push Notifications** — alerts before outages start.
 * [ ] 🤖 **Telegram Bot** — get updates via Telegram.
-* [ ] 🌐 **i18n Support** — Multi-language UI support.
+* [x] 🌐 **i18n Support** — Multi-language UI support (EN / UK / RU).
 
 ### How to Contribute
 
