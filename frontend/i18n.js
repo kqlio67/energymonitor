@@ -149,6 +149,24 @@
         "official_provider": "Power Company",
         "dashboard.official_notice": "Official notice",
         "official_notice": "Official notice",
+        "dashboard.official_schedule_applied": "According to your address, Group {q} of the Hourly Outage Schedule is applied!",
+        "official_schedule_applied": "According to your address, Group {q} of the Hourly Outage Schedule is applied!",
+        "reasons.measures_limitation": "Restriction Measures",
+        "reasons.planned": "Planned Maintenance",
+        "reasons.emergency": "Emergency Outage",
+        "reasons.repairs": "Repair & Maintenance",
+        "reasons.routine_repair": "Routine Maintenance",
+        "reasons.capital_repair": "Capital Overhaul",
+        "reasons.tech_maintenance": "Technical Maintenance",
+        "reasons.grid_works": "Grid Works",
+        "reasons.damage_elimination": "Damage Rectification",
+        "reasons.accident_liquidation": "Emergency Repairs",
+        "reasons.urgent_recovery": "Urgent Emergency Restoration",
+        "reasons.gav": "Emergency Outage Schedule (GAW)",
+        "reasons.sgav": "Special Emergency Schedule (SGAW)",
+        "reasons.gop": "Capacity Limitation Schedule (GOP)",
+        "reasons.goe": "Power Limitation Schedule (GOE)",
+        "reasons.gpv": "Stabilization Outage (GPV)",
         "dashboard.last_updated": "Updated:",
         "last_updated": "Updated:",
         "dashboard.disconnection_warning_title": "Provider Warning",
@@ -536,6 +554,24 @@
         "official_provider": "Обленерго",
         "dashboard.official_notice": "Офіційне повідомлення",
         "official_notice": "Офіційне повідомлення",
+        "dashboard.official_schedule_applied": "За Вашою адресою застосовується {q} Графіку погодинних відключень!",
+        "official_schedule_applied": "За Вашою адресою застосовується {q} Графіку погодинних відключень!",
+        "reasons.measures_limitation": "Заходи обмеження",
+        "reasons.planned": "Планові відключення",
+        "reasons.emergency": "Аварійне відключення",
+        "reasons.repairs": "Виконання ремонтних робіт",
+        "reasons.routine_repair": "Поточний ремонт",
+        "reasons.capital_repair": "Капітальний ремонт",
+        "reasons.tech_maintenance": "Технічне обслуговування",
+        "reasons.grid_works": "Роботи в мережах",
+        "reasons.damage_elimination": "Усунення пошкоджень",
+        "reasons.accident_liquidation": "Ліквідація аварії",
+        "reasons.urgent_recovery": "Невідкладні аварійно-відновлювальні роботи",
+        "reasons.gav": "Графік аварійних відключень (ГАВ)",
+        "reasons.sgav": "Спеціальний графік аварійних відключень (СГАВ)",
+        "reasons.gop": "Графік обмеження потужності (ГОП)",
+        "reasons.goe": "Графік обмеження споживання електричної енергії (ГОЕ)",
+        "reasons.gpv": "Стабілізаційні відключення (ГПВ)",
         "dashboard.last_updated": "Оновлено:",
         "last_updated": "Оновлено:",
         "dashboard.disconnection_warning_title": "Попередження обленерго",
@@ -923,6 +959,24 @@
         "official_provider": "Облэнерго",
         "dashboard.official_notice": "Официальное сообщение",
         "official_notice": "Официальное сообщение",
+        "dashboard.official_schedule_applied": "По Вашему адресу применяется {q} Графика почасовых отключений!",
+        "official_schedule_applied": "По Вашему адресу применяется {q} Графика почасовых отключений!",
+        "reasons.measures_limitation": "Меры ограничения",
+        "reasons.planned": "Плановые отключения",
+        "reasons.emergency": "Аварийное отключение",
+        "reasons.repairs": "Выполнение ремонтных работ",
+        "reasons.routine_repair": "Текущий ремонт",
+        "reasons.capital_repair": "Капитальный ремонт",
+        "reasons.tech_maintenance": "Техническое обслуживание",
+        "reasons.grid_works": "Работы в сетях",
+        "reasons.damage_elimination": "Устранение повреждений",
+        "reasons.accident_liquidation": "Ликвидация аварии",
+        "reasons.urgent_recovery": "Неотложные восстановительные работы",
+        "reasons.gav": "График аварийных отключений (ГАВ)",
+        "reasons.sgav": "Специальный график аварийных отключений (СГАВ)",
+        "reasons.gop": "График ограничения мощности (ГОП)",
+        "reasons.goe": "График ограничения потребления электрической энергии (ГОЭ)",
+        "reasons.gpv": "Стабилизационные отключения (ГПО)",
         "dashboard.last_updated": "Обновлено:",
         "last_updated": "Обновлено:",
         "dashboard.disconnection_warning_title": "Предупреждение облэнерго",
@@ -1309,6 +1363,179 @@
         return parts.join(' ');
     }
 
+    function calculateDuration(startStr, endStr) {
+        if (!startStr || !endStr) return null;
+        const sm = startStr.match(/(\d{1,2}):(\d{2})/);
+        const em = endStr.match(/(\d{1,2}):(\d{2})/);
+        if (!sm || !em) return null;
+        let sMin = parseInt(sm[1], 10) * 60 + parseInt(sm[2], 10);
+        let eMin = parseInt(em[1], 10) * 60 + parseInt(em[2], 10);
+        if (eMin <= sMin) eMin += 24 * 60;
+        const diff = eMin - sMin;
+        if (diff <= 0) return null;
+        const h = Math.floor(diff / 60);
+        const m = diff % 60;
+        const parts = [];
+        if (h > 0) {
+            if (currentLang === 'en') parts.push(`${h} h`);
+            else if (currentLang === 'ru') parts.push(`${h} ч`);
+            else parts.push(`${h} год`);
+        }
+        if (m > 0) {
+            if (currentLang === 'en') parts.push(`${m} m`);
+            else if (currentLang === 'ru') parts.push(`${m} мин`);
+            else parts.push(`${m} хв`);
+        }
+        return parts.join(' ');
+    }
+
+    const MONTH_NAMES_MAP = {
+        'січня': '01', 'січень': '01', 'лютого': '02', 'лютий': '02',
+        'березня': '03', 'березень': '03', 'квітня': '04', 'квітень': '04',
+        'травня': '05', 'травень': '05', 'червня': '06', 'червень': '06',
+        'липня': '07', 'липень': '07', 'серпня': '08', 'серпень': '08',
+        'вересня': '09', 'вересень': '09', 'жовтня': '10', 'жовтень': '10',
+        'листопада': '11', 'листопад': '11', 'грудня': '12', 'грудень': '12',
+        'января': '01', 'январь': '01', 'февраля': '02', 'февраль': '02',
+        'марта': '03', 'март': '03', 'апреля': '04', 'апрель': '04',
+        'мая': '05', 'май': '05', 'июня': '06', 'июнь': '06',
+        'июля': '07', 'июль': '07', 'августа': '08', 'август': '08',
+        'сентября': '09', 'сентябрь': '09', 'октября': '10', 'октябрь': '10',
+        'ноября': '11', 'ноябрь': '11', 'декабря': '12', 'декабрь': '12',
+        'january': '01', 'jan': '01', 'february': '02', 'feb': '02',
+        'march': '03', 'mar': '03', 'april': '04', 'apr': '04',
+        'may': '05', 'june': '06', 'jun': '06', 'july': '07', 'jul': '07',
+        'august': '08', 'aug': '08', 'september': '09', 'sep': '09',
+        'october': '10', 'oct': '10', 'november': '11', 'nov': '11', 'december': '12', 'dec': '12'
+    };
+
+    function parseDisconnectionDate(dateStr, fallbackStr) {
+        if (!dateStr || typeof dateStr !== 'string') return fallbackStr || null;
+        const trimmed = dateStr.trim();
+        const wordMatch = trimmed.match(/(\d{1,2})\s+([а-яa-zіїєґ]+)\s+(\d{4})/i);
+        if (wordMatch) {
+            const day = wordMatch[1].padStart(2, '0');
+            const monthWord = wordMatch[2].toLowerCase();
+            const year = wordMatch[3];
+            const monthNum = MONTH_NAMES_MAP[monthWord];
+            if (monthNum) return `${day}-${monthNum}-${year}`;
+        }
+        const dmyMatch = trimmed.match(/(\d{1,2})[-./](\d{1,2})[-./](\d{4})/);
+        if (dmyMatch) return `${dmyMatch[1].padStart(2, '0')}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[3]}`;
+        const ymdMatch = trimmed.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+        if (ymdMatch) return `${ymdMatch[3].padStart(2, '0')}-${ymdMatch[2].padStart(2, '0')}-${ymdMatch[1]}`;
+        return fallbackStr || null;
+    }
+
+    const REASON_MAPPINGS = [
+        { pattern: /заход[иа-я]*\s+обмежен/i, key: 'reasons.measures_limitation' },
+        { pattern: /планов[іиа-я]*\s+відключен/i, key: 'reasons.planned' },
+        { pattern: /планов[ыоа-я]*\s+отключен/i, key: 'reasons.planned' },
+        { pattern: /аварійн[іиа-я]*\s+відключен/i, key: 'reasons.emergency' },
+        { pattern: /аварийн[ыоа-я]*\s+отключен/i, key: 'reasons.emergency' },
+        { pattern: /виконанн[яі]\s+ремонт/i, key: 'reasons.repairs' },
+        { pattern: /выполнен[ие]*\s+ремонт/i, key: 'reasons.repairs' },
+        { pattern: /поточн[ийі]*\s+ремонт/i, key: 'reasons.routine_repair' },
+        { pattern: /текущ[ий]*\s+ремонт/i, key: 'reasons.routine_repair' },
+        { pattern: /капітальн[ийі]*\s+ремонт/i, key: 'reasons.capital_repair' },
+        { pattern: /капитальн[ый]*\s+ремонт/i, key: 'reasons.capital_repair' },
+        { pattern: /технічн[ео]*\s+обслуговуван/i, key: 'reasons.tech_maintenance' },
+        { pattern: /техническ[ое]*\s+обслуживан/i, key: 'reasons.tech_maintenance' },
+        { pattern: /робот[иа-я]*\s+в\s+мереж/i, key: 'reasons.grid_works' },
+        { pattern: /работ[ыа-я]*\s+в\s+сет/i, key: 'reasons.grid_works' },
+        { pattern: /усуненн[яі]\s+пошкоджен/i, key: 'reasons.damage_elimination' },
+        { pattern: /устранени[ея]\s+поврежден/i, key: 'reasons.damage_elimination' },
+        { pattern: /ліквідаці[яі]\s+аварі/i, key: 'reasons.accident_liquidation' },
+        { pattern: /ликвидаци[яи]\s+авари/i, key: 'reasons.accident_liquidation' },
+        { pattern: /невідкладн[іиа-я]*\s+аварійно/i, key: 'reasons.urgent_recovery' },
+        { pattern: /неотложн[ыоа-я]*\s+восстановительн/i, key: 'reasons.urgent_recovery' },
+        { pattern: /\b(СГАВ|SGAW)\b|спеціальн[ийі]*\s+графік\s+аварійн/i, key: 'reasons.sgav' },
+        { pattern: /\b(ГАВ|GAW)\b|графік\s+аварійн/i, key: 'reasons.gav' },
+        { pattern: /\b(ГОП|GOP)\b|обмеженн[яі]\s+потужност/i, key: 'reasons.gop' },
+        { pattern: /\b(ГОЕ|GOE)\b|обмеженн[яі]\s+споживан/i, key: 'reasons.goe' },
+        { pattern: /\b(ГПВ|GPV)\b|погодинн[ихое]*\s+відключен|стабілізаційн/i, key: 'reasons.gpv' }
+    ];
+
+    function translateReason(rawReason) {
+        if (!rawReason || typeof rawReason !== 'string') return '';
+        const trimmed = rawReason.trim();
+        const emojiMatch = trimmed.match(/^([\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]|\uFE0F|\u200D|\s*🚨|\s*⚠️|\s*🔧)+\s*/);
+        const prefix = emojiMatch ? emojiMatch[0] : '';
+        const cleanText = emojiMatch ? trimmed.slice(emojiMatch[0].length) : trimmed;
+
+        for (const item of REASON_MAPPINGS) {
+            if (item.pattern.test(cleanText)) {
+                const translated = t(item.key);
+                if (translated && translated !== item.key) {
+                    return prefix + translated;
+                }
+            }
+        }
+        return trimmed;
+    }
+
+    function translateOfficialMessage(msg, fallbackQueue) {
+        if (!msg || typeof msg !== 'string') return '';
+        const match = msg.match(/застосовується\s+(?:черга\s+)?([0-9.]+|[A-Z0-9]+)\s+(?:черга\s+)?Графік/i) ||
+                      msg.match(/([0-9.]+)\s+Графіку\s+погодинних/i);
+        if (match) {
+            const q = match[1] || fallbackQueue || '';
+            const translated = t('dashboard.official_schedule_applied', { q });
+            if (translated && translated !== 'dashboard.official_schedule_applied') return translated;
+        }
+        return msg;
+    }
+
+    const FILIA_MAP = {
+        'ВІННИЦЯОБЛЕНЕРГО': { en: 'VINNYTSIAOBLENERGO', ru: 'ВИННИЦАОБЛЭНЕРГО', uk: 'ВІННИЦЯОБЛЕНЕРГО' },
+        'КИЇВОБЛЕНЕРГО': { en: 'KYIVOBLENERGO', ru: 'КИЕВОБЛЭНЕРГО', uk: 'КИЇВОБЛЕНЕРГО' },
+        'КИЇВСЬКІ РЕГІОНАЛЬНІ ЕЛЕКТРОМЕРЕЖІ': { en: 'KYIV REGIONAL ELECTRIC NETWORKS', ru: 'КИЕВСКИЕ РЕГИОНАЛЬНЫЕ ЭЛЕКТРОСЕТИ', uk: 'КИЇВСЬКІ РЕГІОНАЛЬНІ ЕЛЕКТРОМЕРЕЖІ' },
+        'ДТЕК КИЇВСЬКІ РЕГІОНАЛЬНІ ЕЛЕКТРОМЕРЕЖІ': { en: 'DTEK KYIV REGIONAL ELECTRIC NETWORKS', ru: 'ДТЭК КИЕВСКИЕ РЕГИОНАЛЬНЫЕ ЭЛЕКТРОСЕТИ', uk: 'ДТЕК КИЇВСЬКІ РЕГІОНАЛЬНІ ЕЛЕКТРОМЕРЕЖІ' },
+        'ДТЕК КИЇВСЬКІ ЕЛЕКТРОМЕРЕЖІ': { en: 'DTEK KYIV ELECTRIC NETWORKS', ru: 'ДТЭК КИЕВСКИЕ ЭЛЕКТРОСЕТИ', uk: 'ДТЕК КИЇВСЬКІ ЕЛЕКТРОМЕРЕЖІ' },
+        'ДТЕК ДНІПРОВСЬКІ ЕЛЕКТРОМЕРЕЖІ': { en: 'DTEK DNIPRO ELECTRIC NETWORKS', ru: 'ДТЭК ДНЕПРОВСКИЕ ЭЛЕКТРОСЕТИ', uk: 'ДТЕК ДНІПРОВСЬКІ ЕЛЕКТРОМЕРЕЖІ' },
+        'ДТЕК ОДЕСЬКІ ЕЛЕКТРОМЕРЕЖІ': { en: 'DTEK ODESA ELECTRIC NETWORKS', ru: 'ДТЭК ОДЕССКИЕ ЭЛЕКТРОСЕТИ', uk: 'ДТЕК ОДЕСЬКІ ЕЛЕКТРОМЕРЕЖІ' },
+        'СУМИОБЛЕНЕРГО': { en: 'SUMYOBLENERGO', ru: 'СУМЫОБЛЭНЕРГО', uk: 'СУМИОБЛЕНЕРГО' },
+        'ЧЕРНІГІВОБЛЕНЕРГО': { en: 'CHERNIHIVBLENERGO', ru: 'ЧЕРНИГОВОБЛЭНЕРГО', uk: 'ЧЕРНІГІВОБЛЕНЕРГО' },
+        'ПРИКАРПАТТЯОБЛЕНЕРГО': { en: 'PRYKARPATTYAOBLENERGO', ru: 'ПРИКАРПАТЬЕОБЛЭНЕРГО', uk: 'ПРИКАРПАТТЯОБЛЕНЕРГО' },
+        'ЛЬВІВОБЛЕНЕРГО': { en: 'LVIVOBLENERGO', ru: 'ЛЬВОВОБЛЭНЕРГО', uk: 'ЛЬВІВОБЛЕНЕРГО' },
+        'ПОЛТАВАОБЛЕНЕРГО': { en: 'POLTAVAOBLENERGO', ru: 'ПОЛТАВАОБЛЭНЕРГО', uk: 'ПОЛТАВАОБЛЕНЕРГО' },
+        'ХАРКІВОБЛЕНЕРГО': { en: 'KHARKIVOBLENERGO', ru: 'ХАРЬКОВОБЛЭНЕРГО', uk: 'ХАРКІВОБЛЕНЕРГО' },
+        'ЗАПОРІЖЖЯОБЛЕНЕРГО': { en: 'ZAPORIZHZHYAOBLENERGO', ru: 'ЗАПОРОЖЬЕОБЛЭНЕРГО', uk: 'ЗАПОРІЖЖЯОБЛЕНЕРГО' },
+        'ЦЕК': { en: 'CEK', ru: 'ЦЭК', uk: 'ЦЕК' },
+        'ЕНЕРА ВІННИЦЯ': { en: 'ENERA VINNYTSIA', ru: 'ЭНЕРА ВИННИЦА', uk: 'ЕНЕРА ВІННИЦЯ' },
+        'ЕНЕРА СХІД': { en: 'ENERA SKHID', ru: 'ЭНЕРА ВОСТОК', uk: 'ЕНЕРА СХІД' },
+        'ЕНЕРА ЧЕРНІГІВ': { en: 'ENERA CHERNIHIV', ru: 'ЭНЕРА ЧЕРНИГОВ', uk: 'ЕНЕРА ЧЕРНІГІВ' },
+        'ЕНЕРА СУМИ': { en: 'ENERA SUMY', ru: 'ЭНЕРА СУМЫ', uk: 'ЕНЕРА СУМИ' }
+    };
+
+    const PREFIX_MAP = {
+        'АТ': { en: 'JSC', ru: 'АО', uk: 'АТ' },
+        'ПРАТ': { en: 'PJSC', ru: 'ЧАО', uk: 'ПрАТ' },
+        'ТОВ': { en: 'LLC', ru: 'ООО', uk: 'ТОВ' },
+        'ДП': { en: 'SE', ru: 'ГП', uk: 'ДП' }
+    };
+
+    function translateFiliaName(filia) {
+        if (!filia || typeof filia !== 'string') return t('dashboard.official_provider');
+        const trimmed = filia.trim();
+        const prefixMatch = trimmed.match(/^(АТ|ПрАТ|ТОВ|ДП)\s*[«"“](.+)[»"”]$/i);
+        if (prefixMatch) {
+            const rawPrefix = prefixMatch[1].toUpperCase();
+            const rawName = prefixMatch[2].trim().toUpperCase();
+            const pObj = PREFIX_MAP[rawPrefix];
+            const prefix = pObj ? (pObj[currentLang] || pObj.en) : rawPrefix;
+            const nObj = FILIA_MAP[rawName];
+            const name = nObj ? (nObj[currentLang] || nObj.en) : prefixMatch[2].trim();
+            if (currentLang === 'en') return `${prefix} "${name}"`;
+            return `${prefix} «${name}»`;
+        }
+        const upper = trimmed.toUpperCase();
+        if (FILIA_MAP[upper]) {
+            return FILIA_MAP[upper][currentLang] || FILIA_MAP[upper].en;
+        }
+        return trimmed;
+    }
+
     function formatCacheAge(minutes) {
         if (minutes === null) return '';
         if (minutes < 1) return t('offline.just_now');
@@ -1411,6 +1638,11 @@
         getLocale,
         formatDateHeader,
         formatDuration,
+        calculateDuration,
+        parseDisconnectionDate,
+        translateReason,
+        translateOfficialMessage,
+        translateFiliaName,
         formatCacheAge,
         applyTranslations,
         DICTIONARY

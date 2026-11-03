@@ -78,6 +78,7 @@
     "seconds": "sec",
     "official_provider": "Power Company",
     "official_notice": "Official notice",
+    "official_schedule_applied": "According to your address, Group {q} of the Hourly Outage Schedule is applied!",
     "last_updated": "Updated:",
     "disconnection_warning_title": "Provider Warning",
     "account_number_badge": "Account № {num}",
@@ -210,5 +211,23 @@
     "no_connection": "Failed to connect",
     "api_error": "API Error",
     "server_no_token": "Server did not return a token"
+  },
+  "reasons": {
+    "measures_limitation": "Restriction Measures",
+    "planned": "Planned Maintenance",
+    "emergency": "Emergency Outage",
+    "repairs": "Repair & Maintenance",
+    "routine_repair": "Routine Maintenance",
+    "capital_repair": "Capital Overhaul",
+    "tech_maintenance": "Technical Maintenance",
+    "grid_works": "Grid Works",
+    "damage_elimination": "Damage Rectification",
+    "accident_liquidation": "Emergency Repairs",
+    "urgent_recovery": "Urgent Emergency Restoration",
+    "gav": "Emergency Outage Schedule (GAW)",
+    "sgav": "Special Emergency Schedule (SGAW)",
+    "gop": "Capacity Limitation Schedule (GOP)",
+    "goe": "Power Limitation Schedule (GOE)",
+    "gpv": "Stabilization Outage (GPV)"
   }
 }
