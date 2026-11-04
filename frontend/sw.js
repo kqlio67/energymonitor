@@ -4,7 +4,7 @@
 // [UK] Відповідає за офлайн-роботу, кешування файлів та фонові процеси
 // ==========================================
 
-const CACHE_VERSION = 'v1.2.1';
+const CACHE_VERSION = 'v1.3.0';
 const CACHE_NAME = `energomonitor-${CACHE_VERSION}`;
 
 // [EN] Core files required for the app to load offline
@@ -12,10 +12,6 @@ const CACHE_NAME = `energomonitor-${CACHE_VERSION}`;
 const STATIC_ASSETS = [
     '/',
     '/index.html',
-    '/i18n.js',
-    '/locales/en.json',
-    '/locales/uk.json',
-    '/locales/ru.json',
     '/icons/favicon.svg',
     '/icons/favicon-96x96.png',
     '/icons/apple-touch-icon.png',

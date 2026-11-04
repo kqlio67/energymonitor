@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>EnergoMonitor</title>
-    <meta name="description" content="Demonstration stand for EnergoMonitor">
+    <title>ЕнергоМонітор | Демо-стенд</title>
+    <meta name="description" content="Демонстраційний стенд додатку ЕнергоМонітор">
     
     <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
     <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png">
@@ -45,7 +45,6 @@
         }
     </script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="i18n.js"></script>
     
     <style>
         * { -webkit-tap-highlight-color: transparent; }
@@ -101,7 +100,7 @@
         }
     </style>
 </head>
-<body data-page-title-key="demo_title" class="bg-gradient-to-br from-slate-50 via-white to-orange-50/30 dark:from-[#0a0f1e] dark:via-[#0b1121] dark:to-[#0d1528] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-500">
+<body class="bg-gradient-to-br from-slate-50 via-white to-orange-50/30 dark:from-[#0a0f1e] dark:via-[#0b1121] dark:to-[#0d1528] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-500">
 
     <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
         <div class="absolute top-[-15%] left-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-blue-400/15 to-cyan-300/10 dark:from-blue-600/8 dark:to-cyan-500/5 rounded-full blur-[60px] sm:blur-[100px] sm:animate-float"></div>
@@ -117,13 +116,13 @@
                 <div class="p-1.5 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
                     <i data-lucide="sparkles" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
                 </div>
-                <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider hidden sm:inline" data-i18n="demo.badge">Demo</span>
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider hidden sm:inline">Демо</span>
             </div>
             <div class="flex bg-slate-100 dark:bg-slate-800/80 rounded-xl p-1 w-full overflow-x-auto hide-scrollbar gap-1">
-                <button onclick="setDemoMode('auto')" id="btn-demo-auto" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-white dark:bg-slate-600 shadow-sm text-blue-600 dark:text-blue-400 whitespace-nowrap btn-press" data-i18n="demo_auto_btn">Авто</button>
-                <button onclick="setDemoMode('power-on')" id="btn-demo-on" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press" data-i18n="demo_on_btn">Світло є</button>
-                <button onclick="setDemoMode('power-off')" id="btn-demo-off" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press" data-i18n="demo_off_btn">Немає світла</button>
-                <button onclick="setDemoMode('no-outages')" id="btn-demo-clean" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press" data-i18n="demo_none_btn">Без відключень</button>
+                <button onclick="setDemoMode('auto')" id="btn-demo-auto" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-white dark:bg-slate-600 shadow-sm text-blue-600 dark:text-blue-400 whitespace-nowrap btn-press">Авто</button>
+                <button onclick="setDemoMode('power-on')" id="btn-demo-on" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press">Світло є</button>
+                <button onclick="setDemoMode('power-off')" id="btn-demo-off" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press">Немає світла</button>
+                <button onclick="setDemoMode('no-outages')" id="btn-demo-clean" class="flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all whitespace-nowrap btn-press">Без відключень</button>
             </div>
         </div>
     </div>
@@ -139,28 +138,28 @@
                             <i data-lucide="users" class="w-5 h-5 text-white"></i>
                         </div>
                         <div>
-                            <h2 class="text-lg font-bold text-slate-800 dark:text-white" data-i18n="accounts.title">My Addresses</h2>
-                            <p class="text-xs text-slate-500" data-i18n="accounts.desc">Demo addresses</p>
+                            <h2 class="text-lg font-bold text-slate-800 dark:text-white">Мої адреси</h2>
+                            <p class="text-xs text-slate-500">Демонстраційні адреси</p>
                         </div>
                     </div>
-                    <button onclick="closeAccountsModal()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 btn-press">
+                    <button onclick="closeAccountsModal()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 btn-press" aria-label="Закрити">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
                 <div class="px-6 pb-4 overflow-y-auto flex-1"><div id="accounts-list" class="space-y-2.5"></div></div>
                 <div class="px-6 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800/50">
                     <button onclick="showAddAccountForm()" id="add-account-btn" class="w-full py-3.5 px-4 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-orange-400 rounded-2xl text-slate-400 hover:text-orange-600 font-semibold transition-all flex items-center justify-center gap-2 btn-press">
-                        <i data-lucide="plus-circle" class="w-5 h-5"></i> <span data-i18n="accounts.add_btn">Add address</span>
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i> <span>Додати адресу</span>
                     </button>
                 </div>
                 <div id="add-account-form" class="hidden px-6 pb-6">
                     <div class="bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-5 space-y-4 border border-slate-100 dark:border-slate-700/50">
-                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4 text-orange-500"></i> <span data-i18n="accounts.new_title">New Address</span></h3>
-                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="accounts.address_name">Address Name</label><input type="text" id="new-account-label" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="Home, Parents, Office..." data-i18n-ph="accounts.address_ph"></div>
-                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="accounts.login_label">Login</label><input type="text" id="new-account-email" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="demo@test.com" data-i18n-ph="accounts.login_ph"></div>
+                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4 text-orange-500"></i> <span>Нова адреса</span></h3>
+                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Назва адреси</label><input type="text" id="new-account-label" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="Дім, Батьки, Офіс..."></div>
+                        <div><label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Логін</label><input type="text" id="new-account-email" class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-sm" placeholder="demo@test.com"></div>
                         <div class="flex gap-3 pt-1">
-                            <button onclick="hideAddAccountForm()" class="flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-700/60 text-slate-600 font-semibold rounded-xl text-sm btn-press" data-i18n="accounts.cancel">Cancel</button>
-                            <button onclick="submitAddAccount()" class="flex-1 py-3 px-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold rounded-xl shadow-lg text-sm btn-press" data-i18n="accounts.add">Add</button>
+                            <button onclick="hideAddAccountForm()" class="flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-700/60 text-slate-600 font-semibold rounded-xl text-sm btn-press">Скасувати</button>
+                            <button onclick="submitAddAccount()" class="flex-1 py-3 px-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold rounded-xl shadow-lg text-sm btn-press">Додати</button>
                         </div>
                     </div>
                 </div>
@@ -180,15 +179,15 @@
                     </div>
                     <div class="min-w-0">
                         <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate tracking-tight flex items-center gap-1.5">
-                            EnergoMonitor
-                            <span class="bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[9px] font-bold px-1.5 py-0.5 rounded border border-blue-500/25 uppercase tracking-wider">Demo</span>
+                            ЕнергоМонітор
+                            <span class="bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[9px] font-bold px-1.5 py-0.5 rounded border border-blue-500/25 uppercase tracking-wider">Демо</span>
                         </h1>
                         <div class="flex items-center gap-1.5 mt-0.5">
                             <span class="relative flex h-2 w-2 shrink-0">
                                 <span id="ping-dot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 hidden"></span>
                                 <span id="status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-slate-300 dark:bg-slate-600 shrink-0 transition-colors"></span>
                             </span>
-                            <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate" id="connection-text" data-i18n="header.status_waiting">Waiting</p>
+                            <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate" id="connection-text">Очікування</p>
                         </div>
                     </div>
                 </div>
@@ -197,57 +196,28 @@
                     <div id="account-switcher-container" class="relative hidden">
                         <button onclick="toggleAccountDropdown()" id="account-switcher-btn" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-600 dark:text-slate-300 transition-all text-xs sm:text-sm font-medium btn-press">
                             <i data-lucide="home" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0"></i>
-                            <span id="current-account-label" class="max-w-[50px] sm:max-w-[100px] truncate" data-i18n="default_address">Адреса</span>
+                            <span id="current-account-label" class="max-w-[50px] sm:max-w-[100px] truncate">Адреса</span>
                             <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 shrink-0"></i>
                         </button>
                         <div id="account-dropdown" class="account-dropdown absolute right-0 top-full mt-2 w-60 sm:w-72 glass-strong rounded-2xl shadow-2xl overflow-hidden">
                             <div id="account-dropdown-list" class="py-2 max-h-[280px] overflow-y-auto"></div>
                             <div class="border-t border-slate-100 dark:border-slate-800 p-2">
                                 <button onclick="openAccountsModal()" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 text-sm btn-press">
-                                    <i data-lucide="settings-2" class="w-4 h-4"></i> <span data-i18n="manage_addresses">Керувати адресами</span>
+                                    <i data-lucide="settings-2" class="w-4 h-4"></i> <span>Керувати адресами</span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <button onclick="refresh()" id="refresh-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 transition-all btn-press" title="Refresh demo data" data-i18n-title="header.refresh">
+                    <button onclick="refresh()" id="refresh-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 transition-all btn-press" title="Оновити демо-дані">
                         <i data-lucide="refresh-cw" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" id="refresh-icon"></i>
                     </button>
-                    <!-- Language Switcher -->
-                    <div class="relative" id="lang-switcher-container">
-                        <button onclick="toggleLangDropdown()" id="lang-switcher-btn"
-                            class="flex items-center gap-1 p-2 sm:px-2.5 sm:py-2 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-500 dark:text-slate-400 transition-all text-xs font-bold btn-press"
-                            aria-label="Change language" data-i18n-aria="lang_switch">
-                            <i data-lucide="globe" class="w-4 h-4 sm:w-[18px] sm:h-[18px]"></i>
-                            <span id="header-lang-code" class="text-[11px] uppercase tracking-wider font-extrabold text-orange-500">EN</span>
-                            <i data-lucide="chevron-down" class="w-3 h-3 opacity-60 hidden sm:inline"></i>
-                        </button>
-                        <div id="lang-dropdown" class="account-dropdown absolute right-0 top-full mt-2 w-48 glass-strong rounded-2xl shadow-2xl overflow-hidden py-1.5 z-[60]">
-                            <button onclick="selectLanguage('en')" class="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                <span class="flex items-center gap-2"><span>🇬🇧</span> English</span>
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden lang-check-en"></i>
-                            </button>
-                            <button onclick="selectLanguage('uk')" class="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                <span class="flex items-center gap-2"><span>🇺🇦</span> Українська</span>
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden lang-check-uk"></i>
-                            </button>
-                            <button onclick="selectLanguage('ru')" class="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                <span class="flex items-center gap-2"><span>🌐</span> Русский</span>
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden lang-check-ru"></i>
-                            </button>
-                            <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
-                            <button onclick="selectLanguage('auto')" class="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                <span class="flex items-center gap-2"><span>✨</span> <span data-i18n="lang_auto">Auto-detect</span></span>
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden lang-check-auto"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <button onclick="toggleTheme()" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 transition-all btn-press" data-i18n-aria="theme_toggle">
+                    <button onclick="toggleTheme()" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 transition-all btn-press" aria-label="Змінити тему">
                         <i data-lucide="moon" class="w-4 h-4 sm:w-[18px] sm:h-[18px] hidden dark:block"></i>
                         <i data-lucide="sun" class="w-4 h-4 sm:w-[18px] sm:h-[18px] block dark:hidden"></i>
                     </button>
                     <div id="header-divider" class="hidden w-px h-5 bg-slate-200 dark:bg-slate-700/60 mx-0.5 sm:mx-1"></div>
-                    <button onclick="logoutCurrentAccount()" id="logout-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-all btn-press">
+                    <button onclick="logoutCurrentAccount()" id="logout-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-all btn-press" aria-label="Вийти">
                         <i data-lucide="log-out" class="w-4 h-4 sm:w-[18px] sm:h-[18px]"></i>
                     </button>
                 </nav>
@@ -262,8 +232,8 @@
                 <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-500/30 mb-5">
                     <i data-lucide="loader" class="w-9 h-9 animate-spin"></i>
                 </div>
-                <h2 class="text-xl font-extrabold text-slate-800 dark:text-white" data-i18n="login.loading">Loading</h2>
-                <p class="text-sm text-slate-400 mt-2" data-i18n="login.checking_auth">Initializing demo mode...</p>
+                <h2 class="text-xl font-extrabold text-slate-800 dark:text-white">Завантаження</h2>
+                <p class="text-sm text-slate-400 mt-2">Ініціалізація демо-режиму...</p>
                 <div class="mt-6 flex justify-center gap-1">
                     <div class="w-2 h-2 rounded-full bg-orange-400 animate-shimmer"></div>
                     <div class="w-2 h-2 rounded-full bg-orange-400 animate-shimmer" style="animation-delay:0.2s"></div>
@@ -278,30 +248,30 @@
                     <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-500/30 mb-5">
                         <i data-lucide="sparkles" class="w-9 h-9"></i>
                     </div>
-                    <h2 class="text-2xl font-extrabold text-slate-800 dark:text-white tracking-tight" data-i18n="demo_login_title">Демонстрація</h2>
-                    <p class="text-sm text-slate-400 mt-2" data-i18n="demo_login_subtitle">Натисніть «Увійти» щоб побачити інтерфейс</p>
+                    <h2 class="text-2xl font-extrabold text-slate-800 dark:text-white tracking-tight">Демонстрація</h2>
+                    <p class="text-sm text-slate-400 mt-2">Натисніть «Увійти» щоб побачити інтерфейс</p>
                 </div>
 
                 <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-xl p-4 mb-6">
                     <div class="flex gap-2.5 items-start">
                         <i data-lucide="info" class="w-4 h-4 text-blue-500 shrink-0 mt-0.5"></i>
-                        <p class="text-xs text-blue-700 dark:text-blue-300 leading-relaxed" data-i18n="demo.info_box">
-                            This is a demo mode. Real connection to power companies is not active. All data is simulated to showcase application features.
+                        <p class="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+                            Це демонстраційний режим. Реальне підключення до обленерго відсутнє. Усі дані згенеровані для ознайомлення з можливостями додатку.
                         </p>
                     </div>
                 </div>
 
                 <form id="login-form" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="address_name_label">Назва адреси</label>
-                        <input type="text" id="login-label" class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white" value="Home (Demo)" data-i18n-ph="login.address_ph">
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Назва адреси</label>
+                        <input type="text" id="login-label" class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white" value="Дім (Демо)">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="login_label">Логін</label>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Логін</label>
                         <input type="text" id="email-input" value="demo@example.com" class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="password_label">Пароль</label>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Пароль</label>
                         <div class="relative">
                             <input type="password" id="password-input" value="demo123" class="input-field w-full px-4 py-3.5 pr-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white">
                             <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
@@ -310,14 +280,14 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider" data-i18n="region_label">Область</label>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Область</label>
                         <select id="region-select" class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white">
-                            <option value="demo" selected data-i18n="demo_region">✨ Демонстраційна область</option>
+                            <option value="demo" selected>✨ Демонстраційна область</option>
                         </select>
                     </div>
 
                     <button type="submit" id="login-btn" class="w-full py-4 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl shadow-xl shadow-orange-500/30 transition-all btn-press text-base mt-2">
-                        <span id="login-btn-text" data-i18n="login_demo_btn">Увійти в Демо</span>
+                        <span id="login-btn-text">Увійти в Демо</span>
                         <i data-lucide="loader" id="login-btn-loader" class="w-5 h-5 animate-spin hidden inline ml-2"></i>
                     </button>
                 </form>
@@ -342,10 +312,10 @@
                         <div class="relative" id="queue-switcher-container">
                             <button onclick="toggleQueueDropdown()" id="queue-switcher-btn"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 transition-all cursor-pointer btn-press text-white"
-                                aria-label="Select Queue" data-i18n-aria="dashboard.queue_select_title">
+                                aria-label="Вибір черги">
                                 <i data-lucide="hash" class="w-3 h-3" aria-hidden="true"></i>
                                 <span class="text-[11px] font-bold tracking-wider uppercase">
-                                    <span id="queue-label-text" data-i18n="dashboard.queue_word">Queue</span>
+                                    <span id="queue-label-text">Черга</span>
                                     <span id="queue-number">--</span>
                                 </span>
                                 <i data-lucide="chevron-down" class="w-2.5 h-2.5 opacity-70" aria-hidden="true"></i>
@@ -354,14 +324,14 @@
                             <!-- Queue Selector Dropdown -->
                             <div id="queue-dropdown" class="account-dropdown absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 glass-strong bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-2xl p-3 z-[65] text-left border border-white/20 dark:border-white/10">
                                 <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-i18n="dashboard.queue_select_title">Select Queue</span>
-                                    <span id="queue-custom-indicator" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 uppercase">Custom</span>
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Вибір черги</span>
+                                    <span id="queue-custom-indicator" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 uppercase">Інша черга</span>
                                 </div>
                                 <button onclick="selectQueue(null)" id="btn-queue-default"
                                     class="w-full text-left px-2.5 py-2 mb-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between transition-colors btn-press">
                                     <span class="flex items-center gap-2">
                                         <i data-lucide="home" class="w-3.5 h-3.5 text-orange-500"></i>
-                                        <span data-i18n="dashboard.my_queue_default">My Queue</span>
+                                        <span>Моя черга</span>
                                         <span id="queue-default-num" class="text-orange-500 font-bold"></span>
                                     </span>
                                     <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden" id="check-queue-default"></i>
@@ -373,7 +343,7 @@
                         </div>
                         <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 shadow-sm">
                             <i id="hero-icon" data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i>
-                            <span id="hero-status-text" class="text-[11px] font-bold tracking-widest uppercase" data-i18n="dashboard.power_loading">Loading</span>
+                            <span id="hero-status-text" class="text-[11px] font-bold tracking-widest uppercase">Завантаження</span>
                         </div>
                     </div>
 
@@ -383,7 +353,7 @@
                                 <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] border border-white/10 shadow-lg">
                                     <span id="timer-days" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
                                 </div>
-                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest" data-i18n="days">днів</span>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">днів</span>
                             </div>
                             <div id="timer-days-separator" class="hidden text-xl sm:text-2xl font-bold opacity-30 mt-3">:</div>
 
@@ -391,25 +361,25 @@
                                 <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] border border-white/10 shadow-lg">
                                     <span id="timer-hours" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
                                 </div>
-                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest" data-i18n="hours">год</span>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">год</span>
                             </div>
                             <div class="text-xl sm:text-2xl font-bold opacity-30 mt-3 timer-pulse">:</div>
                             <div class="flex flex-col items-center">
                                 <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] border border-white/10 shadow-lg">
                                     <span id="timer-minutes" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
                                 </div>
-                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest" data-i18n="minutes">хв</span>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">хв</span>
                             </div>
                             <div class="text-xl sm:text-2xl font-bold opacity-30 mt-3 timer-pulse">:</div>
                             <div class="flex flex-col items-center">
                                 <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] border border-white/10 shadow-lg">
                                     <span id="timer-seconds" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
                                 </div>
-                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest" data-i18n="seconds">сек</span>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">сек</span>
                             </div>
                         </div>
                         <h2 id="timer-special" class="hidden text-5xl sm:text-6xl md:text-7xl font-black tracking-tight drop-shadow-xl">∞</h2>
-                        <p id="timer-label" class="text-xs sm:text-sm font-medium opacity-70 mt-4 sm:mt-5 tracking-wide" data-i18n="dashboard.fetching">fetching data...</p>
+                        <p id="timer-label" class="text-xs sm:text-sm font-medium opacity-70 mt-4 sm:mt-5 tracking-wide">отримання даних...</p>
                     </div>
                 </div>
             </div>
@@ -435,7 +405,7 @@
                             <i data-lucide="info" class="w-4 h-4 text-blue-500"></i>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1" id="filia-name" data-i18n="dashboard.official_provider">Power Company</h4>
+                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1" id="filia-name">Обленерго</h4>
                             <p class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed" id="official-message-text"></p>
                         </div>
                     </div>
@@ -454,10 +424,10 @@
                 <div class="w-5 h-5 rounded-md bg-gradient-to-tr from-yellow-400 to-orange-500 flex items-center justify-center">
                     <i data-lucide="zap" class="w-3 h-3 text-white"></i>
                 </div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">EnergoMonitor</p>
-                <span class="bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">Demo</span>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">ЕнергоМонітор</p>
+                <span class="bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">Демо</span>
             </div>
-            <p class="text-[10px] text-slate-400/80"><span data-i18n="dashboard.last_updated">Updated:</span> <time id="last-update" class="font-mono font-semibold">--:--:--</time></p>
+            <p class="text-[10px] text-slate-400/80"><span>Оновлено:</span> <time id="last-update" class="font-mono font-semibold">--:--:--</time></p>
         </div>
     </footer>
 
@@ -465,28 +435,145 @@
     // ==========================================
     // ── DEMO CONFIG ──
     // ==========================================
-    
-    // ==========================================
-    // ── I18N HELPERS & LANGUAGE SWITCHER ──
-    // ==========================================
+    const STRINGS = {
+        'app_title': 'ЕнергоМонітор',
+        'status_waiting': 'Очікування',
+        'status_online': 'Онлайн',
+        'status_updating': 'Оновлення...',
+        'default_address': 'Адреса',
+        'manage_addresses': 'Керувати адресами',
+        'default_label_home': 'Дім',
+        'power_on': 'СВІТЛО Є',
+        'power_off': 'СВІТЛА НЕМАЄ',
+        'power_loading': 'ЗАВАНТАЖЕННЯ',
+        'until_off': 'до відключення',
+        'until_on': 'до включення',
+        'no_outages': 'відключень не заплановано',
+        'timer_now': 'Зараз!',
+        'fetching': 'отримання даних...',
+        'days': 'днів',
+        'hours': 'год',
+        'minutes': 'хв',
+        'seconds': 'сек',
+        'official_provider': 'Обленерго',
+        'last_updated': 'Оновлено:',
+        'queue_word': 'Черга',
+        'my_queue_default': 'Моя черга',
+        'custom_badge': 'Інша черга',
+        'today': 'Сьогодні',
+        'tomorrow': 'Завтра',
+        'clear_title': 'Графік чистий',
+        'clear_desc': 'Відключень не заплановано',
+        'no_outages_free': 'Відключень не заплановано 🎉',
+        'gpv_reason': 'Стабілізаційні відключення (ГПВ)',
+        'emergency_reason': 'Аварійне відключення',
+        'until_restoration': 'до відновлення',
+        'maintenance_reason': 'Планові роботи / Ремонт',
+        'scheduled_outage': 'Заплановане відключення',
+        'now_badge': '● Зараз',
+        'badge': 'ДЕМО',
+        'demo_warning': '⚠️ Це ДЕМО-РЕЖИМ. Дані згенеровано для демонстрації інтерфейсу. Підключення до серверів обленерго відсутнє.',
+        'address_added': 'Адресу "{label}" додано',
+        'address_switched': 'Перемкнуто на: {label}',
+        'address_deleted': 'Адресу видалено',
+        'new_title': 'Нова адреса',
+        'active': 'Активна',
+        'empty': 'Немає збережених адрес',
+        'signing_in': 'Вхід...',
+        'login_success': 'Успішний вхід!',
+        'logged_out': 'Вихід виконано'
+    };
+
     function t(key, params = {}) {
-        return window.EnergoI18n ? window.EnergoI18n.t(key, params) : key;
-    }
-
-    function toggleLangDropdown() {
-        const dropdown = document.getElementById('lang-dropdown');
-        dropdown?.classList.toggle('open');
-    }
-
-    function selectLanguage(lang) {
-        if (window.EnergoI18n) {
-            window.EnergoI18n.setLang(lang);
+        if (!key) return '';
+        const lastKey = key.includes('.') ? key.split('.').pop() : key;
+        let text = STRINGS[key] || STRINGS[lastKey] || key;
+        for (const [k, v] of Object.entries(params)) {
+            text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
         }
-        document.getElementById('lang-dropdown')?.classList.remove('open');
-        refresh();
-        const acc = getAllAccountsRaw().find(a => a.id === activeAccountId);
-        if (acc) updateCurrentAccountUI(acc);
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return text;
+    }
+
+    const MONTH_NAMES_MAP = {
+        'січня': '01', 'січень': '01', 'лютого': '02', 'лютий': '02',
+        'березня': '03', 'березень': '03', 'квітня': '04', 'квітень': '04',
+        'травня': '05', 'травень': '05', 'червня': '06', 'червень': '06',
+        'липня': '07', 'липень': '07', 'серпня': '08', 'серпень': '08',
+        'вересня': '09', 'вересень': '09', 'жовтня': '10', 'жовтень': '10',
+        'листопада': '11', 'листопад': '11', 'грудня': '12', 'грудень': '12'
+    };
+
+    function parseDisconnectionDate(dateStr, fallbackStr) {
+        if (!dateStr || typeof dateStr !== 'string') return fallbackStr || null;
+        const trimmed = dateStr.trim();
+        const wordMatch = trimmed.match(/(\d{1,2})\s+([а-яіїєґ]+)\s+(\d{4})/i);
+        if (wordMatch) {
+            const day = wordMatch[1].padStart(2, '0');
+            const monthWord = wordMatch[2].toLowerCase();
+            const year = wordMatch[3];
+            const monthNum = MONTH_NAMES_MAP[monthWord];
+            if (monthNum) return `${day}-${monthNum}-${year}`;
+        }
+        const dmyMatch = trimmed.match(/(\d{1,2})[-./](\d{1,2})[-./](\d{4})/);
+        if (dmyMatch) return `${dmyMatch[1].padStart(2, '0')}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[3]}`;
+        const ymdMatch = trimmed.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+        if (ymdMatch) return `${ymdMatch[3].padStart(2, '0')}-${ymdMatch[2].padStart(2, '0')}-${ymdMatch[1]}`;
+        return fallbackStr || null;
+    }
+
+    function formatDateHeader(dateStr) {
+        const parts = dateStr.split(/[-.]/).map(Number);
+        if (parts.length < 3) return dateStr;
+        const [day, month, year] = parts;
+        const date = new Date(year, month - 1, day);
+        if (isNaN(date.getTime())) return dateStr;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const check = new Date(date);
+        check.setHours(0, 0, 0, 0);
+
+        if (check.getTime() === today.getTime()) return 'Сьогодні';
+        if (check.getTime() === tomorrow.getTime()) return 'Завтра';
+
+        return date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', weekday: 'long' });
+    }
+
+    function formatDuration(diffStr) {
+        if (!diffStr) return null;
+        const hoursMatch = diffStr.match(/(\d+)\s*(?:год|h|ч)/i);
+        const minsMatch = diffStr.match(/(\d+)\s*(?:хв|m|мин)/i);
+        const h = hoursMatch ? parseInt(hoursMatch[1], 10) : 0;
+        const m = minsMatch ? parseInt(minsMatch[1], 10) : 0;
+
+        if (h === 0 && m === 0) {
+            return diffStr.replace(' 00 хв.', '').trim();
+        }
+        const parts = [];
+        if (h > 0) parts.push(`${h} год`);
+        if (m > 0) parts.push(`${m} хв`);
+        return parts.join(' ');
+    }
+
+    function calculateDuration(startStr, endStr) {
+        if (!startStr || !endStr) return null;
+        const sm = startStr.match(/(\d{1,2}):(\d{2})/);
+        const em = endStr.match(/(\d{1,2}):(\d{2})/);
+        if (!sm || !em) return null;
+        let sMin = parseInt(sm[1], 10) * 60 + parseInt(sm[2], 10);
+        let eMin = parseInt(em[1], 10) * 60 + parseInt(em[2], 10);
+        if (eMin <= sMin) eMin += 24 * 60;
+        const diff = eMin - sMin;
+        if (diff <= 0) return null;
+        const h = Math.floor(diff / 60);
+        const m = diff % 60;
+        const parts = [];
+        if (h > 0) parts.push(`${h} год`);
+        if (m > 0) parts.push(`${m} хв`);
+        return parts.join(' ');
     }
 
     const STORE_KEYS = {
@@ -638,11 +725,6 @@
     function formatD(d) { return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}`; }
     function getTodayKey() { return formatD(new Date()); }
 
-    function formatDateHeader(dateStr) {
-        if (window.EnergoI18n) return window.EnergoI18n.formatDateHeader(dateStr);
-        return dateStr;
-    }
-
     function showNotification(message, type = 'info', duration = 3000) {
         const container = document.getElementById('notification-container');
         const colors = {
@@ -676,11 +758,11 @@
         // [EN] Generate unique queue and network name per account
         // [UK] Генеруємо унікальну чергу та назву мережі для кожного акаунта
         let nativeQueue = '3.1';
-        let fakeFilia = '✨ ' + t('dashboard.official_provider') + ' (Demo)';
+        let fakeFilia = '✨ Обленерго (Демо)';
         if (activeAccountId) {
             const hash = activeAccountId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
             nativeQueue = `${(hash % 6) + 1}.${(hash % 2) + 1}`; 
-            fakeFilia = hash % 2 === 0 ? ('🏢 ' + t('dashboard.official_provider') + ' City (Demo)') : ('🌳 ' + t('dashboard.official_provider') + ' Regional (Demo)');
+            fakeFilia = hash % 2 === 0 ? '🏢 Міські електромережі (Демо)' : '🌳 Обласні електромережі (Демо)';
         }
         const fakeQueue = activeCustomQueue || nativeQueue;
 
@@ -740,7 +822,8 @@
             queue: fakeQueue,
             native_queue: nativeQueue,
             is_custom_queue: !!activeCustomQueue,
-            message: t('demo_warning'),
+            message: `За Вашою адресою застосовується ${fakeQueue} Графіку погодинних відключень!`,
+            warning: t('demo_warning'),
             filia: fakeFilia, 
             disconnections: {
                 // [UK] Приховуємо планові роботи у режимі "Без відключень"
@@ -748,7 +831,7 @@
                     {
                         acc_begin: `${formatD(dayAfter)}, 09:00`,
                         accend_plan: `${formatD(dayAfter)}, 17:00`,
-                        typeid: t('maintenance_reason')
+                        typeid: 'Планові роботи / Ремонт'
                     }
                 ],
                 current: [],
@@ -762,7 +845,7 @@
             result.disconnections.current.push({
                 acc_begin: `${today}, ${pad2(Math.max(0, h - 1))}:30`,
                 accend_plan: `${today}, ${pad2(h + 1)}:30`,
-                typeid: t('emergency_reason')
+                typeid: 'Аварійне відключення'
             });
         }
 
@@ -1049,10 +1132,8 @@
         // Official message
         const msgBanner = document.getElementById('official-message');
         if (data.message) {
-            const translatedMsg = window.EnergoI18n ? window.EnergoI18n.translateOfficialMessage(data.message, data.queue) : data.message;
-            const translatedFilia = window.EnergoI18n ? window.EnergoI18n.translateFiliaName(data.filia) : (data.filia || t('dashboard.official_provider'));
-            safeSetText(document.getElementById('official-message-text'), translatedMsg);
-            safeSetText(document.getElementById('filia-name'), translatedFilia);
+            safeSetText(document.getElementById('official-message-text'), data.message);
+            safeSetText(document.getElementById('filia-name'), data.filia || 'Обленерго');
             msgBanner.classList.remove('hidden');
         } else { msgBanner.classList.add('hidden'); }
 
@@ -1060,8 +1141,8 @@
         if (data.disconnections.gpv_schedule.length > 0) {
             schedule[todayStr] = data.disconnections.gpv_schedule.map(i => ({
                 start: i.start_time, end: i.end_time,
-                duration: window.EnergoI18n ? window.EnergoI18n.formatDuration(i.diff_time) : (i.diff_time ? i.diff_time.replace(' 00 хв.', '').trim() : null),
-                reason: t('gpv_reason')
+                duration: formatDuration(i.diff_time),
+                reason: 'Стабілізаційні відключення (ГПВ)'
             }));
         }
 
@@ -1070,17 +1151,17 @@
             if (data.disconnections.gpv_tomorrow.length > 0) {
                 schedule[tomorrowStr] = data.disconnections.gpv_tomorrow.map(i => ({
                     start: i.start_time, end: i.end_time,
-                    duration: window.EnergoI18n ? window.EnergoI18n.formatDuration(i.diff_time) : (i.diff_time ? i.diff_time.replace(' 00 хв.', '').trim() : null),
-                    reason: t('schedule.gpv_reason')
+                    duration: formatDuration(i.diff_time),
+                    reason: 'Стабілізаційні відключення (ГПВ)'
                 }));
             } else {
-                schedule[tomorrowStr] = [{ isFreeDay: true, reason: t('schedule.no_outages_free') }];
+                schedule[tomorrowStr] = [{ isFreeDay: true, reason: 'Відключень не заплановано 🎉' }];
             }
         }
 
         // Emergency
         (data.disconnections.current || []).forEach(item => {
-            const date = window.EnergoI18n ? window.EnergoI18n.parseDisconnectionDate(item.acc_begin, todayStr) : todayStr;
+            const date = parseDisconnectionDate(item.acc_begin, todayStr);
             const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
             const em = (item.accend_plan || item.accend_fact)?.match(/(\d{2}:\d{2})/);
             if (date && sm) {
@@ -1089,29 +1170,27 @@
                 if (item.type_name) labelParts.push(item.type_name);
                 else if (item.typeid) labelParts.push(item.typeid);
                 if (item.cause && item.cause !== item.type_name) labelParts.push(item.cause);
-                const rawReason = labelParts.length > 0 ? labelParts.join(' — ') : t('schedule.emergency_reason');
-                const translatedReason = window.EnergoI18n ? window.EnergoI18n.translateReason(rawReason) : rawReason;
-                const reason = `🚨 ${translatedReason}`;
-                const endTime = em ? em[1] : (t('schedule.until_restoration') || '??:??');
-                const duration = em ? (window.EnergoI18n ? window.EnergoI18n.calculateDuration(sm[1], em[1]) : null) : null;
+                const rawReason = labelParts.length > 0 ? labelParts.join(' — ') : 'Аварійне відключення';
+                const reason = `🚨 ${rawReason}`;
+                const endTime = em ? em[1] : 'до відновлення';
+                const duration = em ? calculateDuration(sm[1], em[1]) : null;
                 schedule[date].push({ start: sm[1], end: endTime, duration, reason, isEmergency: true, isIndefinite: !em });
             }
         });
 
         // Planned
         (data.disconnections.planned || []).forEach(item => {
-            const date = window.EnergoI18n ? window.EnergoI18n.parseDisconnectionDate(item.acc_begin, todayStr) : todayStr;
+            const date = parseDisconnectionDate(item.acc_begin, todayStr);
             const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
             const em = (item.accend_plan || item.accend_fact)?.match(/(\d{2}:\d{2})/);
             if (date && sm && em) {
                 if (!schedule[date]) schedule[date] = [];
                 const exists = schedule[date].some(x => x.start === sm[1] && x.end === em[1]);
                 if (!exists) {
-                    let rawReason = item.type_name || item.typeid || t('schedule.maintenance_reason');
+                    let rawReason = item.type_name || item.typeid || 'Планові роботи / Ремонт';
                     if (item.cause && item.cause !== rawReason) rawReason += ` (${item.cause})`;
-                    const reason = window.EnergoI18n ? window.EnergoI18n.translateReason(rawReason) : rawReason;
-                    const duration = window.EnergoI18n ? window.EnergoI18n.calculateDuration(sm[1], em[1]) : null;
-                    schedule[date].push({ start: sm[1], end: em[1], duration, reason });
+                    const duration = calculateDuration(sm[1], em[1]);
+                    schedule[date].push({ start: sm[1], end: em[1], duration, reason: rawReason });
                 }
             }
         });

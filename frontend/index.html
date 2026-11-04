@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>EnergoMonitor</title>
-    <meta name="description" content="Real-time power outage schedules">
+    <title>ЕнергоМонітор | Графіки відключень світла</title>
+    <meta name="description" content="Графіки погодинних відключень та оперативні сповіщення про світло в Україні">
     
     <link rel="manifest" href="icons/site.webmanifest">
     <meta name="theme-color" content="#f97316">
@@ -57,7 +57,6 @@
     </script>
     
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="i18n.js"></script>
     
     <style>
         /* [EN] Base styles / [UK] Базові стилі */
@@ -201,7 +200,7 @@
         }
     </style>
 </head>
-<body data-page-title-key="page_title" class="bg-gradient-to-br from-slate-50 via-white to-orange-50/30 dark:from-[#0a0f1e] dark:via-[#0b1121] dark:to-[#0d1528] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-500">
+<body class="bg-gradient-to-br from-slate-50 via-white to-orange-50/30 dark:from-[#0a0f1e] dark:via-[#0b1121] dark:to-[#0d1528] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-500">
 
     <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
         <div class="absolute top-[-15%] left-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-blue-400/15 to-cyan-300/10 dark:from-blue-600/8 dark:to-cyan-500/5 rounded-full blur-[60px] sm:blur-[100px] sm:animate-float"></div>
@@ -221,7 +220,7 @@
         </div>
     </div>
 
-    <div id="notification-container" class="fixed top-20 sm:top-4 right-3 sm:right-4 z-[200] flex flex-col gap-2 max-w-[calc(100vw-1.5rem)] sm:max-w-sm" role="region" aria-label="Notifications" data-i18n-aria="header.notifications" aria-live="polite"></div>
+    <div id="notification-container" class="fixed top-20 sm:top-4 right-3 sm:right-4 z-[200] flex flex-col gap-2 max-w-[calc(100vw-1.5rem)] sm:max-w-sm" role="region" aria-label="Сповіщення" aria-live="polite"></div>
 
     <div id="accounts-modal" class="fixed inset-0 z-[100] hidden" role="dialog" aria-modal="true" aria-labelledby="accounts-title">
         <div class="modal-backdrop absolute inset-0" onclick="closeAccountsModal()" aria-hidden="true"></div>
@@ -261,45 +260,42 @@
                     <div class="bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-5 space-y-4 border border-slate-100 dark:border-slate-700/50">
                         <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2">
                             <i data-lucide="plus" class="w-4 h-4 text-orange-500" aria-hidden="true"></i>
-                            <span data-i18n="accounts.new_title">New Address</span>
+                            <span>Нова адреса</span>
                         </h3>
                         <div>
-                            <label for="new-account-label" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider" data-i18n="accounts.address_name">Address Name</label>
+                            <label for="new-account-label" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Назва адреси</label>
                             <input type="text" id="new-account-label"
                                 class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm"
-                                placeholder="Home, Parents, Office..." data-i18n-ph="accounts.address_ph">
+                                placeholder="Дім, Батьки, Офіс...">
                         </div>
                         <div>
-                            <label for="new-account-email" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider" data-i18n="accounts.login_label">Login</label>
+                            <label for="new-account-email" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Логін</label>
                             <input type="text" id="new-account-email"
                                 class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm"
-                                placeholder="Email or phone" data-i18n-ph="accounts.login_ph">
-                        </div>
-                                class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm"
-                                placeholder="Email або телефон" data-i18n-ph="login_ph">
+                                placeholder="Email або телефон">
                         </div>
                         <div>
-                            <label for="new-account-password" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider" data-i18n="password_label">Пароль</label>
+                            <label for="new-account-password" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Пароль</label>
                             <input type="password" id="new-account-password"
                                 class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm"
-                                placeholder="••••••••" data-i18n-ph="login.password_ph">
+                                placeholder="••••••••">
                         </div>
                         <div>
-                            <label for="new-account-region" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider" data-i18n="region_label">Область</label>
+                            <label for="new-account-region" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Область</label>
                             <select id="new-account-region"
                                 class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm">
-                                <option value="" disabled selected data-i18n="accounts.loading_regions">Loading...</option>
+                                <option value="" disabled selected>Завантаження списку...</option>
                             </select>
                         </div>
                         <div id="add-account-error" class="hidden text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-4 py-2.5 rounded-xl border border-red-100 dark:border-red-800/50"></div>
                         <div class="flex gap-3 pt-1">
                             <button onclick="hideAddAccountForm()"
-                                class="flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 font-semibold rounded-xl transition-all text-sm btn-press" data-i18n="accounts.cancel">
-                                Cancel
+                                class="flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 font-semibold rounded-xl transition-all text-sm btn-press">
+                                Скасувати
                             </button>
                             <button onclick="submitAddAccount()" id="submit-add-account-btn"
                                 class="flex-1 py-3 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl shadow-lg shadow-orange-500/25 transition-all text-sm flex items-center justify-center gap-2 btn-press">
-                                <span data-i18n="add">Додати</span>
+                                <span>Додати</span>
                                 <i data-lucide="loader" class="w-4 h-4 animate-spin hidden" id="add-account-loader" aria-hidden="true"></i>
                             </button>
                         </div>
@@ -346,18 +342,7 @@
                     <div id="tab-general" class="settings-tab-content active" role="tabpanel">
                         <div class="space-y-5">
                             <div>
-                                <label for="language-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider" data-i18n="language">Мова інтерфейсу</label>
-                                <select id="language-select" onchange="selectLanguage(this.value)"
-                                    class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm">
-                                    <option value="auto" data-i18n="lang_auto">✨ Автовизначення</option>
-                                    <option value="en">🇬🇧 English</option>
-                                    <option value="uk">🇺🇦 Українська</option>
-                                    <option value="ru">🌐 Русский</option>
-                                </select>
-                            </div>
-                            
-                            <div>
-                                <label for="refresh-interval-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider" data-i18n="refresh_interval">Інтервал оновлення</label>
+                                <label for="refresh-interval-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Інтервал оновлення</label>
                                 <select id="refresh-interval-select"
                                     class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm">
                                     <option value="manual" data-i18n="interval_manual">🖐️ Тільки вручну</option>
@@ -393,16 +378,16 @@
                                 <label class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all">
                                     <input type="radio" name="api-type" value="default" id="api-default" checked class="w-4 h-4 text-orange-500 focus:ring-orange-500" onchange="toggleCustomApi()">
                                     <div class="flex-1">
-                                        <span class="font-semibold text-slate-800 dark:text-white text-sm" data-i18n="settings.api_official">Official Server</span>
-                                        <p class="text-xs text-slate-500 mt-0.5" data-i18n="settings.api_official_desc">Shared server with limits</p>
+                                        <span class="font-semibold text-slate-800 dark:text-white text-sm">Офіційний сервер</span>
+                                        <p class="text-xs text-slate-500 mt-0.5">Спільний сервер з базовими лімітами</p>
                                     </div>
-                                    <span class="px-2.5 py-1 text-[10px] font-bold uppercase bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full" data-i18n="settings.api_online_badge">Online</span>
+                                    <span class="px-2.5 py-1 text-[10px] font-bold uppercase bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full">Онлайн</span>
                                 </label>
                                 <label class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all">
                                     <input type="radio" name="api-type" value="custom" id="api-custom" class="w-4 h-4 text-orange-500 focus:ring-orange-500" onchange="toggleCustomApi()">
                                     <div class="flex-1">
-                                        <span class="font-semibold text-slate-800 dark:text-white text-sm" data-i18n="settings.api_custom">Custom Worker</span>
-                                        <p class="text-xs text-slate-500 mt-0.5" data-i18n="settings.api_custom_desc">Your personal private backend</p>
+                                        <span class="font-semibold text-slate-800 dark:text-white text-sm">Власний Worker</span>
+                                        <p class="text-xs text-slate-500 mt-0.5">Ваш особистий приватний бекенд</p>
                                     </div>
                                     <i data-lucide="shield-check" class="w-4 h-4 text-blue-500" aria-hidden="true"></i>
                                 </label>
@@ -412,13 +397,13 @@
                                 <div class="bg-blue-50/60 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 rounded-xl p-4 text-xs text-blue-800 dark:text-blue-300">
                                     <div class="flex items-center gap-2 font-bold mb-2 text-blue-700 dark:text-blue-400 text-sm">
                                         <i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i>
-                                        <span data-i18n="settings.api_guide_title">How to create your Worker?</span>
+                                        <span>Як створити власний Worker?</span>
                                     </div>
                                     <ol class="list-decimal list-inside space-y-1.5 ml-1 opacity-90 marker:text-blue-500/70 leading-relaxed">
-                                        <li data-i18n-html="settings.api_guide_step1">Sign in to Cloudflare.</li>
-                                        <li data-i18n-html="settings.api_guide_step2">Create a Worker in the Workers & Pages section.</li>
-                                        <li data-i18n-html="settings.api_guide_step3">Copy the code from GitHub and paste it there.</li>
-                                        <li data-i18n="settings.api_guide_step4">Paste your Worker URL below:</li>
+                                        <li>Увійдіть у свій акаунт Cloudflare.</li>
+                                        <li>Створіть Worker у розділі Workers & Pages.</li>
+                                        <li>Скопіюйте код бекенду з репозиторію та вставте його.</li>
+                                        <li>Вставте отриману URL-адресу вашого Worker нижче:</li>
                                     </ol>
                                 </div>
 
@@ -486,39 +471,10 @@
                         </div>
                     </div>
 
-                    <button onclick="refresh(true)" id="refresh-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Оновити" data-i18n-aria="refresh">
+                    <button onclick="refresh(true)" id="refresh-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Оновити">
                         <i data-lucide="refresh-cw" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" id="refresh-icon" aria-hidden="true"></i>
                     </button>
-                    <!-- Language Switcher -->
-                    <div class="relative" id="lang-switcher-container">
-                        <button onclick="toggleLangDropdown()" id="lang-switcher-btn"
-                            class="flex items-center gap-1 p-2 sm:px-2.5 sm:py-2 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-500 dark:text-slate-400 transition-all text-xs font-bold btn-press"
-                            aria-label="Change language" data-i18n-aria="lang_switch">
-                            <i data-lucide="globe" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true"></i>
-                            <span id="header-lang-code" class="text-[11px] uppercase tracking-wider font-extrabold text-orange-500">EN</span>
-                            <i data-lucide="chevron-down" class="w-3 h-3 opacity-60 hidden sm:inline" aria-hidden="true"></i>
-                        </button>
-                        <div id="lang-dropdown" class="account-dropdown absolute right-0 top-full mt-2 w-48 glass-strong rounded-2xl shadow-2xl overflow-hidden py-1.5 z-[60]">
-                            <button onclick="selectLanguage('en')" class="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                <span class="flex items-center gap-2"><span>🇬🇧</span> English</span>
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden lang-check-en"></i>
-                            </button>
-                            <button onclick="selectLanguage('uk')" class="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                <span class="flex items-center gap-2"><span>🇺🇦</span> Українська</span>
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden lang-check-uk"></i>
-                            </button>
-                            <button onclick="selectLanguage('ru')" class="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                <span class="flex items-center gap-2"><span>🌐</span> Русский</span>
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden lang-check-ru"></i>
-                            </button>
-                            <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
-                            <button onclick="selectLanguage('auto')" class="w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                <span class="flex items-center gap-2"><span>✨</span> <span data-i18n="lang_auto">Auto-detect</span></span>
-                                <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden lang-check-auto"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <button onclick="openSettings()" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Налаштування" data-i18n-aria="settings">
+                    <button onclick="openSettings()" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Налаштування">
                         <i data-lucide="settings" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true"></i>
                     </button>
                     <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Змінити тему" data-i18n-aria="theme_toggle">
@@ -560,19 +516,19 @@
 
                 <form id="login-form" class="space-y-4">
                     <div>
-                        <label for="login-label" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider" data-i18n="login.address_label">Address Name</label>
+                        <label for="login-label" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Назва адреси</label>
                         <input type="text" id="login-label"
                             class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white"
-                            placeholder="Home, Parents, Office..." value="Home" data-i18n-ph="login.address_ph">
+                            placeholder="Дім, Батьки, Офіс..." value="Дім">
                     </div>
                     <div>
-                        <label for="email-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider" data-i18n="login.login_label">Login</label>
+                        <label for="email-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Логін</label>
                         <input type="text" id="email-input" required autocomplete="username"
                             class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white"
-                            placeholder="Email or phone" data-i18n-ph="login.login_ph">
+                            placeholder="Email або телефон">
                     </div>
                     <div>
-                        <label for="password-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider" data-i18n="login.password_label">Password</label>
+                        <label for="password-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Пароль</label>
                         <div class="relative">
                             <input type="password" id="password-input" required autocomplete="current-password"
                                 class="input-field w-full px-4 py-3.5 pr-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white"
@@ -583,10 +539,10 @@
                         </div>
                     </div>
                     <div>
-                        <label for="region-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider" data-i18n="region_label">Область</label>
+                        <label for="region-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Область</label>
                         <select id="region-select" name="region" required
                             class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white">
-                            <option value="" disabled selected data-i18n="login.loading_regions">Loading list...</option>
+                            <option value="" disabled selected>Завантаження списку...</option>
                         </select>
                     </div>
                     <div class="flex items-center gap-2.5 py-1">
@@ -643,10 +599,10 @@
                         <div class="relative" id="queue-switcher-container">
                             <button onclick="toggleQueueDropdown()" id="queue-switcher-btn"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 transition-all cursor-pointer btn-press text-white"
-                                aria-label="Select Queue" data-i18n-aria="dashboard.queue_select_title">
+                                aria-label="Вибір черги">
                                 <i data-lucide="hash" class="w-3 h-3" aria-hidden="true"></i>
                                 <span class="text-[11px] font-bold tracking-wider uppercase">
-                                    <span id="queue-label-text" data-i18n="dashboard.queue_word">Queue</span>
+                                    <span id="queue-label-text">Черга</span>
                                     <span id="queue-number">--</span>
                                 </span>
                                 <i data-lucide="chevron-down" class="w-2.5 h-2.5 opacity-70" aria-hidden="true"></i>
@@ -655,14 +611,14 @@
                             <!-- Queue Selector Dropdown -->
                             <div id="queue-dropdown" class="account-dropdown dropdown-center absolute left-1/2 -translate-x-1/2 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[min(380px,calc(100vh-160px))] overflow-y-auto glass-strong bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-2xl p-3 z-[65] text-left border border-white/20 dark:border-white/10">
                                 <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-i18n="dashboard.queue_select_title">Select Queue</span>
-                                    <span id="queue-custom-indicator" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 uppercase" data-i18n="dashboard.custom_badge">Custom</span>
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Вибір черги</span>
+                                    <span id="queue-custom-indicator" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 uppercase">Інша черга</span>
                                 </div>
                                 <button onclick="selectQueue(null)" id="btn-queue-default"
                                     class="w-full text-left px-2.5 py-2 mb-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between transition-colors btn-press">
                                     <span class="flex items-center gap-2">
                                         <i data-lucide="home" class="w-3.5 h-3.5 text-orange-500"></i>
-                                        <span data-i18n="dashboard.my_queue_default">My Queue</span>
+                                        <span>Моя черга</span>
                                         <span id="queue-default-num" class="text-orange-500 font-bold"></span>
                                     </span>
                                     <i data-lucide="check" class="w-3.5 h-3.5 text-orange-500 hidden" id="check-queue-default"></i>
@@ -739,7 +695,7 @@
                             <i data-lucide="info" class="w-4 h-4 text-blue-500" aria-hidden="true"></i>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1" id="filia-name" data-i18n="dashboard.official_provider">Power Company</h4>
+                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1" id="filia-name">Обленерго</h4>
                             <p class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed" id="official-message-text"></p>
                         </div>
                     </div>
@@ -760,7 +716,7 @@
                 </div>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]" data-i18n="app_title">ЕнергоМонітор</p>
             </div>
-            <p class="text-[10px] text-slate-400/80"><span data-i18n="dashboard.last_updated">Updated:</span> <time id="last-update" class="font-mono font-semibold">--:--:--</time></p>
+            <p class="text-[10px] text-slate-400/80">Оновлено: <time id="last-update" class="font-mono font-semibold">--:--:--</time></p>
         </div>
     </footer>
 
@@ -780,36 +736,177 @@
         };
         
         // ==========================================
-        // ── I18N HELPERS & LANGUAGE SWITCHER ──
+        // ── STRING RESOURCES & DATE/TIME HELPERS ──
         // ==========================================
+        const STRINGS = {
+            'app_title': 'ЕнергоМонітор',
+            'status_waiting': 'Очікування',
+            'status_online': 'Онлайн',
+            'status_updating': 'Оновлення...',
+            'status_cache': 'Кеш',
+            'status_error': 'Помилка',
+            'default_address': 'Адреса',
+            'manage_addresses': 'Керувати адресами',
+            'refresh': 'Оновити',
+            'settings': 'Налаштування',
+            'theme_toggle': 'Змінити тему',
+            'logout': 'Вийти',
+            'offline_mode': 'Офлайн режим',
+            'no_cache': 'немає кешу',
+            'just_now': 'щойно оновлено',
+            'default_label_home': 'Дім',
+            'select_region_ph': 'Оберіть область...',
+            'loading_regions': 'Завантаження списку...',
+            'power_on': 'СВІТЛО Є',
+            'power_off': 'СВІТЛА НЕМАЄ',
+            'power_loading': 'ЗАВАНТАЖЕННЯ',
+            'until_off': 'до відключення',
+            'until_on': 'до включення',
+            'no_outages': 'відключень не заплановано',
+            'timer_now': 'Зараз!',
+            'fetching': 'отримання даних...',
+            'days': 'днів',
+            'hours': 'год',
+            'minutes': 'хв',
+            'seconds': 'сек',
+            'official_provider': 'Обленерго',
+            'official_notice': 'Офіційне повідомлення',
+            'last_updated': 'Оновлено:',
+            'queue_word': 'Черга',
+            'my_queue_default': 'Моя черга',
+            'custom_badge': 'Інша черга',
+            'today': 'Сьогодні',
+            'tomorrow': 'Завтра',
+            'clear_title': 'Графік чистий',
+            'clear_desc': 'Відключень не заплановано',
+            'no_outages_free': 'Відключень не заплановано 🎉',
+            'gpv_reason': 'Стабілізаційні відключення (ГПВ)',
+            'emergency_reason': 'Аварійне відключення',
+            'until_restoration': 'до відновлення',
+            'maintenance_reason': 'Планові роботи / Ремонт',
+            'scheduled_outage': 'Заплановане відключення',
+            'now_badge': '● Зараз',
+            'conn_restored': 'Зв\'язок відновлено',
+            'conn_lost': 'Немає інтернет-з\'єднання',
+            'offline_cache': 'Офлайн — збережений кеш',
+            'cache_shown_error': 'Помилка мережі — показано кеш',
+            'relogin_notice': 'Помилка авторизації. Увійдіть знову.',
+            'login_success': 'Успішний вхід!',
+            'logged_out': 'Вихід виконано',
+            'address_added': 'Адресу "{label}" додано',
+            'address_switched': 'Перемкнуто на: {label}',
+            'address_deleted': 'Адресу "{label}" видалено',
+            'empty': 'Немає збережених адрес',
+            'confirm_delete': 'Видалити адресу "{label}"?\n\nЦю дію неможливо скасувати.',
+            'too_many_requests': 'Забагато запитів. Зачекайте {sec} с.',
+            'app_updated': 'Додаток оновлено! Перезавантажте сторінку.',
+            'app_installed': 'Додаток встановлено! 🎉',
+            'browser_prompt': 'Використайте меню браузера → "Додати на головний екран"',
+            'installing': 'Встановлення...',
+            'fill_all_fields': 'Заповніть усі поля',
+            'no_connection': 'Не вдалося з\'єднатися із сервером',
+            'api_error': 'Помилка API',
+            'server_no_token': 'Сервер не повернув токен'
+        };
+
         function t(key, params = {}) {
-            return window.EnergoI18n ? window.EnergoI18n.t(key, params) : key;
+            if (!key) return '';
+            const lastKey = key.includes('.') ? key.split('.').pop() : key;
+            let text = STRINGS[key] || STRINGS[lastKey] || key;
+            for (const [k, v] of Object.entries(params)) {
+                text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
+            }
+            return text;
         }
 
-        function toggleLangDropdown() {
-            const dropdown = document.getElementById('lang-dropdown');
-            dropdown?.classList.toggle('open');
+        const MONTH_NAMES_MAP = {
+            'січня': '01', 'січень': '01', 'лютого': '02', 'лютий': '02',
+            'березня': '03', 'березень': '03', 'квітня': '04', 'квітень': '04',
+            'травня': '05', 'травень': '05', 'червня': '06', 'червень': '06',
+            'липня': '07', 'липень': '07', 'серпня': '08', 'серпень': '08',
+            'вересня': '09', 'вересень': '09', 'жовтня': '10', 'жовтень': '10',
+            'листопада': '11', 'листопад': '11', 'грудня': '12', 'грудень': '12'
+        };
+
+        function parseDisconnectionDate(dateStr, fallbackStr) {
+            if (!dateStr || typeof dateStr !== 'string') return fallbackStr || null;
+            const trimmed = dateStr.trim();
+            const wordMatch = trimmed.match(/(\d{1,2})\s+([а-яіїєґ]+)\s+(\d{4})/i);
+            if (wordMatch) {
+                const day = wordMatch[1].padStart(2, '0');
+                const monthWord = wordMatch[2].toLowerCase();
+                const year = wordMatch[3];
+                const monthNum = MONTH_NAMES_MAP[monthWord];
+                if (monthNum) return `${day}-${monthNum}-${year}`;
+            }
+            const dmyMatch = trimmed.match(/(\d{1,2})[-./](\d{1,2})[-./](\d{4})/);
+            if (dmyMatch) return `${dmyMatch[1].padStart(2, '0')}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[3]}`;
+            const ymdMatch = trimmed.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+            if (ymdMatch) return `${ymdMatch[3].padStart(2, '0')}-${ymdMatch[2].padStart(2, '0')}-${ymdMatch[1]}`;
+            return fallbackStr || null;
         }
 
-        function selectLanguage(lang) {
-            if (window.EnergoI18n) {
-                window.EnergoI18n.setLang(lang);
+        function formatDateHeader(dateStr) {
+            const parts = dateStr.split(/[-.]/).map(Number);
+            if (parts.length < 3) return dateStr;
+            const [day, month, year] = parts;
+            const date = new Date(year, month - 1, day);
+            if (isNaN(date.getTime())) return dateStr;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            const check = new Date(date);
+            check.setHours(0, 0, 0, 0);
+
+            if (check.getTime() === today.getTime()) return 'Сьогодні';
+            if (check.getTime() === tomorrow.getTime()) return 'Завтра';
+
+            return date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', weekday: 'long' });
+        }
+
+        function formatDuration(diffStr) {
+            if (!diffStr) return null;
+            const hoursMatch = diffStr.match(/(\d+)\s*(?:год|h|ч)/i);
+            const minsMatch = diffStr.match(/(\d+)\s*(?:хв|m|мин)/i);
+            const h = hoursMatch ? parseInt(hoursMatch[1], 10) : 0;
+            const m = minsMatch ? parseInt(minsMatch[1], 10) : 0;
+
+            if (h === 0 && m === 0) {
+                return diffStr.replace(' 00 хв.', '').trim();
             }
-            document.getElementById('lang-dropdown')?.classList.remove('open');
-            if (currentData) renderDashboard(currentData);
-            updateOnlineStatus();
-            updateUsageEstimator();
-            const acc = getAllAccountsRaw().find(a => a.id === activeAccountId);
-            if (acc) updateCurrentAccountUI(acc);
-            
-            // Re-render provider selects in newly selected language
-            const cachedProviders = localStorage.getItem('esvitlo_providers');
-            const providers = cachedProviders ? JSON.parse(cachedProviders) : (typeof DEFAULT_REGIONS !== 'undefined' ? DEFAULT_REGIONS : []);
-            if (providers.length) {
-                renderProviderSelects(providers, [document.getElementById('region-select'), document.getElementById('new-account-region')]);
-            }
-            
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            const parts = [];
+            if (h > 0) parts.push(`${h} год`);
+            if (m > 0) parts.push(`${m} хв`);
+            return parts.join(' ');
+        }
+
+        function calculateDuration(startStr, endStr) {
+            if (!startStr || !endStr) return null;
+            const sm = startStr.match(/(\d{1,2}):(\d{2})/);
+            const em = endStr.match(/(\d{1,2}):(\d{2})/);
+            if (!sm || !em) return null;
+            let sMin = parseInt(sm[1], 10) * 60 + parseInt(sm[2], 10);
+            let eMin = parseInt(em[1], 10) * 60 + parseInt(em[2], 10);
+            if (eMin <= sMin) eMin += 24 * 60;
+            const diff = eMin - sMin;
+            if (diff <= 0) return null;
+            const h = Math.floor(diff / 60);
+            const m = diff % 60;
+            const parts = [];
+            if (h > 0) parts.push(`${h} год`);
+            if (m > 0) parts.push(`${m} хв`);
+            return parts.join(' ');
+        }
+
+        function formatCacheAge(minutes) {
+            if (minutes === null) return '';
+            if (minutes < 1) return 'щойно оновлено';
+            if (minutes < 60) return `оновлено ${minutes} хв тому`;
+            const hours = Math.floor(minutes / 60);
+            return hours < 24 ? `оновлено ${hours} год тому` : 'оновлено понад добу тому';
         }
 
         const REFRESH_USAGE = {
@@ -1136,13 +1233,6 @@
         function getDashboardCache(accountId) { try { const cached = localStorage.getItem(getCacheKey(accountId)); return cached ? JSON.parse(cached).data : null; } catch { return null; } }
         function getDashboardCacheAge(accountId) { try { const cached = localStorage.getItem(getCacheKey(accountId)); return cached ? Math.floor((Date.now() - JSON.parse(cached).timestamp) / 60000) : null; } catch { return null; } }
         
-        function formatCacheAge(minutes) {
-            if (window.EnergoI18n) return window.EnergoI18n.formatCacheAge(minutes);
-            if (minutes === null) return '';
-            if (minutes < 1) return 'just updated';
-            return `updated ${minutes}m ago`;
-        }
-
         async function migrateOldCredentials() {
             const oldCreds = localStorage.getItem('esvitlo_credentials');
             if (!oldCreds) return;
@@ -1208,11 +1298,6 @@
         
         function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
         
-        function formatDuration(diffStr) {
-            if (window.EnergoI18n) return window.EnergoI18n.formatDuration(diffStr);
-            return diffStr ? diffStr.replace(' 00 хв.', '').trim() : null;
-        }
-
         function showNotification(message, type = 'info', duration = 3000) {
             const container = document.getElementById('notification-container');
             const colors = {
@@ -1415,19 +1500,6 @@
             });
         }
 
-        window.addEventListener('languagechange', () => {
-            const cachedProviders = localStorage.getItem('esvitlo_providers');
-            const providers = cachedProviders ? JSON.parse(cachedProviders) : DEFAULT_REGIONS;
-            renderProviderSelects(providers, [document.getElementById('region-select'), document.getElementById('new-account-region')]);
-            if (currentData) {
-                renderDashboard(currentData);
-            }
-            updateOnlineStatus();
-            updateUsageEstimator();
-            const acc = getAllAccountsRaw().find(a => a.id === activeAccountId);
-            if (acc) updateCurrentAccountUI(acc);
-        });
-
         // ==========================================
         // ── UI INTERACTIONS ──
         // ==========================================
@@ -1453,10 +1525,6 @@
         document.addEventListener('click', (e) => { 
             const container = document.getElementById('account-switcher-container'); 
             if (container && !container.contains(e.target)) closeAccountDropdown(); 
-            const langContainer = document.getElementById('lang-switcher-container');
-            if (langContainer && !langContainer.contains(e.target)) {
-                document.getElementById('lang-dropdown')?.classList.remove('open');
-            }
             const queueContainer = document.getElementById('queue-switcher-container');
             if (queueContainer && !queueContainer.contains(e.target)) {
                 document.getElementById('queue-dropdown')?.classList.remove('open');
@@ -2016,17 +2084,11 @@
             
             safeSetText(document.getElementById('connection-text'), t('status_online'));
             document.getElementById('status-dot').className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-colors';
-            const loc = window.EnergoI18n ? window.EnergoI18n.getLocale() : 'en-US';
-            safeSetText(document.getElementById('last-update'), new Date().toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+            safeSetText(document.getElementById('last-update'), new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
             
             updateCurrentAccountUI(account); 
             renderDashboard(data); 
             setupAutoRefresh();
-        }
-
-        function formatDateHeader(dateStr) {
-            if (window.EnergoI18n) return window.EnergoI18n.formatDateHeader(dateStr);
-            return dateStr;
         }
 
         function getTodayKey() { 
@@ -2163,10 +2225,8 @@
 
             const msgBanner = document.getElementById('official-message');
             if (data.message) { 
-                const translatedMsg = window.EnergoI18n ? window.EnergoI18n.translateOfficialMessage(data.message, data.queue) : data.message;
-                const translatedFilia = window.EnergoI18n ? window.EnergoI18n.translateFiliaName(data.filia) : (data.filia || t('official_notice'));
-                safeSetText(document.getElementById('official-message-text'), translatedMsg); 
-                safeSetText(document.getElementById('filia-name'), translatedFilia); 
+                safeSetText(document.getElementById('official-message-text'), data.message); 
+                safeSetText(document.getElementById('filia-name'), data.filia || 'Офіційне повідомлення'); 
                 msgBanner.classList.remove('hidden'); 
             } else {
                 msgBanner.classList.add('hidden');
@@ -2184,7 +2244,12 @@
                     data.disconnections.gpv_schedule
                         .filter(item => item.status === undefined || item.status !== 3)
                         .forEach(item => { 
-                            schedule[todayStr].push({ start: item.start_time, end: item.end_time, duration: formatDuration(item.diff_time), reason: t('gpv_reason') }); 
+                            schedule[todayStr].push({ 
+                                start: item.start_time, 
+                                end: item.end_time, 
+                                duration: formatDuration(item.diff_time), 
+                                reason: 'Стабілізаційні відключення (ГПВ)' 
+                            }); 
                         });
                 }
                 
@@ -2192,15 +2257,22 @@
                     if (!schedule[tomorrowStr]) schedule[tomorrowStr] = [];
                     const tomGpv = (data.disconnections.gpv_tomorrow || []).filter(item => item.status === undefined || item.status !== 3);
                     if (tomGpv.length > 0) {
-                        tomGpv.forEach(item => { schedule[tomorrowStr].push({ start: item.start_time, end: item.end_time, duration: formatDuration(item.diff_time), reason: t('gpv_reason') }); });
+                        tomGpv.forEach(item => { 
+                            schedule[tomorrowStr].push({ 
+                                start: item.start_time, 
+                                end: item.end_time, 
+                                duration: formatDuration(item.diff_time), 
+                                reason: 'Стабілізаційні відключення (ГПВ)' 
+                            }); 
+                        });
                     } else {
-                        schedule[tomorrowStr].push({ isFreeDay: true, reason: t('no_outages_free') });
+                        schedule[tomorrowStr].push({ isFreeDay: true, reason: 'Відключень не заплановано 🎉' });
                     }
                 }
                 
                 if (Array.isArray(data.disconnections.current)) {
                     data.disconnections.current.forEach(item => {
-                        const date = window.EnergoI18n ? window.EnergoI18n.parseDisconnectionDate(item.acc_begin, todayStr) : todayStr;
+                        const date = parseDisconnectionDate(item.acc_begin, todayStr);
                         const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
                         const em = (item.accend_plan || item.accend_fact)?.match(/(\d{2}:\d{2})/);
                         if (date && sm) {
@@ -2209,11 +2281,10 @@
                             if (item.type_name) labelParts.push(item.type_name);
                             else if (item.typeid) labelParts.push(item.typeid);
                             if (item.cause && item.cause !== item.type_name) labelParts.push(item.cause);
-                            const rawReason = labelParts.length > 0 ? labelParts.join(' — ') : t('schedule.emergency_reason');
-                            const translatedReason = window.EnergoI18n ? window.EnergoI18n.translateReason(rawReason) : rawReason;
-                            const reason = `🚨 ${translatedReason}`;
-                            const endTime = em ? em[1] : (t('schedule.until_restoration') || '??:??');
-                            const duration = em ? (window.EnergoI18n ? window.EnergoI18n.calculateDuration(sm[1], em[1]) : null) : null;
+                            const reasonText = labelParts.length > 0 ? labelParts.join(' — ') : 'Аварійне відключення';
+                            const reason = `🚨 ${reasonText}`;
+                            const endTime = em ? em[1] : 'до відновлення';
+                            const duration = em ? calculateDuration(sm[1], em[1]) : null;
                             schedule[date].push({ start: sm[1], end: endTime, duration, reason, isEmergency: true, isIndefinite: !em });
                         }
                     });
@@ -2221,17 +2292,16 @@
                 
                 if (Array.isArray(data.disconnections.planned)) {
                     data.disconnections.planned.forEach(item => {
-                        const date = window.EnergoI18n ? window.EnergoI18n.parseDisconnectionDate(item.acc_begin, todayStr) : todayStr;
+                        const date = parseDisconnectionDate(item.acc_begin, todayStr);
                         const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
                         const em = (item.accend_plan || item.accend_fact)?.match(/(\d{2}:\d{2})/);
                         if (date && sm && em) {
                             if (!schedule[date]) schedule[date] = [];
                             const exists = schedule[date].some(x => x.start === sm[1] && x.end === em[1]);
                             if (!exists) {
-                                let rawReason = item.type_name || item.typeid || t('schedule.maintenance_reason');
-                                if (item.cause && item.cause !== rawReason) rawReason += ` (${item.cause})`;
-                                const reason = window.EnergoI18n ? window.EnergoI18n.translateReason(rawReason) : rawReason;
-                                const duration = window.EnergoI18n ? window.EnergoI18n.calculateDuration(sm[1], em[1]) : null;
+                                let reason = item.type_name || item.typeid || 'Планові роботи / Ремонт';
+                                if (item.cause && item.cause !== reason) reason += ` (${item.cause})`;
+                                const duration = calculateDuration(sm[1], em[1]);
                                 schedule[date].push({ start: sm[1], end: em[1], duration, reason });
                             }
                         }
@@ -2241,8 +2311,8 @@
                 // If today has no outages at all (no GPV, no emergency, no planned):
                 if (schedule[todayStr] && schedule[todayStr].length === 0) {
                     const customNotice = data.is_custom_queue 
-                        ? (t('dashboard.no_outages_for_queue', { q: data.queue }) || `${t('schedule.no_outages_free')} (${t('dashboard.queue_word')} ${data.queue})`)
-                        : t('schedule.no_outages_free');
+                        ? `Для черги ${data.queue} відключень не заплановано 🎉`
+                        : 'Відключень не заплановано 🎉';
                     schedule[todayStr].push({ isFreeDay: true, reason: customNotice });
                 }
 
@@ -2541,23 +2611,23 @@
                     <i data-lucide="smartphone" class="w-6 h-6 text-white" aria-hidden="true"></i>
                 </div>
                 <div class="flex-1 min-w-0 pt-0.5">
-                    <h3 class="text-base font-extrabold text-slate-800 dark:text-white tracking-tight flex items-center gap-1.5" data-i18n="pwa.install_title">
-                        Install App
+                    <h3 class="text-base font-extrabold text-slate-800 dark:text-white tracking-tight flex items-center gap-1.5">
+                        Встановити додаток
                     </h3>
                     <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium mt-1">
-                        <span data-i18n="pwa.install_sub">Quick access to schedules</span><br>
-                        <span class="opacity-70 font-normal text-[11px]" data-i18n="pwa.install_desc">Open instantly from your home screen</span>
+                        <span>Швидкий доступ до розкладу</span><br>
+                        <span class="opacity-70 font-normal text-[11px]">Відкривайте миттєво з головного екрана</span>
                     </p>
                     
                     <div class="flex gap-2 mt-4">
                         <button onclick="pwaInstall()" id="pwa-install-btn"
                             class="flex-1 py-2.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl text-sm shadow-lg shadow-orange-500/30 btn-press flex items-center justify-center gap-2 transition-transform">
                             <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
-                            <span data-i18n="pwa.install_btn">Install</span>
+                            <span>Встановити</span>
                         </button>
                         <button onclick="pwaDismiss()"
-                            class="py-2.5 px-4 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold rounded-xl text-sm transition-all btn-press" data-i18n="pwa.skip_btn">
-                            Skip
+                            class="py-2.5 px-4 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold rounded-xl text-sm transition-all btn-press">
+                            Пізніше
                         </button>
                     </div>
                 </div>
@@ -2675,11 +2745,10 @@
             const banner = document.getElementById('pwa-install-banner');
             if (!banner) return;
             const desc = banner.querySelectorAll('p')[1];
-            const t = window.EnergoI18n ? window.EnergoI18n.t : (k => k);
-            if (desc) desc.innerHTML = t('pwa.ios_share_step');
+            if (desc) desc.innerHTML = 'Натисніть <span class="font-bold">Поділитися</span> <span class="inline-block text-base">⎋</span> та виберіть <span class="font-bold">«На початковий екран»</span>';
             const installBtn = document.getElementById('pwa-install-btn');
             if (installBtn) {
-                installBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>' + t('pwa.ios_got_it') + '</span>';
+                installBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Зрозуміло</span>';
                 if (typeof lucide !== 'undefined') lucide.createIcons();
                 installBtn.onclick = function() { pwaDismiss(); };
             }
