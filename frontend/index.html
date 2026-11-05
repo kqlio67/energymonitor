@@ -170,13 +170,17 @@
                 </div>
 
                 <div class="flex px-6 border-b border-slate-100 dark:border-slate-800" role="tablist">
-                    <button class="settings-tab-btn active px-5 py-3 text-sm font-semibold text-orange-600 dark:text-orange-400"
+                    <button class="settings-tab-btn active px-4 sm:px-5 py-3 text-sm font-semibold text-orange-600 dark:text-orange-400"
                         role="tab" aria-selected="true" aria-controls="tab-general" id="tab-btn-general" onclick="switchSettingsTab('general')">
                         <span class="flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4" aria-hidden="true"></i><span data-i18n="tab_general">Загальне</span></span>
                     </button>
-                    <button class="settings-tab-btn px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                    <button class="settings-tab-btn px-4 sm:px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                         role="tab" aria-selected="false" aria-controls="tab-api" id="tab-btn-api" onclick="switchSettingsTab('api')">
                         <span class="flex items-center gap-2"><i data-lucide="server" class="w-4 h-4" aria-hidden="true"></i><span data-i18n="tab_api">API</span></span>
+                    </button>
+                    <button class="settings-tab-btn px-4 sm:px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                        role="tab" aria-selected="false" aria-controls="tab-about" id="tab-btn-about" onclick="switchSettingsTab('about')">
+                        <span class="flex items-center gap-2"><i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i><span data-i18n="tab_about">Про проєкт</span></span>
                     </button>
                 </div>
 
@@ -281,6 +285,63 @@
                                 </button>
                                 <div id="api-test-result" class="hidden" role="status"></div>
                             </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-about" class="settings-tab-content" role="tabpanel">
+                        <div class="space-y-4">
+                            <div class="text-center p-4 rounded-2xl bg-gradient-to-br from-orange-500/10 via-amber-500/5 to-transparent border border-orange-200/50 dark:border-orange-500/20">
+                                <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/30">
+                                    <i data-lucide="zap" class="w-6 h-6 text-white" aria-hidden="true"></i>
+                                </div>
+                                <h3 class="font-bold text-base text-slate-800 dark:text-white">ЕнергоМонітор</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Моніторинг відключень світла в Україні</p>
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-100 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-800/60 text-orange-600 dark:text-orange-400 text-[11px] font-semibold mt-2">
+                                    <span>Версія v1.4.2 PWA</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2 text-xs">
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50">
+                                    <div class="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 shrink-0">
+                                        <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800 dark:text-white">Безпека та конфіденційність</p>
+                                        <p class="text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">Без баз даних. Паролі та облікові записи шифруються локально на вашому пристрої (AES-256-GCM).</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50">
+                                    <div class="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 shrink-0">
+                                        <i data-lucide="wifi-off" class="w-4 h-4" aria-hidden="true"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800 dark:text-white">Повна автономність офлайн</p>
+                                        <p class="text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">Графіки кешуються через Service Worker і залишаються доступними навіть за відсутності мережі.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                <a href="https://github.com/kqlio67/energymonitor" target="_blank" rel="noopener noreferrer"
+                                    class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:border-orange-500 hover:text-orange-500 transition-all flex flex-col items-center justify-center gap-1.5 text-center btn-press group">
+                                    <i data-lucide="github" class="w-5 h-5 text-slate-700 dark:text-slate-300 group-hover:text-orange-500 transition-colors" aria-hidden="true"></i>
+                                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 group-hover:text-orange-500">GitHub</span>
+                                    <span class="text-[10px] text-slate-400">Відкритий код (MIT)</span>
+                                </a>
+
+                                <a href="demo.html"
+                                    class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:border-orange-500 hover:text-orange-500 transition-all flex flex-col items-center justify-center gap-1.5 text-center btn-press group">
+                                    <i data-lucide="sparkles" class="w-5 h-5 text-slate-700 dark:text-slate-300 group-hover:text-orange-500 transition-colors" aria-hidden="true"></i>
+                                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 group-hover:text-orange-500">Демо-режим</span>
+                                    <span class="text-[10px] text-slate-400">Перегляд без входу</span>
+                                </a>
+                            </div>
+
+                            <p class="text-[11px] text-slate-400 text-center leading-relaxed pt-1">
+                                Неофіційний некомерційний волонтерський проєкт для підтримки українців під час відключень електроенергії.
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -587,6 +648,7 @@
             'manage_addresses': 'Керувати адресами',
             'refresh': 'Оновити',
             'settings': 'Налаштування',
+            'tab_about': 'Про проєкт',
             'theme_toggle': 'Змінити тему',
             'logout': 'Вийти',
             'offline_mode': 'Офлайн режим',
@@ -1592,6 +1654,7 @@
             
             document.querySelectorAll('.settings-tab-content').forEach(c => c.classList.remove('active')); 
             document.getElementById(`tab-${tabName}`).classList.add('active');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function toggleCustomApi() {
