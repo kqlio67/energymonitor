@@ -12,7 +12,7 @@ Real-time power outage monitoring dashboard for Ukraine.
 
 ---
 
-### 🚀 [Try the Live Demo](https://energymonitor.bn34dvxg-caliber040.workers.dev/demo) 
+### 🚀 [Try the Live Demo](https://app.energymonitor.workers.dev/demo.html) 
 *(No real credentials required. Features an interactive UI preview).*
 
 ---

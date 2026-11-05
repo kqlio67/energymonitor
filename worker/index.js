@@ -42,7 +42,7 @@ const RATE_LIMITS = {
 // ── ALLOWED ORIGINS (CORS) ──
 // ==========================================
 const ALLOWED_ORIGINS = [
-  //'https://user.github.io',
+  'https://app.energymonitor.workers.dev',
   'http://localhost:3000',
   'http://localhost:5500',
   'http://127.0.0.1:3000',

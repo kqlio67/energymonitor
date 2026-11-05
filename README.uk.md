@@ -12,7 +12,7 @@
 
 ---
 
-### 🚀 [Спробувати Демо-версію](https://energymonitor.bn34dvxg-caliber040.workers.dev/demo) 
+### 🚀 [Спробувати Демо-версію](https://app.energymonitor.workers.dev/demo.html) 
 *(Не потребує реальних логінів чи паролів. Інтерактивний попередній перегляд інтерфейсу).*
 
 ---
