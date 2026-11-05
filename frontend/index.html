@@ -35,11 +35,8 @@
 </head>
 <body class="bg-gradient-to-br from-slate-50 via-white to-orange-50/30 dark:from-[#0a0f1e] dark:via-[#0b1121] dark:to-[#0d1528] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-500">
 
-    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div class="absolute top-[-15%] left-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-blue-400/15 to-cyan-300/10 dark:from-blue-600/8 dark:to-cyan-500/5 rounded-full blur-[60px] sm:blur-[100px] sm:animate-float"></div>
-        <div class="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] bg-gradient-to-br from-orange-400/15 to-yellow-300/10 dark:from-orange-600/8 dark:to-yellow-500/5 rounded-full blur-[60px] sm:blur-[100px] sm:animate-float-delayed"></div>
-        <div class="absolute top-[40%] left-[50%] -translate-x-1/2 w-[30%] h-[30%] bg-gradient-to-br from-purple-400/8 to-pink-300/5 dark:from-purple-600/5 dark:to-pink-500/3 rounded-full blur-[40px] sm:blur-[80px] sm:animate-float" style="animation-delay:-4s"></div>
-    </div>
+    <!-- Hardware-friendly static background (0% CPU, 60 FPS smooth mobile scrolling) -->
+    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none opacity-60 dark:opacity-30 bg-ambient-glow" aria-hidden="true"></div>
 
     <div id="offline-banner" class="hidden fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-auto z-[150]" role="status" aria-live="polite">
         <div class="glass-strong bg-amber-50/95 dark:bg-amber-900/90 border border-amber-200/80 dark:border-amber-700/60 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3">
@@ -567,6 +564,31 @@
             'power_on': 'СВІТЛО Є',
             'power_off': 'СВІТЛА НЕМАЄ',
             'power_loading': 'ЗАВАНТАЖЕННЯ',
+            'reqs_per_day': '~{n} запитів/день',
+            'zero_reqs': '0 запитів/день',
+            'active': 'Активна',
+            'new_title': 'Нова адреса',
+            'saved': 'Збережено',
+            'status_online': 'Онлайн',
+            'status_cache': 'Збережений кеш',
+            'status_error': 'Помилка',
+            'status_updating': 'Оновлення...',
+            'status_waiting': 'Очікування',
+            'conn_error_title': 'Помилка з\'єднання',
+            'no_conn': 'Немає зв\'язку',
+            'confirm_delete_address': 'Видалити адресу "{label}"?\n\nЦю дію неможливо скасувати.',
+            'delete': 'Видалити',
+            'switch': 'Перемкнути',
+            'enter_url': 'Введіть коректну URL-адресу',
+            'invalid_url': 'Некоректний формат URL (потрібно http:// або https://)',
+            'test_connection': 'Перевірити з\'єднання',
+            'testing': 'Перевірка...',
+            'timeout': 'Час очікування вичерпано',
+            'sign_in': 'Увійти',
+            'signing_in': 'Вхід...',
+            'error_select_region': 'Оберіть вашу область',
+            'default_label_home': 'Дім',
+            'no_cache': 'Немає збереженого розкладу для офлайн-режиму',
             'until_off': 'до відключення',
             'until_on': 'до включення',
             'no_outages': 'відключень не заплановано',
