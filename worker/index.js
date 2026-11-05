@@ -1,5 +1,5 @@
 // ==========================================
-// ⚡ EnergoMonitor API v1.2.0
+// ⚡ EnergoMonitor API v1.4.0
 // [EN] Cloudflare Worker — REST API (Stateless Encrypted Token Auth)
 // [UK] Cloudflare Worker — REST API (Авторизація через зашифровані токени без БД)
 // ==========================================
@@ -19,7 +19,7 @@ const REGIONS = {
   'ek': { provider: 'esvitlo', url: 'https://ek.e-svitlo.com.ua', name: 'Загальний (EK)',            emoji: '🔌'  }
 };
 
-const VERSION = '1.2.0';
+const VERSION = '1.4.0';
 
 const CACHE_TTL = { 
   SESSION: 1800,   // [EN] 30 mins: Local e-svitlo session cache / [UK] 30 хвилин: локальний кеш сесії
@@ -767,7 +767,7 @@ export default {
         auth: 'stateless-token',
         configured: CryptoManager.isReady(),
         providers
-      }, 200, request);
+      }, 200, request, { 'Cache-Control': 'public, max-age=3600' });
     }
 
     // ── Check if Secret is Configured for APIs ──
@@ -863,7 +863,7 @@ export default {
         // [EN] Check Data Cache / [UK] Кеш даних
         if (!forceRefresh) {
           const cached = await dataCache.getData(dataHash);
-          if (cached) return jsonResponse(cached, 200, request, { 'X-Cache': 'HIT', 'X-RateLimit-Remaining': String(dataLimit.remaining) });
+          if (cached) return jsonResponse(cached, 200, request, { 'X-Cache': 'HIT', 'X-RateLimit-Remaining': String(dataLimit.remaining), 'Cache-Control': 'private, no-transform, max-age=15' });
         }
 
         const provider = getProvider(region);
@@ -887,7 +887,7 @@ export default {
         // [EN] Save to cache / [UK] Записуємо в кеш
         await dataCache.setData(dataHash, cleanPayload, ctx);
 
-        return jsonResponse(cleanPayload, 200, request, { 'X-Cache': 'MISS', 'X-RateLimit-Remaining': String(dataLimit.remaining) });
+        return jsonResponse(cleanPayload, 200, request, { 'X-Cache': 'MISS', 'X-RateLimit-Remaining': String(dataLimit.remaining), 'Cache-Control': 'private, no-transform, max-age=15' });
 
       } catch (err) {
         if (err.message.includes('логін') || err.message.includes('пароль') || err.message.includes('Адресу не знайдено')) {
