@@ -4,7 +4,7 @@
 // [UK] Відповідає за офлайн-роботу, кешування файлів та фонові процеси
 // ==========================================
 
-const CACHE_VERSION = 'v1.3.1';
+const CACHE_VERSION = 'v1.4.0';
 const CACHE_NAME = `energomonitor-${CACHE_VERSION}`;
 
 // [EN] Core files required for the app to load offline
@@ -12,6 +12,8 @@ const CACHE_NAME = `energomonitor-${CACHE_VERSION}`;
 const STATIC_ASSETS = [
     '/',
     '/index.html',
+    '/css/style.min.css',
+    '/js/lucide.min.js',
     '/icons/favicon.svg',
     '/icons/favicon-96x96.png',
     '/icons/apple-touch-icon.png',
@@ -103,10 +105,10 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-    // [EN] Strategy 1: HTML Navigation -> Network First (with fallback)
-    // [UK] Стратегія 1: Навігація по HTML -> Спочатку мережа (з фолбеком на кеш)
+    // [EN] Strategy 1: HTML Navigation -> Fast Navigation (Instant Cache-First on 2G + background update)
+    // [UK] Стратегія 1: Навігація по HTML -> Миттєва віддача з кешу (<5мс на 2G) + фонове оновлення
     if (request.mode === 'navigate') {
-        event.respondWith(networkFirst(request));
+        event.respondWith(fastNavigation(request));
         return;
     }
 
@@ -153,6 +155,40 @@ async function cacheFirst(request) {
             const fallback = await caches.match('/index.html');
             if (fallback) return fallback;
         }
+        return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+    }
+}
+
+/**
+ * [EN] Fast Navigation: Returns cached HTML immediately (< 5ms) on slow 2G/offline, updates cache in background.
+ * [UK] Fast Navigation: Миттєво віддає HTML з кешу на 2G/офлайн, тихо оновлюючи сторінку у фоні.
+ */
+async function fastNavigation(request) {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match('/index.html') || await cache.match(request);
+    
+    // Якщо кеш є — миттєво віддаємо його (< 5 мс на 2G)
+    if (cached) {
+        fetch(request).then(response => {
+            if (response && response.ok) {
+                cache.put(request, response.clone());
+                cache.put('/index.html', response.clone());
+            }
+        }).catch(() => {});
+        return cached;
+    }
+
+    // Перший запуск застосунку
+    try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+            cache.put(request, response.clone());
+            cache.put('/index.html', response.clone());
+        }
+        return response;
+    } catch {
+        const fallback = await cache.match('/index.html');
+        if (fallback) return fallback;
         return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
     }
 }

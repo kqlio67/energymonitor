@@ -1,0 +1,17 @@
+{
+  "name": "energymonitor",
+  "version": "1.4.0",
+  "description": "Progressive Web App for tracking power outages and blackout schedules in Ukraine",
+  "scripts": {
+    "build:css": "tailwindcss -i frontend/css/input.css -c tailwind.config.js -o frontend/css/style.min.css --minify"
+  },
+  "keywords": [
+    "pwa",
+    "energy",
+    "blackout",
+    "ukraine",
+    "cloudflare-workers"
+  ],
+  "author": "EnergoMonitor Team",
+  "license": "MIT"
+}
