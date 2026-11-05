@@ -15,13 +15,26 @@
     <link rel="stylesheet" href="css/style.min.css">
     
     <script>
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        }
+        (function() {
+            var theme = localStorage.theme;
+            if (theme === 'amoled') {
+                document.documentElement.classList.add('dark', 'amoled');
+            } else if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
     </script>
     <script src="js/lucide.min.js"></script>
 </head>
 <body class="bg-gradient-to-br from-slate-50 via-white to-orange-50/30 dark:from-[#0a0f1e] dark:via-[#0b1121] dark:to-[#0d1528] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-500">
+
+    <!-- Pull to Refresh Indicator (Hardware-accelerated) -->
+    <div id="pull-to-refresh" class="fixed top-0 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none transition-transform duration-200" style="transform: translateY(-60px);" aria-hidden="true">
+        <div class="glass-strong px-4 py-2 rounded-full shadow-lg border border-slate-200 dark:border-slate-700/80 flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <i id="ptr-icon" data-lucide="refresh-cw" class="w-4 h-4 text-orange-500 transition-transform"></i>
+            <span id="ptr-text">Потягніть для оновлення</span>
+        </div>
+    </div>
 
     <!-- Hardware-friendly static background (0% CPU, 60 FPS smooth mobile scrolling) -->
     <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none opacity-60 dark:opacity-30 bg-ambient-glow" aria-hidden="true"></div>
@@ -783,7 +796,143 @@
         showNotification(t('accounts.address_added', { label }), 'success');
     }
 
-    function toggleTheme() { const isDark = document.documentElement.classList.toggle('dark'); localStorage.theme = isDark ? 'dark' : 'light'; }
+    function triggerHaptic(type = 'light') {
+        if (!('vibrate' in navigator)) return;
+        try {
+            switch (type) {
+                case 'light': navigator.vibrate(12); break;
+                case 'medium': navigator.vibrate(28); break;
+                case 'success': navigator.vibrate([15, 35, 20]); break;
+                case 'error': navigator.vibrate([40, 50, 40]); break;
+            }
+        } catch {}
+    }
+
+    function applyTheme(theme) {
+        if (theme === 'amoled') {
+            document.documentElement.classList.add('dark', 'amoled');
+            localStorage.theme = 'amoled';
+        } else if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('amoled');
+            localStorage.theme = 'dark';
+        } else {
+            document.documentElement.classList.remove('dark', 'amoled');
+            localStorage.theme = 'light';
+        }
+    }
+
+    function toggleTheme() { 
+        triggerHaptic('light');
+        const isAmoled = document.documentElement.classList.contains('amoled');
+        const isDark = document.documentElement.classList.contains('dark');
+        if (isAmoled) {
+            applyTheme('light');
+        } else if (isDark) {
+            applyTheme('amoled');
+        } else {
+            applyTheme('dark');
+        }
+    }
+
+    function initPullToRefresh() {
+        const ptrEl = document.getElementById('pull-to-refresh');
+        const ptrIcon = document.getElementById('ptr-icon');
+        const ptrText = document.getElementById('ptr-text');
+        if (!ptrEl || !ptrIcon || !ptrText) return;
+
+        let startY = 0;
+        let currentY = 0;
+        let isPulling = false;
+        let thresholdReached = false;
+        const THRESHOLD = 65;
+
+        window.addEventListener('touchstart', (e) => {
+            if (window.scrollY > 5) return;
+            const openModal = document.querySelector('.modal-backdrop:not(.hidden)');
+            if (openModal && !openModal.parentElement?.classList.contains('hidden')) return;
+
+            startY = e.touches[0].clientY;
+            currentY = startY;
+            isPulling = false;
+            thresholdReached = false;
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            if (window.scrollY > 5) {
+                if (isPulling) {
+                    ptrEl.style.transform = 'translateY(-60px)';
+                    isPulling = false;
+                }
+                return;
+            }
+
+            currentY = e.touches[0].clientY;
+            const diff = currentY - startY;
+
+            if (diff > 12) {
+                isPulling = true;
+                const pullDistance = Math.min((diff - 12) * 0.42, 85);
+                ptrEl.style.transform = `translateY(${-60 + pullDistance}px)`;
+                ptrIcon.style.transform = `rotate(${pullDistance * 4}deg)`;
+
+                if (pullDistance >= THRESHOLD) {
+                    if (!thresholdReached) {
+                        thresholdReached = true;
+                        ptrText.textContent = 'Відпустіть для оновлення';
+                        triggerHaptic('light');
+                    }
+                } else {
+                    if (thresholdReached) {
+                        thresholdReached = false;
+                        ptrText.textContent = 'Потягніть для оновлення';
+                    }
+                }
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchend', async () => {
+            if (!isPulling) return;
+            isPulling = false;
+
+            if (thresholdReached) {
+                thresholdReached = false;
+                ptrEl.classList.add('ptr-refreshing');
+                ptrEl.style.transform = 'translateY(16px)';
+                ptrText.textContent = 'Оновлення демо-даних...';
+                triggerHaptic('medium');
+
+                try {
+                    await Promise.all([
+                        refresh(),
+                        new Promise(r => setTimeout(r, 650))
+                    ]);
+                    triggerHaptic('success');
+                } catch (e) {
+                    triggerHaptic('error');
+                } finally {
+                    ptrEl.style.transform = 'translateY(-60px)';
+                    setTimeout(() => {
+                        ptrEl.classList.remove('ptr-refreshing');
+                        ptrText.textContent = 'Потягніть для оновлення';
+                        ptrIcon.style.transform = 'none';
+                    }, 250);
+                }
+            } else {
+                ptrEl.style.transform = 'translateY(-60px)';
+                setTimeout(() => {
+                    ptrText.textContent = 'Потягніть для оновлення';
+                    ptrIcon.style.transform = 'none';
+                }, 200);
+            }
+        }, { passive: true });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.btn-press, button, [role="button"], input[type="radio"], input[type="checkbox"]')) {
+            triggerHaptic('light');
+        }
+    }, { passive: true });
 
     // [EN] Fix: Password toggle feature / [UK] Виправлення: Функція показу пароля
     function togglePassword() {
@@ -1197,6 +1346,7 @@
     // ==========================================
     async function init() {
         if (typeof lucide !== 'undefined') lucide.createIcons();
+        initPullToRefresh();
 
         await sleep(800); // Simulate loading
 

@@ -232,3 +232,48 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     }
     .fade-in-up { opacity: 1 !important; transform: none !important; }
 }
+
+/* ==========================================
+   ── AMOLED TRUE-BLACK BATTERY SAVER MODE ──
+   ========================================== */
+html.amoled body {
+    background-color: #000000 !important;
+    background-image: none !important;
+}
+
+html.amoled .bg-ambient-glow {
+    display: none !important;
+}
+
+html.amoled .glass,
+html.amoled .glass-strong,
+html.amoled .schedule-card,
+html.amoled .timer-block,
+html.amoled .modal-enter,
+html.amoled header .glass-strong {
+    background-color: #050505 !important;
+    border-color: #1a1a1a !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8) !important;
+}
+
+html.amoled #hero-card {
+    border: 1px solid #222222 !important;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.9) !important;
+}
+
+html.amoled .account-dropdown,
+html.amoled .settings-tab-content,
+html.amoled #usage-estimator {
+    background-color: #080808 !important;
+    border-color: #1a1a1a !important;
+}
+
+/* ==========================================
+   ── PULL TO REFRESH STYLES ──
+   ========================================== */
+#pull-to-refresh {
+    will-change: transform;
+}
+#pull-to-refresh.ptr-refreshing #ptr-icon {
+    animation: spin 0.8s linear infinite;
+}
