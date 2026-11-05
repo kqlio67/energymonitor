@@ -170,8 +170,6 @@ EnergoMonitor — это прогрессивное веб-приложение 
 {
   "provider": "esvitlo",
   "queue": "4.2",
-  "native_queue": "4.2",
-  "is_custom_queue": false,
   "message": "Официальное сообщение от облэнерго",
   "filia": "АО «ВИННИЦАОБЛЭНЕРГО»",
   "disconnections": {
