@@ -52,6 +52,12 @@ const ALLOWED_ORIGINS = [
 const ALLOW_ALL_ORIGINS = true; // [EN] Set to false for strict CORS / [UK] false для суворого CORS
 
 // ==========================================
+// ── BRAND ASSETS (FAVICON) ──
+// ==========================================
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none"><rect width="512" height="512" rx="120" fill="url(#p)"/><path d="M365.7 197.6C361.3 189.9 353.1 185.1 344.2 185.1H280.5L307.9 66.3001C310.4 55.4001 305.6 44.3001 295.9 38.9001C286.2 33.5001 274.3 35.3001 266.6 43.3001L146.6 168.3C140.2 175 137.9 184.5 140.7 193.3C143.5 202.1 151.1 208.5 160.2 209.6L227.4 217.7L201.2 368.1C199.3 379 204.6 389.9 214.4 395.2C224.2 400.5 236.2 398.9 243.8 391L363.8 219.1C369.3 211.3 370.1 205.3 365.7 197.6Z" fill="#ffffff"/><defs><linearGradient id="p" x1="0" y1="512" x2="512" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#F97316"/><stop offset="1" stop-color="#FACC15"/></linearGradient></defs></svg>`;
+const FAVICON_DATA_URI = `data:image/svg+xml,${encodeURIComponent(FAVICON_SVG)}`;
+
+// ==========================================
 // ── CRYPTO MANAGER (STATELESS TOKENS) ──
 // [EN] Encrypts credentials inside the token itself using AES-GCM and WORKER_SECRET
 // [UK] Шифрує логін та пароль всередині токена (AES-GCM), використовує WORKER_SECRET
@@ -600,6 +606,7 @@ function buildSetupHTML(request) {
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>⚡ EnergoMonitor API — Налаштування ключа</title>
+<link rel="icon" type="image/svg+xml" href="${FAVICON_DATA_URI}">
 <style>
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
   body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#070a18;color:#e2e8f0;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:1.5rem;line-height:1.6}
@@ -689,7 +696,7 @@ function buildDocsHTML() {
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>⚡ EnergoMonitor API v${VERSION}</title>
-<link rel="icon" href="https://app.energymonitor.workers.dev/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="${FAVICON_DATA_URI}">
 <style>
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
   :root{
@@ -945,6 +952,18 @@ export default {
 
     const url = new URL(request.url);
     const pathname = url.pathname.replace(/\/$/, '') || '/';
+
+    // ── Favicon Handler ──
+    if (pathname === '/favicon.ico' || pathname === '/favicon.svg') {
+      return new Response(FAVICON_SVG, {
+        status: 200,
+        headers: {
+          'Content-Type': 'image/svg+xml',
+          'Cache-Control': 'public, max-age=604800, immutable',
+          ...getCorsHeaders(request)
+        }
+      });
+    }
 
     // ── HTML Docs & Setup ──
     if (request.method === 'GET' && pathname === '/') {
