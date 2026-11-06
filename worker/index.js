@@ -599,20 +599,23 @@ function buildSetupHTML(request) {
 <html lang="uk">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>⚡ EnergoMonitor — Налаштування</title>
+<title>⚡ EnergoMonitor API — Налаштування ключа</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:system-ui,sans-serif;background:#06081a;color:#e2e8f0;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:1rem}
-  .card{background:#0d1228;border:1px solid #1e2650;border-radius:16px;padding:2rem;max-width:600px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.5)}
-  h1{font-size:1.5rem;margin-bottom:.5rem;text-align:center}
-  .subtitle{color:#7b8ab8;text-align:center;margin-bottom:1.5rem;font-size:.9rem}
-  .step{background:#141a38;border:1px solid #1e2650;border-radius:10px;padding:1rem;margin-bottom:1rem}
-  .step-num{display:inline-block;background:linear-gradient(135deg,#f59e0b,#fb923c);color:#000;width:24px;height:24px;border-radius:50%;text-align:center;font-weight:700;font-size:.8rem;line-height:24px;margin-right:.5rem}
-  .step p{margin-top:.5rem;color:#93a5cf;font-size:.88rem}
-  code{background:#080c1e;color:#06b6d4;padding:.2rem .5rem;border-radius:5px;font-size:.82rem;word-break:break-all}
-  .cmd{display:block;background:#080c1e;border:1px solid #1e2650;border-radius:8px;padding:.8rem;margin-top:.5rem;color:#22c55e;font-family:monospace;font-size:.8rem;cursor:pointer;position:relative;word-break:break-all}
-  .cmd:hover::after{content:'📋 Натисніть щоб скопіювати';position:absolute;top:-28px;right:0;background:#f59e0b;color:#000;padding:.2rem .5rem;border-radius:5px;font-size:.7rem}
-  .warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:8px;padding:.8rem;margin-top:1rem;color:#fbbf24;font-size:.82rem}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#070a18;color:#e2e8f0;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:1.5rem;line-height:1.6}
+  .card{background:#0e142c;border:1px solid #1e2954;border-radius:20px;padding:2.2rem;max-width:620px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+  h1{font-size:1.6rem;font-weight:800;margin-bottom:.4rem;text-align:center;background:linear-gradient(135deg,#f97316,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .subtitle{color:#8595bf;text-align:center;margin-bottom:1.8rem;font-size:.92rem}
+  .step{background:#151c3d;border:1px solid #1e2954;border-radius:14px;padding:1.2rem;margin-bottom:1rem}
+  .step-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+  .step-num{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f97316,#fb923c);color:#000;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:.85rem}
+  .step p{color:#9fb0d9;font-size:.88rem;margin-top:.4rem}
+  code{background:#080d21;color:#38bdf8;padding:.2rem .5rem;border-radius:6px;font-size:.84rem;font-family:monospace}
+  .gen-box{margin-top:.75rem;display:flex;gap:.5rem;flex-wrap:wrap}
+  .gen-btn{background:#f97316;color:#fff;border:none;border-radius:10px;padding:.65rem 1.2rem;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem}
+  .gen-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .key-display{width:100%;background:#080d21;border:1px solid #1e2954;border-radius:10px;padding:.75rem 1rem;font-family:monospace;font-size:.82rem;color:#10b981;word-break:break-all;user-select:all;display:none}
+  .warn{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.25);border-radius:12px;padding:1rem;margin-top:1.2rem;color:#fbbf24;font-size:.84rem;display:flex;gap:.6rem;align-items:flex-start}
 </style>
 </head>
 <body>
@@ -621,28 +624,56 @@ function buildSetupHTML(request) {
   <p class="subtitle">Потрібно встановити секретний ключ шифрування (одноразово)</p>
   
   <div class="step">
-    <span class="step-num">1</span><strong>Згенеруйте ключ</strong>
-    <p>Відкрийте консоль браузера <code>F12</code> → <code>Console</code> і вставте:</p>
-    <div class="cmd" onclick="navigator.clipboard.writeText(this.textContent.trim())">crypto.getRandomValues(new Uint8Array(32)).reduce((s,b)=>s+b.toString(16).padStart(2,'0'),'')</div>
-    <p>Натисніть Enter. Скопіюйте результат.</p>
+    <div class="step-head">
+      <span class="step-num">1</span><strong>Згенеруйте секретний ключ</strong>
+    </div>
+    <p>Натисніть кнопку нижче, щоб автоматично згенерувати надійний 256-бітний ключ:</p>
+    <div class="gen-box">
+      <button class="gen-btn" onclick="generateKey(this)">🎲 Згенерувати та скопіювати ключ</button>
+      <div id="key-display" class="key-display"></div>
+    </div>
   </div>
 
   <div class="step">
-    <span class="step-num">2</span><strong>Вставте в налаштування воркера</strong>
-    <p>Cloudflare Dashboard → <code>Workers & Pages</code> → ваш воркер → <code>Settings</code> → <code>Variables and Secrets</code></p>
-    <p style="margin-top:.5rem">Натисніть <code>+ Add</code>:</p>
-    <p>• Ім'я: <code>WORKER_SECRET</code></p>
-    <p>• Тип: <code>Secret</code></p>
+    <div class="step-head">
+      <span class="step-num">2</span><strong>Вставте у налаштування воркера</strong>
+    </div>
+    <p>Перейдіть у Cloudflare Dashboard → <code>Workers & Pages</code> → ваш воркер → вкладка <code>Settings</code> → <code>Variables and Secrets</code></p>
+    <p style="margin-top:.5rem">Натисніть <code>+ Add</code> і створіть змінну:</p>
+    <p>• Назва: <code>WORKER_SECRET</code></p>
+    <p>• Тип: <code>Secret</code> (зашифрований)</p>
     <p>• Значення: вставте скопійований ключ</p>
   </div>
 
   <div class="step">
-    <span class="step-num">3</span><strong>Збережіть та оновіть сторінку</strong>
-    <p>Натисніть <code>Save and deploy</code> → готово назавжди ✅</p>
+    <div class="step-head">
+      <span class="step-num">3</span><strong>Збережіть та оновіть сторінку</strong>
+    </div>
+    <p>Натисніть <code>Save and deploy</code> і оновіть цю сторінку в браузері — сервер одразу стане активним! ✅</p>
   </div>
 
-  <div class="warn">🔒 Ключ шифрує паролі користувачів всередині токенів. Без нього API не запуститься — це захист від забудькуватих.</div>
+  <div class="warn">
+    <span>🔒</span>
+    <div>Ключ використовується виключно для AES-GCM шифрування токенів безпосередньо у вашому особистому воркері. Без нього сервер безпечно блокує запити.</div>
+  </div>
 </div>
+
+<script>
+  function generateKey(btn) {
+    const key = crypto.getRandomValues(new Uint8Array(32)).reduce((s,b)=>s+b.toString(16).padStart(2,'0'),'');
+    const disp = document.getElementById('key-display');
+    disp.style.display = 'block';
+    disp.textContent = key;
+    navigator.clipboard.writeText(key).then(() => {
+      btn.textContent = 'Скопійовано в буфер! ✓';
+      btn.style.background = '#10b981';
+      setTimeout(() => {
+        btn.textContent = '🎲 Згенерувати інший ключ';
+        btn.style.background = '';
+      }, 2500);
+    });
+  }
+</script>
 </body>
 </html>`;
 }
@@ -654,99 +685,242 @@ function buildDocsHTML() {
   ).join('');
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>⚡ EnergoMonitor API v${VERSION}</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ EnergoMonitor API v${VERSION}</title>
+<link rel="icon" href="https://app.energymonitor.workers.dev/favicon.ico">
 <style>
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-  :root{--bg:#06081a;--surface:#0d1228;--surface2:#141a38;--border:#1e2650;--text:#e2e8f0;--muted:#7b8ab8;--accent:#f59e0b;--accent2:#3b82f6;--green:#22c55e;--red:#ef4444;--pink:#ec4899;--cyan:#06b6d4;--radius:14px;--shadow:0 8px 32px rgba(0,0,0,.45)}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
-  .container{max-width:820px;margin:0 auto;padding:2.5rem 1.5rem 4rem}
-  .hero{text-align:center;margin-bottom:3rem}.hero-icon{font-size:3.5rem;display:block;margin-bottom:.5rem;filter:drop-shadow(0 0 24px rgba(245,158,11,.35))}
-  .hero h1{font-size:2.4rem;font-weight:800;background:linear-gradient(135deg,var(--accent),#fb923c,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .hero p{color:var(--muted);font-size:1.05rem;margin-top:.5rem}.version-badge{display:inline-block;background:linear-gradient(135deg,var(--accent),#fb923c);color:#000;font-size:.7rem;font-weight:700;padding:.25rem .6rem;border-radius:6px;margin-top:.5rem}
-  .status-bar{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-bottom:2.5rem}
-  .badge{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem 1rem;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid;backdrop-filter:blur(8px)}
-  .badge--online{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3);color:var(--green)}.badge--secure{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.3);color:var(--accent2)}
-  .badge--limits{background:rgba(236,72,153,.1);border-color:rgba(236,72,153,.3);color:var(--pink)}.dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green)}
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.6rem 1.8rem;margin-bottom:1.4rem;box-shadow:var(--shadow)}
-  .ep-header{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}.method-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;padding:.25rem .65rem;border-radius:6px}
-  .method-tag.get{background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff}.method-tag.post{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
-  .ep-path{font-family:monospace;font-size:1rem;color:var(--cyan);font-weight:600}.ep-desc{color:var(--muted);font-size:.92rem;margin-bottom:1rem}
-  pre{background:#080c1e;border:1px solid var(--border);border-radius:10px;padding:1.2rem;overflow-x:auto;font-family:monospace;font-size:.82rem;color:#cbd5e1;line-height:1.5}
+  :root{
+    --bg:#070a18;--surface:#0e142c;--surface2:#151c3d;--border:#1e2954;
+    --text:#e2e8f0;--muted:#8595bf;--accent:#f97316;--accent2:#3b82f6;
+    --green:#10b981;--red:#ef4444;--radius:16px;--shadow:0 8px 32px rgba(0,0,0,.45)
+  }
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+  .container{max-width:860px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+  .hero{text-align:center;margin-bottom:2.5rem}
+  .hero-icon{font-size:3.5rem;display:inline-block;margin-bottom:.5rem;filter:drop-shadow(0 0 24px rgba(249,115,22,.4))}
+  .hero h1{font-size:2.3rem;font-weight:800;background:linear-gradient(135deg,var(--accent),#fb923c,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em}
+  .hero p{color:var(--muted);font-size:1.05rem;margin-top:.4rem}
+  .version-badge{display:inline-block;background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.35);color:var(--accent);font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:999px;margin-top:.6rem}
+  
+  .status-bar{display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap;margin-bottom:2rem}
+  .badge{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .9rem;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid;backdrop-filter:blur(8px)}
+  .badge--online{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.3);color:var(--green)}
+  .badge--secure{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.3);color:var(--accent2)}
+  .badge--limits{background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:var(--accent)}
+  .dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green)}
+  
+  .quick-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+  .url-box{display:flex;align-items:center;gap:.5rem;background:#080d21;border:1px solid var(--border);border-radius:10px;padding:.5rem .75rem;flex:1;min-width:240px}
+  .url-text{font-family:monospace;font-size:.85rem;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:.6rem 1.1rem;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn--secondary{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+  .btn--secondary:hover{border-color:var(--accent);color:var(--accent)}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem 1.75rem;margin-bottom:1.25rem;box-shadow:var(--shadow)}
+  .ep-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.75rem;flex-wrap:wrap}
+  .ep-left{display:flex;align-items:center;gap:.75rem}
+  .method-tag{font-size:.7rem;font-weight:800;text-transform:uppercase;padding:.25rem .6rem;border-radius:6px;letter-spacing:.05em}
+  .method-tag.get{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}
+  .method-tag.post{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+  .ep-path{font-family:monospace;font-size:1.05rem;color:#38bdf8;font-weight:700}
+  .ep-desc{color:var(--muted);font-size:.9rem;margin-bottom:1rem;line-height:1.5}
+  
+  .pre-wrapper{position:relative}
+  pre{background:#080d21;border:1px solid var(--border);border-radius:12px;padding:1.2rem;overflow-x:auto;font-family:monospace;font-size:.82rem;color:#cbd5e1;line-height:1.5}
+  .copy-btn{position:absolute;top:.6rem;right:.6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#94a3b8;font-size:.7rem;padding:.3rem .6rem;cursor:pointer;transition:all .2s}
+  .copy-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
   .comment{color:#64748b}
-  .section-title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.75rem}
-  table{width:100%;border-collapse:collapse;font-size:.88rem}th{text-align:left;color:var(--muted);padding:.6rem;border-bottom:1px solid var(--border)}td{padding:.7rem;border-bottom:1px solid rgba(30,38,80,.5)}
-  .region-code{background:rgba(6,182,212,.1);color:var(--cyan);padding:.15rem .5rem;border-radius:5px;font-family:monospace}.provider-badge{background:rgba(245,158,11,.1);color:var(--accent);padding:.2rem .6rem;border-radius:5px}
-  .note{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.18);border-radius:10px;padding:1rem;margin-bottom:1.5rem;font-size:.88rem;color:#93c5fd}
+
+  .interactive-box{background:#080d21;border:1px solid var(--border);border-radius:12px;padding:1rem;margin-top:1rem}
+  #test-output{font-family:monospace;font-size:.8rem;color:#a5f3fc;max-height:220px;overflow-y:auto;white-space:pre-wrap;margin-top:.75rem;display:none}
+
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;color:var(--muted);padding:.6rem .8rem;border-bottom:1px solid var(--border);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+  td{padding:.75rem .8rem;border-bottom:1px solid rgba(30,41,84,.5)}
+  .region-code{background:rgba(6,182,212,.12);color:#38bdf8;padding:.2rem .5rem;border-radius:6px;font-family:monospace;font-weight:600}
+  .provider-badge{background:rgba(249,115,22,.12);color:var(--accent);padding:.2rem .6rem;border-radius:6px;font-weight:600}
+
+  .footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:2.5rem}
+  .footer a{color:var(--accent);text-decoration:none}
+  .footer a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="hero"><span class="hero-icon">⚡</span><h1>EnergoMonitor API</h1><p>Secure REST API for real-time power outage schedules</p><span class="version-badge">v${VERSION}</span></div>
+  <div class="hero">
+    <span class="hero-icon">⚡</span>
+    <h1>EnergoMonitor API</h1>
+    <p>Особистий захищений REST API для моніторингу графіків відключень світла</p>
+    <span class="version-badge">v${VERSION} • Stateless Encrypted</span>
+  </div>
+
   <div class="status-bar">
-    <span class="badge badge--online"><span class="dot"></span> Online</span>
-    <span class="badge badge--secure">🔐 Stateless Token Auth</span>
-    <span class="badge badge--limits">⏱️ Max 60 req/min</span>
+    <span class="badge badge--online"><span class="dot"></span> Сервер працює</span>
+    <span class="badge badge--secure">🔐 Stateless Token (AES-256-GCM)</span>
+    <span class="badge badge--limits">⏱️ До 60 запитів/хв</span>
   </div>
-  
-  <div class="note">
-    <strong>Architecture Note:</strong> API uses AES-GCM encrypted tokens for stateless authentication. Credentials are encrypted inside the token itself.
-    <br><br><strong>Rate Limits:</strong> 5 logins / 5 mins per user. 60 data requests / 1 min per user.
+
+  <div class="quick-bar">
+    <div style="flex:1;min-width:260px">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.3rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Адреса вашого сервера API:</div>
+      <div class="url-box">
+        <span class="url-text" id="api-url">...</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn" onclick="copyApiUrl()">📋 Скопіювати URL</button>
+      <a href="https://app.energymonitor.workers.dev" target="_blank" class="btn btn--secondary">🚀 Відкрити додаток</a>
+      <a href="https://github.com/kqlio67/energymonitor" target="_blank" class="btn btn--secondary">🐙 GitHub</a>
+    </div>
   </div>
-  
-  <div class="card"><div class="ep-header"><span class="method-tag post">POST</span><span class="ep-path">/api/v1/login</span></div>
-    <p class="ep-desc">Authenticate and receive an encrypted session token.</p>
-    <pre>
-<span class="comment">// Request</span>
+
+  <div class="card">
+    <div class="ep-header">
+      <div class="ep-left">
+        <span class="method-tag post">POST</span>
+        <span class="ep-path">/api/v1/login</span>
+      </div>
+    </div>
+    <p class="ep-desc">Авторизація в кабінеті обленерго та створення зашифрованого Stateless-токена. Паролі ніколи не зберігаються в базах даних.</p>
+    <div class="pre-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">Копіювати</button>
+      <pre><span class="comment">// Тіло запиту (Request Body)</span>
 {
-  "email": "user@example.com", 
-  "password": "your_password", 
-  "region": "vn"
+  "email": "user@example.com",
+  "password": "your_password",
+  "region": "vn" <span class="comment">// Код області (vn, kv, sm, cn, dp, lg, ek)</span>
 }
 
-<span class="comment">// Response (200 OK)</span>
+<span class="comment">// Успішна відповідь (200 OK)</span>
 {
   "token": "U2FsdGVkX19...",
   "region": "vn",
   "message": "Авторизація успішна"
 }</pre>
+    </div>
   </div>
 
-  <div class="card"><div class="ep-header"><span class="method-tag post">POST</span><span class="ep-path">/api/v1/schedule</span></div>
-    <p class="ep-desc">Retrieve blackout schedules. Auto re-logins if session expires. Data is cached for 30 seconds.</p>
-    <pre>
-<span class="comment">// Request</span>
+  <div class="card">
+    <div class="ep-header">
+      <div class="ep-left">
+        <span class="method-tag post">POST</span>
+        <span class="ep-path">/api/v1/schedule</span>
+      </div>
+    </div>
+    <p class="ep-desc">Отримання розкладу відключень. Підтримує вибір адреси (<code>accountId</code>) та перегляд будь-якої черги (<code>cherga</code>). Сесія автоматично відновлюється при збоях.</p>
+    <div class="pre-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">Копіювати</button>
+      <pre><span class="comment">// Тіло запиту (Request Body)</span>
 {
   "token": "U2FsdGVkX19...",
-  "force": true <span class="comment">// Optional: Bypass 30s cache</span>
+  "cherga": "4.2", <span class="comment">// Опціонально: перегляд конкретної черги (1.1 - 6.2)</span>
+  "force": true    <span class="comment">// Опціонально: примусове оновлення в обхід 30-сек кешу</span>
 }
 
-<span class="comment">// Response (200 OK)</span>
+<span class="comment">// Успішна відповідь (200 OK)</span>
 {
   "provider": "esvitlo",
   "queue": "4.2",
-  "message": "...",
+  "message": "Графік погодинних відключень...",
   "disconnections": {
     "planned": [...],
     "current": [...],
-    "gpv_schedule": [...]
+    "gpv_schedule": [...],
+    "gpv_tomorrow": [...]
   }
 }</pre>
+    </div>
   </div>
 
-  <div class="card"><div class="ep-header"><span class="method-tag post">POST</span><span class="ep-path">/api/v1/logout</span></div>
-    <p class="ep-desc">Logout and clear cached provider sessions.</p>
-    <pre>
-<span class="comment">// Request</span>
-{"token": "U2FsdGVkX19..."}</pre>
+  <div class="card">
+    <div class="ep-header">
+      <div class="ep-left">
+        <span class="method-tag get">GET</span>
+        <span class="ep-path">/health</span>
+      </div>
+    </div>
+    <p class="ep-desc">Діагностика стану сервера, статусу шифрування та списку активних провайдерів.</p>
+    <div class="interactive-box">
+      <button class="btn btn--secondary" onclick="runHealthCheck(this)">⚡ Перевірити /health наживо</button>
+      <div id="test-output"></div>
+    </div>
   </div>
 
-  <div class="card"><div class="section-title">Supported Regions</div>
-    <table><thead><tr><th>Code</th><th>Region</th><th>Provider</th></tr></thead><tbody>${regionRows}</tbody></table>
+  <div class="card">
+    <div class="ep-header">
+      <div class="ep-left">
+        <span class="method-tag post">POST</span>
+        <span class="ep-path">/api/v1/logout</span>
+      </div>
+    </div>
+    <p class="ep-desc">Вихід з акаунта та негайне очищення кешованої сесії на серверах постачальника.</p>
+    <div class="pre-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">Копіювати</button>
+      <pre>{"token": "U2FsdGVkX19..."}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:1rem">Підтримувані області та провайдери</h3>
+    <table>
+      <thead>
+        <tr><th>Код</th><th>Область</th><th>Провайдер</th></tr>
+      </thead>
+      <tbody>${regionRows}</tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    EnergoMonitor Open Source Project • <a href="https://github.com/kqlio67/energymonitor" target="_blank">GitHub</a> • Ліцензія MIT
   </div>
 </div>
-</body></html>`;
+
+<script>
+  document.getElementById('api-url').textContent = window.location.origin + '/';
+
+  function copyApiUrl() {
+    const url = window.location.origin + '/';
+    navigator.clipboard.writeText(url).then(() => {
+      alert('Адресу API скопійовано: ' + url);
+    });
+  }
+
+  function copyCode(btn) {
+    const pre = btn.nextElementSibling;
+    navigator.clipboard.writeText(pre.textContent).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'Скопійовано! ✓';
+      btn.style.background = '#10b981';
+      btn.style.color = '#fff';
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.style.background = '';
+        btn.style.color = '';
+      }, 1500);
+    });
+  }
+
+  async function runHealthCheck(btn) {
+    const out = document.getElementById('test-output');
+    out.style.display = 'block';
+    out.textContent = 'Виконується запит до /health...';
+    const t0 = performance.now();
+    try {
+      const res = await fetch('/health');
+      const timeMs = Math.round(performance.now() - t0);
+      const data = await res.json();
+      out.textContent = 'Статус HTTP: ' + res.status + ' OK (' + timeMs + ' мс)\\n\\n' + JSON.stringify(data, null, 2);
+    } catch(err) {
+      out.textContent = 'Помилка: ' + err.message;
+    }
+  }
+</script>
+</body>
+</html>`;
 }
 
 // ==========================================
