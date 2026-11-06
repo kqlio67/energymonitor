@@ -680,6 +680,9 @@
             'no_conn': 'Немає зв\'язку',
             'confirm_delete_address': 'Видалити адресу "{label}"?\n\nЦю дію неможливо скасувати.',
             'delete': 'Видалити',
+            'edit': 'Редагувати',
+            'edit_address': 'Редагувати назву адреси',
+            'address_updated': 'Назву адреси змінено на "{label}"',
             'switch': 'Перемкнути',
             'enter_url': 'Введіть коректну URL-адресу',
             'invalid_url': 'Некоректний формат URL (потрібно http:// або https://)',
@@ -1456,7 +1459,10 @@
             safeSetText(document.getElementById('hero-account-label'), account.label + accNum); 
         }
 
+        let editingAccountId = null;
+
         function openAccountsModal() { 
+            editingAccountId = null;
             closeAccountDropdown(); 
             document.getElementById('accounts-modal').classList.remove('hidden'); 
             document.body.style.overflow = 'hidden'; 
@@ -1464,6 +1470,7 @@
             hideAddAccountForm(); 
         }
         function closeAccountsModal() { 
+            editingAccountId = null;
             document.getElementById('accounts-modal').classList.add('hidden'); 
             document.body.style.overflow = ''; 
         }
@@ -1482,33 +1489,114 @@
             
             accounts.forEach(acc => {
                 const isActive = acc.id === activeId;
+                const isEditing = acc.id === editingAccountId;
                 const card = createElement('div', { className: `p-4 rounded-2xl border transition-all ${isActive ? 'border-orange-200/80 dark:border-orange-700/40 bg-orange-50/50 dark:bg-orange-900/10 shadow-sm' : 'border-slate-100 dark:border-slate-800 bg-white/60 dark:bg-slate-800/30 hover:bg-slate-50 dark:hover:bg-slate-800/50'}` });
                 const row = createElement('div', { className: 'flex items-center gap-3' });
                 
-                const iconWrap = createElement('div', { className: `p-2.5 rounded-xl ${isActive ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/20' : 'bg-slate-100 dark:bg-slate-700 text-slate-400'}` });
+                const iconWrap = createElement('div', { className: `p-2.5 rounded-xl shrink-0 ${isActive ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/20' : 'bg-slate-100 dark:bg-slate-700 text-slate-400'}` });
                 iconWrap.appendChild(createIcon('home', 'w-4 h-4')); 
                 row.appendChild(iconWrap);
                 
-                const textWrap = createElement('div', { className: 'flex-1 min-w-0' });
-                const labelRow = createElement('div', { className: 'flex items-center gap-2' });
-                labelRow.appendChild(createElement('p', { className: 'text-sm font-bold text-slate-800 dark:text-white truncate' }, acc.label));
-                if (isActive) labelRow.appendChild(createElement('span', { className: 'text-[9px] font-bold uppercase text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/40 px-1.5 py-0.5 rounded-md tracking-wider' }, t('active')));
-                
-                textWrap.appendChild(labelRow); 
-                textWrap.appendChild(createElement('p', { className: 'text-xs text-slate-400 truncate mt-0.5' }, acc.email)); 
-                row.appendChild(textWrap);
-                
-                const actions = createElement('div', { className: 'flex items-center gap-0.5' });
-                if (!isActive) {
-                    const selectBtn = createElement('button', { className: 'p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-orange-500 transition-all btn-press', title: t('switch'), onClick: () => { switchAccount(acc.id); closeAccountsModal(); } });
-                    selectBtn.appendChild(createIcon('log-in', 'w-4 h-4')); 
-                    actions.appendChild(selectBtn);
+                if (isEditing) {
+                    const editForm = createElement('form', {
+                        className: 'flex-1 flex items-center gap-1.5 min-w-0',
+                        onSubmit: async (e) => {
+                            e.preventDefault();
+                            const input = editForm.querySelector('input');
+                            const newLabel = input ? input.value.trim() : '';
+                            if (newLabel && newLabel !== acc.label) {
+                                await updateAccount(acc.id, { label: newLabel });
+                                editingAccountId = null;
+                                await renderAccountsList();
+                                renderAccountDropdown();
+                                if (acc.id === getActiveAccountId()) {
+                                    const all = await getAllAccounts();
+                                    const active = all.find(a => a.id === acc.id);
+                                    if (active) updateCurrentAccountUI(active);
+                                }
+                                showNotification(t('address_updated', { label: newLabel }), 'success');
+                            } else {
+                                editingAccountId = null;
+                                renderAccountsList();
+                            }
+                        }
+                    });
+
+                    const input = createElement('input', {
+                        type: 'text',
+                        className: 'input-field flex-1 px-3 py-1.5 rounded-xl border-2 border-orange-400 dark:border-orange-500 bg-white dark:bg-slate-800 text-sm font-bold text-slate-800 dark:text-white',
+                        value: acc.label,
+                        placeholder: 'Назва адреси...'
+                    });
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') {
+                            editingAccountId = null;
+                            renderAccountsList();
+                        }
+                    });
+
+                    const saveBtn = createElement('button', {
+                        type: 'submit',
+                        className: 'p-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white transition-all btn-press shadow-sm shrink-0',
+                        title: t('save') || 'Зберегти'
+                    });
+                    saveBtn.appendChild(createIcon('check', 'w-4 h-4'));
+
+                    const cancelBtn = createElement('button', {
+                        type: 'button',
+                        className: 'p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 transition-all btn-press shrink-0',
+                        title: t('cancel') || 'Скасувати',
+                        onClick: () => {
+                            editingAccountId = null;
+                            renderAccountsList();
+                        }
+                    });
+                    cancelBtn.appendChild(createIcon('x', 'w-4 h-4'));
+
+                    editForm.appendChild(input);
+                    editForm.appendChild(saveBtn);
+                    editForm.appendChild(cancelBtn);
+                    row.appendChild(editForm);
+
+                    setTimeout(() => {
+                        input.focus();
+                        input.select();
+                    }, 50);
+                } else {
+                    const textWrap = createElement('div', { className: 'flex-1 min-w-0' });
+                    const labelRow = createElement('div', { className: 'flex items-center gap-2' });
+                    labelRow.appendChild(createElement('p', { className: 'text-sm font-bold text-slate-800 dark:text-white truncate' }, acc.label));
+                    if (isActive) labelRow.appendChild(createElement('span', { className: 'text-[9px] font-bold uppercase text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/40 px-1.5 py-0.5 rounded-md tracking-wider' }, t('active')));
+                    
+                    textWrap.appendChild(labelRow); 
+                    textWrap.appendChild(createElement('p', { className: 'text-xs text-slate-400 truncate mt-0.5' }, acc.email)); 
+                    row.appendChild(textWrap);
+                    
+                    const actions = createElement('div', { className: 'flex items-center gap-0.5 shrink-0' });
+                    if (!isActive) {
+                        const selectBtn = createElement('button', { className: 'p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-orange-500 transition-all btn-press', title: t('switch'), onClick: () => { switchAccount(acc.id); closeAccountsModal(); } });
+                        selectBtn.appendChild(createIcon('log-in', 'w-4 h-4')); 
+                        actions.appendChild(selectBtn);
+                    }
+
+                    const editBtn = createElement('button', { 
+                        className: 'p-2 rounded-xl hover:bg-orange-50 dark:hover:bg-orange-950/30 text-slate-400 hover:text-orange-500 transition-all btn-press', 
+                        title: t('edit_address') || 'Редагувати назву', 
+                        onClick: () => {
+                            editingAccountId = acc.id;
+                            renderAccountsList();
+                        }
+                    });
+                    editBtn.appendChild(createIcon('edit-2', 'w-4 h-4'));
+                    actions.appendChild(editBtn);
+
+                    const deleteBtn = createElement('button', { className: 'p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-all btn-press', title: t('delete'), onClick: () => confirmDeleteAccount(acc.id, acc.label) });
+                    deleteBtn.appendChild(createIcon('trash-2', 'w-4 h-4')); 
+                    actions.appendChild(deleteBtn);
+                    
+                    row.appendChild(actions);
                 }
-                const deleteBtn = createElement('button', { className: 'p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-all btn-press', title: t('delete'), onClick: () => confirmDeleteAccount(acc.id, acc.label) });
-                deleteBtn.appendChild(createIcon('trash-2', 'w-4 h-4')); 
-                actions.appendChild(deleteBtn);
-                
-                row.appendChild(actions); 
+
                 card.appendChild(row); 
                 list.appendChild(card);
             });
