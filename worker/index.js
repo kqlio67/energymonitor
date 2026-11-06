@@ -19,7 +19,7 @@ const REGIONS = {
   'ek': { provider: 'esvitlo', url: 'https://ek.e-svitlo.com.ua', name: 'Загальний (EK)',            emoji: '🔌'  }
 };
 
-const VERSION = '1.4.0';
+const VERSION = '1.4.2';
 
 const CACHE_TTL = { 
   SESSION: 1800,   // [EN] 30 mins: Local e-svitlo session cache / [UK] 30 хвилин: локальний кеш сесії
@@ -305,7 +305,7 @@ class ESvitloProvider {
     } catch { return false; }
   }
 
-  async fetchDashboardData(cookie, targetAccountId = null) {
+  async fetchDashboardData(cookie, targetAccountId = null, targetQueue = null) {
     // 1. Fetch Accounts
     const accountsRes = await fetchWithTimeout(
       `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main_reg/short_list_ls_api.json`,
@@ -313,6 +313,9 @@ class ESvitloProvider {
     );
     if (!accountsRes.ok) throw new Error('Помилка завантаження списку адрес');
     const accountsData = await accountsRes.json();
+    if (accountsData?.error?.err) {
+      throw new Error(`Помилка авторизації: ${accountsData.error.err}`);
+    }
     const lst = accountsData?.data?.lst_ls || [];
     if (!lst.length) throw new Error('Адресу не знайдено в кабінеті');
 
@@ -347,19 +350,39 @@ class ESvitloProvider {
     ]);
 
     if (!detRes.ok) throw new Error('Помилка завантаження деталей адреси');
-    const detData  = await detRes.json();
-    const queue    = detData?.data?.cherga || 'Невідомо';
+    const detData = await detRes.json();
+    if (detData?.error?.err) {
+      throw new Error(`Помилка авторизації: ${detData.error.err}`);
+    }
+    const queue = detData?.data?.cherga || 'Невідомо';
     const accountNumber = detData?.data?.accountNumber || selectedAccount?.ls || null;
 
-    // [EN] Resolve internal queue code (e.g. Q4S2 from lst_cherga[0] or parsed from 4.2)
-    // [UK] Визначаємо внутрішній код черги (наприклад Q4S2 з lst_cherga[0] або формуємо з 4.2)
-    let queueInt = detData?.data?.lst_cherga?.[0];
-    if (!queueInt && queue && queue !== 'Невідомо') {
-      const qm = String(queue).match(/^(\d+)(?:\.(\d+))?$/);
-      if (qm) queueInt = qm[2] ? `Q${qm[1]}S${qm[2]}` : `Q${qm[1]}`;
+    // [EN] Resolve internal queue code (e.g. Q4S2 from lst_cherga[0], or parsed from targetQueue/queue)
+    // [UK] Визначаємо внутрішній код черги (наприклад Q4S2 з lst_cherga[0], або з обраної черги targetQueue)
+    let queueInt = null;
+    let selectedQueueDisplay = targetQueue || queue;
+
+    if (targetQueue) {
+      const cleanQ = String(targetQueue).trim();
+      const qm = cleanQ.match(/^(?:Q)?(\d+)(?:[.\-_S](\d+))?$/i);
+      if (qm) {
+        queueInt = qm[2] ? `Q${qm[1]}S${qm[2]}` : `Q${qm[1]}`;
+        selectedQueueDisplay = qm[2] ? `${qm[1]}.${qm[2]}` : `${qm[1]}`;
+      } else {
+        queueInt = cleanQ;
+      }
+    } else {
+      queueInt = detData?.data?.lst_cherga?.[0];
+      if (!queueInt && queue && queue !== 'Невідомо') {
+        const qm = String(queue).match(/^(\d+)(?:\.(\d+))?$/);
+        if (qm) queueInt = qm[2] ? `Q${qm[1]}S${qm[2]}` : `Q${qm[1]}`;
+      }
     }
 
     const discData = await discRes.json();
+    if (discData?.error?.err && String(discData.error.err).includes('не увійшли')) {
+      throw new Error(`Помилка авторизації: ${discData.error.err}`);
+    }
 
     // [EN] Check individual disconnection warning from provider
     // [UK] Перевірка індивідуального попередження про відключення
@@ -384,6 +407,9 @@ class ESvitloProvider {
         { method: 'POST', body: gpvBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
       gpvData = await gpvRes.json();
+      if (gpvData?.error?.err && String(gpvData.error.err).includes('не увійшли')) {
+        throw new Error(`Помилка авторизації: ${gpvData.error.err}`);
+      }
 
       // [EN] Prefer lst_time_disc (exact outage intervals). Fall back to gpv_schedule filtering out normal status (3)
       // [UK] Надаємо перевагу lst_time_disc (список відключень). gpv_schedule є повною матрицею доби (48 слотів)
@@ -413,7 +439,7 @@ class ESvitloProvider {
       }
     }
 
-    const authoritativeQueue = gpvData?.data?.cherga_n || queue;
+    const authoritativeQueue = gpvData?.data?.cherga_n || selectedQueueDisplay || queue;
 
     return {
       provider: 'esvitlo',
@@ -514,8 +540,11 @@ function getCorsHeaders(request) {
   return {
     'Access-Control-Allow-Origin': allowedOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Vary': 'Origin',
     'X-API-Version': VERSION
   };
@@ -843,6 +872,7 @@ export default {
         const token = body.token;
         const forceRefresh = !!body.force;
         const targetAccountId = body.accountId || body.account_id || null;
+        const targetQueue = body.cherga || body.queue || null;
 
         if (!token) return errorResponse('Необхідно вказати token. Використайте /api/v1/login', 400, request);
 
@@ -852,7 +882,7 @@ export default {
 
         const { email, password, region } = authData;
         const sessionHash = await hashKey(email + region);
-        const dataHash = await hashKey(email + region + (targetAccountId ? `:${targetAccountId}` : ''));
+        const dataHash = await hashKey(email + region + (targetAccountId ? `:${targetAccountId}` : '') + (targetQueue ? `:${targetQueue}` : ''));
 
         // [EN] Rate Limit for Data Fetching / [UK] Ліміт на отримання даних
         const dataLimit = await rateLimiter.checkLimit(dataHash, 'data');
@@ -880,8 +910,21 @@ export default {
           ctx.waitUntil(cache.put(new Request(`https://session.local/${encodeURIComponent(sessionHash)}`), new Response(sessionCookie, { headers: { 'Cache-Control': `max-age=${CACHE_TTL.SESSION}` } })));
         }
 
-        // [EN] Fetch and clean schedule / [UK] Отримуємо та очищуємо графіки від особистих даних
-        const payload = await provider.fetchDashboardData(sessionCookie, targetAccountId);
+        // [EN] Fetch and clean schedule with auto-retry if session unexpectedly expired
+        let payload;
+        try {
+          payload = await provider.fetchDashboardData(sessionCookie, targetAccountId, targetQueue);
+        } catch (fetchErr) {
+          if (fetchErr.message.includes('не увійшли') || fetchErr.message.includes('сесії') || fetchErr.message.includes('авторизації')) {
+            log('Session expired during fetch, re-authenticating...');
+            sessionCookie = await provider.login(email, password);
+            ctx.waitUntil(cache.put(new Request(`https://session.local/${encodeURIComponent(sessionHash)}`), new Response(sessionCookie, { headers: { 'Cache-Control': `max-age=${CACHE_TTL.SESSION}` } })));
+            payload = await provider.fetchDashboardData(sessionCookie, targetAccountId, targetQueue);
+          } else {
+            throw fetchErr;
+          }
+        }
+
         const cleanPayload = stripBannedFields(payload);
         
         // [EN] Save to cache / [UK] Записуємо в кеш
@@ -892,6 +935,9 @@ export default {
       } catch (err) {
         if (err.message.includes('логін') || err.message.includes('пароль') || err.message.includes('Адресу не знайдено')) {
           return jsonResponse({ error: err.message, code: 'AUTH_ERROR' }, 401, request);
+        }
+        if (err.name === 'TimeoutError' || err.name === 'AbortError' || err.message.includes('Час очікування')) {
+          return jsonResponse({ error: 'Сервер Обленерго не відповідає (таймаут). Спробуйте через хвилину.', code: 'GATEWAY_TIMEOUT' }, 504, request);
         }
         return errorResponse(err.message || 'Помилка отримання даних', 500, request);
       }
