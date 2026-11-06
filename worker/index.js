@@ -875,7 +875,7 @@ function buildDocsHTML() {
   </div>
 
   <div class="footer">
-    EnergoMonitor Open Source Project • <a href="https://github.com/kqlio67/energymonitor" target="_blank">GitHub</a> • Ліцензія MIT
+    EnergoMonitor • Regional Utility Monitoring Architecture (Client Case Study) • <a href="https://github.com/kqlio67/energymonitor" target="_blank">GitHub</a> • MIT License
   </div>
 </div>
 

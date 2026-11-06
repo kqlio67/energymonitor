@@ -1,14 +1,18 @@
 # ⚡ EnergoMonitor
 
-🌍 **[🇬🇧 English](README.md) | [🇺🇦 Українська](README.uk.md) | [🇷🇺 Русский](README.ru.md)**
+Real-time power outage monitoring dashboard and edge computing architecture for regional utility grids.
 
-Real-time power outage monitoring dashboard for Ukraine.
-
-![Version](https://img.shields.io/badge/version-1.2.0-orange)
+![Version](https://img.shields.io/badge/version-1.4.2-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![PWA](https://img.shields.io/badge/PWA-ready-green)
 ![Security](https://img.shields.io/badge/encryption-AES--256--GCM-green)
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers-F38020)
+
+---
+
+> [!NOTE]
+> **Project Context & Architectural Case Study:**  
+> EnergoMonitor was engineered as a contracted client application and portfolio case study demonstrating high-performance Edge Computing (Cloudflare Workers), offline-first Progressive Web App (PWA) architecture, and zero-knowledge stateless token encryption (AES-256-GCM) designed to interface with regional utility grid systems in Eastern Europe.
 
 ---
 
@@ -42,7 +46,7 @@ Real-time power outage monitoring dashboard for Ukraine.
 
 ## 💡 About
 
-EnergoMonitor is a progressive web application (PWA) that helps users track scheduled power outages in real-time. The app displays countdown timers, outage schedules, and queue numbers fetched securely from regional energy provider portals.
+EnergoMonitor is an offline-capable Progressive Web Application (PWA) built to monitor regional utility power schedules with zero local server overhead. Designed around privacy-preserving edge proxying, the application decouples frontend UI presentation from backend provider authentication, delivering real-time status timers, outage schedules, and automated session self-healing.
 
 ## ✨ Features
 
@@ -87,7 +91,7 @@ This app works **only** with the **E-Svitlo platform** (`*.e-svitlo.com.ua`).
 
 To set up your own instance of EnergoMonitor, you need to deploy the API (Backend) and the UI (Frontend). 
 
-For a complete step-by-step guide (in English and Ukrainian), please see our detailed **[Deployment Guide](docs/DEPLOYMENT.md)**.
+For a complete step-by-step guide, please see the **[Deployment Guide](docs/DEPLOYMENT.md)**.
 
 ### Brief Overview:
 1. **Deploy the Worker:** Create a Cloudflare Worker using `worker/index.js`.
