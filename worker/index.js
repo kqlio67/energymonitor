@@ -19,7 +19,7 @@ const REGIONS = {
   'ek': { provider: 'esvitlo', url: 'https://ek.e-svitlo.com.ua', name: 'Загальний (EK)',            emoji: '🔌'  }
 };
 
-const VERSION = '1.4.2';
+const VERSION = '1.5.0';
 
 const CACHE_TTL = { 
   SESSION: 1800,   // [EN] 30 mins: Local e-svitlo session cache / [UK] 30 хвилин: локальний кеш сесії
@@ -210,14 +210,100 @@ function sanitizeDisconnectionList(list) {
   return list.map(sanitizeDisconnectionItem).filter(Boolean);
 }
 
+function calculateDiffTime(startStr, endStr) {
+  if (!startStr || !endStr) return null;
+  const sm = String(startStr).match(/^(\d{1,2}):(\d{2})$/);
+  const em = String(endStr).match(/^(\d{1,2}):(\d{2})$/);
+  if (!sm || !em) return null;
+  const sMin = parseInt(sm[1], 10) * 60 + parseInt(sm[2], 10);
+  let eMin = parseInt(em[1], 10) * 60 + parseInt(em[2], 10);
+  if (em[1] === '24' && em[2] === '00') eMin = 24 * 60;
+  else if (eMin <= sMin) eMin += 24 * 60;
+  const diff = eMin - sMin;
+  if (diff <= 0) return null;
+  const h = Math.floor(diff / 60);
+  const m = diff % 60;
+  return `${h} год. ${String(m).padStart(2, '0')} хв.`;
+}
+
+function processGpvSchedule(slots, fallbackList, customColor) {
+  // [EN] Merge contiguous 30-min slots of the same status into intervals while preserving gradation:
+  //      status 1: definite outage, status 2: possible outage (gray zone). Status 3 (power on) is excluded from outage intervals.
+  // [UK] Об'єднуємо суміжні 30-хв слоти з однаковим статусом в інтервали, зберігаючи точну градацію:
+  //      статус 1: точне відключення, статус 2: можливе відключення (сіра зона). Статус 3 (світло є) не є відключенням.
+  if (Array.isArray(slots) && slots.length > 0) {
+    const sorted = [...slots].sort((a, b) => String(a.start_time || '').localeCompare(String(b.start_time || '')));
+    const merged = [];
+    let current = null;
+
+    for (const slot of sorted) {
+      const st = parseInt(slot.status, 10);
+      if (st !== 1 && st !== 2) {
+        if (current) {
+          current.diff_time = calculateDiffTime(current.start_time, current.end_time);
+          merged.push(current);
+          current = null;
+        }
+        continue;
+      }
+
+      if (!current) {
+        current = {
+          start_time: slot.start_time,
+          end_time: slot.end_time,
+          status: st,
+          cherga: slot.cherga || undefined,
+          color: (st === 2 && customColor) ? customColor : undefined
+        };
+      } else if (current.end_time === slot.start_time && current.status === st) {
+        current.end_time = slot.end_time;
+      } else {
+        current.diff_time = calculateDiffTime(current.start_time, current.end_time);
+        merged.push(current);
+        current = {
+          start_time: slot.start_time,
+          end_time: slot.end_time,
+          status: st,
+          cherga: slot.cherga || undefined,
+          color: (st === 2 && customColor) ? customColor : undefined
+        };
+      }
+    }
+
+    if (current) {
+      current.diff_time = calculateDiffTime(current.start_time, current.end_time);
+      merged.push(current);
+    }
+
+    return merged;
+  }
+
+  // [EN] Fallback to legacy lst_time_disc if 48-slot matrix is absent
+  // [UK] Резервний варіант: якщо матриця відсутня, використовуємо lst_time_disc зі статусом 1
+  if (Array.isArray(fallbackList)) {
+    return fallbackList.map(item => ({
+      ...item,
+      status: item.status !== undefined ? (parseInt(item.status, 10) || 1) : 1
+    }));
+  }
+
+  return [];
+}
+
 function sanitizeGpvSchedule(list) {
   if (!Array.isArray(list)) return [];
+  const allowed = ['start_time', 'end_time', 'diff_time', 'status', 'cherga', 'color'];
   return list.map(item => {
     if (!item || typeof item !== 'object') return null;
     const clean = {};
-    const allowed = ['start_time', 'end_time', 'diff_time'];
     for (const key of allowed) {
-      if (item[key] !== undefined && item[key] !== null) clean[key] = item[key];
+      if (item[key] !== undefined && item[key] !== null) {
+        if (key === 'status') {
+          clean[key] = parseInt(item[key], 10) || 1;
+        } else {
+          clean[key] = item[key];
+        }
+      }
     }
     return Object.keys(clean).length > 0 ? clean : null;
   }).filter(Boolean);
@@ -417,16 +503,13 @@ class ESvitloProvider {
         throw new Error(`Помилка авторизації: ${gpvData.error.err}`);
       }
 
-      // [EN] Prefer lst_time_disc (exact outage intervals). Fall back to gpv_schedule filtering out normal status (3)
-      // [UK] Надаємо перевагу lst_time_disc (список відключень). gpv_schedule є повною матрицею доби (48 слотів)
+      // [EN] Process GPV with exact 3-tier status gradation (1: off, 2: possible, 3: on)
+      // [UK] Обробка ГПВ із точною градацією статусів (1: вимкнено, 2: можливе, 3: заживлено)
+      const colorToday = gpvData?.data?.color || null;
+      const colorTom   = gpvData?.data?.dict_tom?.color || colorToday;
+
       if (gpvData?.data?.no_data !== true) {
-        if (Array.isArray(gpvData?.data?.lst_time_disc)) {
-          gpvSchedule = gpvData.data.lst_time_disc;
-        } else if (Array.isArray(gpvData?.data?.gpv_schedule)) {
-          gpvSchedule = gpvData.data.gpv_schedule.filter(item => item.status === undefined || item.status !== 3);
-        } else {
-          gpvSchedule = [];
-        }
+        gpvSchedule = processGpvSchedule(gpvData?.data?.gpv_schedule, gpvData?.data?.lst_time_disc, colorToday);
       }
 
       const msgs = [gpvData?.data?.text_show, gpvData?.data?.text_dod].filter(m => m && typeof m === 'string' && m.trim());
@@ -434,13 +517,7 @@ class ESvitloProvider {
       filiaName   = gpvData?.data?.filia_name || '';
       
       if (gpvData?.data?.dict_tom?.no_data === false) {
-        if (Array.isArray(gpvData?.data?.dict_tom?.lst_time_disc)) {
-          gpvTomorrow  = gpvData.data.dict_tom.lst_time_disc;
-        } else if (Array.isArray(gpvData?.data?.dict_tom?.gpv_schedule)) {
-          gpvTomorrow  = gpvData.data.dict_tom.gpv_schedule.filter(item => item.status === undefined || item.status !== 3);
-        } else {
-          gpvTomorrow  = [];
-        }
+        gpvTomorrow  = processGpvSchedule(gpvData?.data?.dict_tom?.gpv_schedule, gpvData?.data?.dict_tom?.lst_time_disc, colorTom);
         dateTomorrow = gpvData.data.dict_tom.date_today || null;
       }
     }

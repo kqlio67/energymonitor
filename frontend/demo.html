@@ -324,6 +324,14 @@
             </div>
 
             <section class="fade-in-up stagger-3">
+                <div class="flex items-center justify-between gap-2 px-1 mb-3 text-[11px] font-semibold text-slate-400 flex-wrap">
+                    <span class="uppercase tracking-wider">Графік погодинних відключень</span>
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Світло є</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Можливо</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span> Відключено</span>
+                    </div>
+                </div>
                 <div id="planned-list" class="space-y-8 relative"></div>
             </section>
         </div>
@@ -356,9 +364,12 @@
         'default_label_home': 'Дім',
         'power_on': 'СВІТЛО Є',
         'power_off': 'СВІТЛА НЕМАЄ',
+        'power_maybe': 'МОЖЛИВЕ ВІДКЛЮЧЕННЯ',
         'power_loading': 'ЗАВАНТАЖЕННЯ',
         'until_off': 'до відключення',
+        'until_maybe_off': 'до можливого відключення',
         'until_on': 'до включення',
+        'until_maybe_end': 'до завершення періоду',
         'no_outages': 'відключень не заплановано',
         'timer_now': 'Зараз!',
         'fetching': 'отримання даних...',
@@ -375,6 +386,9 @@
         'clear_desc': 'Відключень не заплановано',
         'no_outages_free': 'Відключень не заплановано 🎉',
         'gpv_reason': 'Стабілізаційні відключення (ГПВ)',
+        'gpv_maybe_reason': 'Можливе відключення (ГПВ)',
+        'maybe_badge': 'Можливо',
+        'now_badge_maybe': '● Зараз (можливо)',
         'emergency_reason': 'Аварійне відключення',
         'until_restoration': 'до відновлення',
         'maintenance_reason': 'Планові роботи / Ремонт',
@@ -679,10 +693,11 @@
                 if (s2 < e2) raw.push({ s: s2, e: e2 });
                 else { raw.push({ s: s2, e: 24 }); if (e2 > 0) raw.push({ s: 0, e: e2 }); }
                 raw.sort((a, b) => a.s - b.s);
-                return raw.map(x => ({
+                return raw.map((x, idx) => ({
                     start_time: `${pad2(x.s)}:00`,
                     end_time: x.e === 24 ? '24:00' : `${pad2(x.e)}:00`,
-                    diff_time: `${x.e - x.s} год. 00 хв.`
+                    diff_time: `${x.e - x.s} год. 00 хв.`,
+                    status: idx % 2 === 1 ? 2 : 1
                 }));
             };
 
@@ -1242,21 +1257,31 @@
 
         // GPV today
         if (data.disconnections.gpv_schedule.length > 0) {
-            schedule[todayStr] = data.disconnections.gpv_schedule.map(i => ({
-                start: i.start_time, end: i.end_time,
-                duration: formatDuration(i.diff_time),
-                reason: 'Стабілізаційні відключення (ГПВ)'
-            }));
+            schedule[todayStr] = data.disconnections.gpv_schedule.map(i => {
+                const isMaybe = i.status === 2 || i.status === '2';
+                return {
+                    start: i.start_time, end: i.end_time,
+                    duration: formatDuration(i.diff_time),
+                    reason: isMaybe ? t('gpv_maybe_reason') : t('gpv_reason'),
+                    status: isMaybe ? 2 : 1,
+                    isMaybe: isMaybe
+                };
+            });
         }
 
         // GPV tomorrow
         if (data.disconnections.date_tomorrow) {
             if (data.disconnections.gpv_tomorrow.length > 0) {
-                schedule[tomorrowStr] = data.disconnections.gpv_tomorrow.map(i => ({
-                    start: i.start_time, end: i.end_time,
-                    duration: formatDuration(i.diff_time),
-                    reason: 'Стабілізаційні відключення (ГПВ)'
-                }));
+                schedule[tomorrowStr] = data.disconnections.gpv_tomorrow.map(i => {
+                    const isMaybe = i.status === 2 || i.status === '2';
+                    return {
+                        start: i.start_time, end: i.end_time,
+                        duration: formatDuration(i.diff_time),
+                        reason: isMaybe ? t('gpv_maybe_reason') : t('gpv_reason'),
+                        status: isMaybe ? 2 : 1,
+                        isMaybe: isMaybe
+                    };
+                });
             } else {
                 schedule[tomorrowStr] = [{ isFreeDay: true, reason: 'Відключень не заплановано 🎉' }];
             }
@@ -1328,25 +1353,44 @@
                 } else {
                     e = new Date(year, month - 1, day, 23, 59, 59, 999).getTime();
                 }
-                if (nowMs >= s && nowMs < e) active = { ...inv, endDate: inv.isIndefinite ? null : new Date(e) };
+                if (nowMs >= s && nowMs < e) {
+                    const cand = { ...inv, endDate: inv.isIndefinite ? null : new Date(e) };
+                    if (!active || (active.isMaybe && !cand.isMaybe)) active = cand;
+                }
                 if (s > nowMs && (!next || s < next.startDate.getTime())) next = { ...inv, startDate: new Date(s) };
             }
         }
 
         // [EN] Safe Icon update / [UK] Безпечне оновлення іконок
         if (active) {
-            cardBg.classList.add('bg-gradient-to-br', 'from-[#dc2626]', 'via-[#ef4444]', 'to-[#f97316]');
-            heroCard.classList.add('glow-red');
-            updateLucideIcon('hero-icon', 'power-off', 'w-3.5 h-3.5');
-            safeSetText(statusText, t('dashboard.power_off')); safeSetText(timerLabel, t('dashboard.until_on'));
-            startTimer(active.endDate);
+            if (active.isMaybe || active.status === 2) {
+                cardBg.classList.add('bg-gradient-to-br', 'from-[#b45309]', 'via-[#d97706]', 'to-[#f59e0b]');
+                heroCard.classList.add('glow-orange');
+                updateLucideIcon('hero-icon', 'help-circle', 'w-3.5 h-3.5');
+                safeSetText(statusText, t('power_maybe'));
+                safeSetText(timerLabel, t('until_maybe_end'));
+                startTimer(active.endDate);
+            } else {
+                cardBg.classList.add('bg-gradient-to-br', 'from-[#dc2626]', 'via-[#ef4444]', 'to-[#f97316]');
+                heroCard.classList.add('glow-red');
+                updateLucideIcon('hero-icon', 'power-off', 'w-3.5 h-3.5');
+                safeSetText(statusText, t('dashboard.power_off'));
+                safeSetText(timerLabel, t('dashboard.until_on'));
+                startTimer(active.endDate);
+            }
         } else {
             cardBg.classList.add('bg-gradient-to-br', 'from-[#059669]', 'via-[#10b981]', 'to-[#34d399]');
             heroCard.classList.add('glow-green');
             updateLucideIcon('hero-icon', 'zap', 'w-3.5 h-3.5');
             safeSetText(statusText, t('dashboard.power_on'));
-            if (next) { safeSetText(timerLabel, t('dashboard.until_off')); startTimer(next.startDate); }
-            else { safeSetText(timerLabel, t('dashboard.no_outages')); showNoOutages(); }
+            if (next) {
+                const isNextMaybe = next.isMaybe || next.status === 2;
+                safeSetText(timerLabel, isNextMaybe ? t('until_maybe_off') : t('dashboard.until_off'));
+                startTimer(next.startDate);
+            } else {
+                safeSetText(timerLabel, t('dashboard.no_outages'));
+                showNoOutages();
+            }
         }
 
         // Render schedule cards
@@ -1411,6 +1455,7 @@
                 } else {
                     e = new Date(year, month-1, day, 23, 59, 59, 999).getTime();
                 }
+                const isMaybe = inv.isMaybe || inv.status === 2;
                 const isAct = nowMs >= s && nowMs < e;
                 const isPast = !inv.isIndefinite && nowMs >= e;
 
@@ -1423,14 +1468,20 @@
                 else if (inv.isEmergency) {
                     cardClass = 'schedule-card bg-red-50/80 dark:bg-red-900/10 border border-red-200/60 ring-1 ring-red-200/60 shadow-sm';
                     timeClass = 'text-red-700 dark:text-red-400'; iconColor = 'text-red-500'; typeIcon = 'alert-octagon';
+                } else if (isAct && isMaybe) {
+                    cardClass = 'schedule-card bg-amber-50/80 dark:bg-amber-900/10 border border-amber-200/70 ring-1 ring-amber-300/60 shadow-md';
+                    timeClass = 'text-amber-700 dark:text-amber-400'; iconColor = 'text-amber-500'; typeIcon = 'help-circle';
                 } else if (isAct) {
                     cardClass = 'schedule-card bg-orange-50/80 dark:bg-orange-900/10 border border-orange-200/60 ring-1 ring-orange-200/60 shadow-md';
                     timeClass = 'text-orange-700 dark:text-orange-400'; iconColor = 'text-orange-500'; typeIcon = 'power-off';
+                } else if (isMaybe) {
+                    cardClass = 'schedule-card bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200/60 border-dashed shadow-sm';
+                    timeClass = 'text-slate-800 dark:text-slate-200'; iconColor = 'text-amber-500'; typeIcon = 'help-circle';
                 }
 
                 const card = createElement('div', { className: `${cardClass} p-4 rounded-2xl` });
                 const content = createElement('div', { className: 'flex items-start gap-3 sm:gap-4' });
-                const iconBg = isPast ? 'bg-slate-50 dark:bg-slate-800' : isAct ? 'bg-orange-100/80 dark:bg-orange-900/30' : inv.isEmergency ? 'bg-red-100/80 dark:bg-red-900/30' : 'bg-slate-50 dark:bg-slate-800/60';
+                const iconBg = isPast ? 'bg-slate-50 dark:bg-slate-800' : (isAct && isMaybe) ? 'bg-amber-100/80 dark:bg-amber-900/30' : isAct ? 'bg-orange-100/80 dark:bg-orange-900/30' : isMaybe ? 'bg-amber-50 dark:bg-amber-900/20' : inv.isEmergency ? 'bg-red-100/80 dark:bg-red-900/30' : 'bg-slate-50 dark:bg-slate-800/60';
                 content.appendChild(createElement('div', { className: `mt-0.5 p-2 rounded-xl ${iconBg} shrink-0` }, [createIcon(typeIcon, `w-4 h-4 ${iconColor}`)]));
 
                 const textW = createElement('div', { className: 'flex-1 min-w-0' });
@@ -1442,8 +1493,13 @@
                 timeEl.appendChild(document.createTextNode(inv.end));
                 timeWrap.appendChild(timeEl);
                 if (inv.duration) timeWrap.appendChild(createElement('span', { className: 'text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md' }, inv.duration));
+                if (isMaybe) timeWrap.appendChild(createElement('span', { className: 'text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 border border-amber-200/60 px-2 py-0.5 rounded-md' }, t('maybe_badge')));
                 timeRow.appendChild(timeWrap);
-                if (isAct) timeRow.appendChild(createElement('span', { className: 'animate-pulse bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase shrink-0' }, t('now_badge')));
+                if (isAct) {
+                    const badgeClass = isMaybe ? 'animate-pulse bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase shrink-0' : 'animate-pulse bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase shrink-0';
+                    const badgeText = isMaybe ? t('now_badge_maybe') : t('now_badge');
+                    timeRow.appendChild(createElement('span', { className: badgeClass }, badgeText));
+                }
                 textW.appendChild(timeRow);
                 textW.appendChild(createElement('p', { className: 'text-xs text-slate-400 mt-1.5 leading-relaxed' }, inv.reason));
                 content.appendChild(textW);
