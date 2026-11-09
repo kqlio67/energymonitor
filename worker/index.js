@@ -231,9 +231,9 @@ function processGpvSchedule(slots, fallbackList, customColor) {
   //      status 1: definite outage, status 2: possible outage (gray zone). Status 3 (power on) is excluded from outage intervals.
   // [UK] Об'єднуємо суміжні 30-хв слоти з однаковим статусом в інтервали, зберігаючи точну градацію:
   //      статус 1: точне відключення, статус 2: можливе відключення (сіра зона). Статус 3 (світло є) не є відключенням.
+  let merged = [];
   if (Array.isArray(slots) && slots.length > 0) {
     const sorted = [...slots].sort((a, b) => String(a.start_time || '').localeCompare(String(b.start_time || '')));
-    const merged = [];
     let current = null;
 
     for (const slot of sorted) {
@@ -274,13 +274,17 @@ function processGpvSchedule(slots, fallbackList, customColor) {
       current.diff_time = calculateDiffTime(current.start_time, current.end_time);
       merged.push(current);
     }
+  }
 
+  // [EN] If gpv_schedule contains active outages (status 1 or 2), use it
+  // [UK] Якщо матриця містить відключення (статус 1 або 2), використовуємо її
+  if (merged.length > 0) {
     return merged;
   }
 
-  // [EN] Fallback to legacy lst_time_disc if 48-slot matrix is absent
-  // [UK] Резервний варіант: якщо матриця відсутня, використовуємо lst_time_disc зі статусом 1
-  if (Array.isArray(fallbackList)) {
+  // [EN] Fallback to legacy lst_time_disc if matrix was empty or had no outages (e.g. all slots status 3 while oblenergo published outages in lst_time_disc)
+  // [UK] Резервний варіант: якщо матриця порожня або всі слоти мають статус 3 (але обленерго оприлюднило відключення в lst_time_disc)
+  if (Array.isArray(fallbackList) && fallbackList.length > 0) {
     return fallbackList.map(item => ({
       ...item,
       status: item.status !== undefined ? (parseInt(item.status, 10) || 1) : 1
