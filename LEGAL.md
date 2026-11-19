@@ -2,7 +2,7 @@
 
 ## Disclaimer
 
-This software ("EnergyMonitor") is an **unofficial**, **open-source** project developed independently for **educational and personal use purposes**.
+This software ("EnergoMonitor") is an **unofficial**, **open-source** project developed independently for **educational, portfolio, and personal use purposes**.
 
 ## No Affiliation
 
@@ -37,14 +37,15 @@ By using this software, you acknowledge and agree that:
 
 ## Credentials & Privacy
 
-- Your login credentials are transmitted to your self-hosted API Worker
-- Credentials are encrypted locally using AES-256-GCM
-- The authors do not collect, store, or have access to your credentials
-- You are responsible for securing your own deployment
+- Your login credentials are transmitted over HTTPS exclusively to your configured API Worker (self-hosting your own instance is strongly recommended)
+- Credentials are encrypted inside stateless tokens using AES-256-GCM (derived via SHA-256 from your `WORKER_SECRET`) and encrypted locally in browser storage via Web Crypto API
+- The edge worker strips sensitive personal data (PII) such as full names, street addresses, and EIC codes before returning schedule payloads
+- No credentials are persisted to any database or disk; the authors do not collect, store, or have access to your credentials
+- You are solely responsible for securing your own deployment and keeping your `WORKER_SECRET` confidential
 
 ## Compliance
 
-- This project respects robots.txt and rate limits
+- This project enforces edge rate limits and response caching to avoid excessive load on upstream portals
 - If any rights holder requests removal, this project will be taken down
 - Users must comply with all applicable laws and terms of service
 
@@ -58,6 +59,6 @@ This disclaimer is governed by applicable international copyright and software l
 
 ---
 
-**By using EnergyMonitor, you accept these terms.**
+**By using EnergoMonitor, you accept these terms.**
 
-Last updated: January 2026
+Last updated: November 2026
