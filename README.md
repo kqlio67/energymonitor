@@ -2,7 +2,7 @@
 
 Real-time power outage monitoring dashboard and edge computing architecture for regional utility grids.
 
-![Version](https://img.shields.io/badge/version-1.4.2-orange)
+![Version](https://img.shields.io/badge/version-1.5.0-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![PWA](https://img.shields.io/badge/PWA-ready-green)
 ![Security](https://img.shields.io/badge/encryption-AES--256--GCM-green)

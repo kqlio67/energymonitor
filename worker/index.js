@@ -1,5 +1,5 @@
 // ==========================================
-// ⚡ EnergoMonitor API v1.4.0
+// ⚡ EnergoMonitor API v1.5.0
 // [EN] Cloudflare Worker — REST API (Stateless Encrypted Token Auth)
 // [UK] Cloudflare Worker — REST API (Авторизація через зашифровані токени без БД)
 // ==========================================
