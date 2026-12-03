@@ -4,7 +4,7 @@
 // [UK] Відповідає за офлайн-роботу, кешування файлів та фонові процеси
 // ==========================================
 
-const CACHE_VERSION = 'v1.5.0';
+const CACHE_VERSION = 'v1.5.1';
 const CACHE_NAME = `energomonitor-${CACHE_VERSION}`;
 
 // [EN] Core files required for the app to load offline
@@ -20,15 +20,6 @@ const STATIC_ASSETS = [
     '/icons/web-app-manifest-192x192.png',
     '/icons/web-app-manifest-512x512.png',
     '/icons/site.webmanifest'
-];
-
-// [EN] External CDNs that should be cached using 'Stale While Revalidate'
-// [UK] Зовнішні CDN, які слід кешувати за стратегією 'Stale While Revalidate'
-const EXTERNAL_ORIGINS = [
-    'https://fonts.googleapis.com',
-    'https://fonts.gstatic.com',
-    'https://cdn.tailwindcss.com',
-    'https://unpkg.com'
 ];
 
 // [EN] Strict NO-CACHE patterns (API calls must always be fresh)
@@ -112,15 +103,8 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // [EN] Strategy 2: External CDNs (Tailwind, Fonts) -> Stale While Revalidate
-    // [UK] Стратегія 2: Зовнішні CDN (Tailwind, Шрифти) -> Кеш, з фоновим оновленням
-    if (EXTERNAL_ORIGINS.some(o => url.href.startsWith(o))) {
-        event.respondWith(staleWhileRevalidate(request));
-        return;
-    }
-
-    // [EN] Strategy 3: Local Static Assets (Images, Icons) -> Cache First
-    // [UK] Стратегія 3: Локальна статика (Іконки) -> Спочатку кеш
+    // [EN] Strategy 2: Local Static Assets (Images, Icons) -> Cache First
+    // [UK] Стратегія 2: Локальна статика (Іконки) -> Спочатку кеш
     if (isStaticAsset(url)) {
         event.respondWith(cacheFirst(request));
         return;
@@ -150,11 +134,6 @@ async function cacheFirst(request) {
         }
         return response;
     } catch {
-        // Fallback for navigation requests if offline
-        if (request.mode === 'navigate') {
-            const fallback = await caches.match('/index.html');
-            if (fallback) return fallback;
-        }
         return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
     }
 }
@@ -165,14 +144,16 @@ async function cacheFirst(request) {
  */
 async function fastNavigation(request) {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match('/index.html') || await cache.match(request);
+    const url = new URL(request.url);
+    const isIndexRoute = url.pathname === '/' || url.pathname === '/index.html';
+    const cached = (await cache.match(request)) || (isIndexRoute ? await cache.match('/index.html') : null);
     
     // Якщо кеш є — миттєво віддаємо його (< 5 мс на 2G)
     if (cached) {
         fetch(request).then(response => {
             if (response && response.ok) {
                 cache.put(request, response.clone());
-                cache.put('/index.html', response.clone());
+                if (isIndexRoute) cache.put('/index.html', response.clone());
             }
         }).catch(() => {});
         return cached;
@@ -183,12 +164,14 @@ async function fastNavigation(request) {
         const response = await fetch(request);
         if (response && response.ok) {
             cache.put(request, response.clone());
-            cache.put('/index.html', response.clone());
+            if (isIndexRoute) cache.put('/index.html', response.clone());
         }
         return response;
     } catch {
-        const fallback = await cache.match('/index.html');
-        if (fallback) return fallback;
+        if (isIndexRoute) {
+            const fallback = await cache.match('/index.html');
+            if (fallback) return fallback;
+        }
         return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
     }
 }
@@ -208,45 +191,8 @@ async function networkFirst(request) {
     } catch {
         const cached = await caches.match(request);
         if (cached) return cached;
-
-        // Fallback for navigation
-        if (request.mode === 'navigate') {
-            const fallback = await caches.match('/index.html');
-            if (fallback) return fallback;
-        }
         return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
     }
-}
-
-/**
- * [EN] Stale While Revalidate: Returns cache instantly, but updates cache in background.
- * [UK] Stale While Revalidate: Миттєво віддає кеш, але фоново завантажує свіжу версію.
- */
-async function staleWhileRevalidate(request) {
-    const cache = await caches.open(CACHE_NAME);
-    const cachedResponse = await cache.match(request);
-
-    // Завжди робимо мережевий запит у фоні
-    const networkFetch = fetch(request).then(response => {
-        // Оновлюємо кеш тільки якщо відповідь успішна
-        if (response && response.status === 200) {
-            cache.put(request, response.clone());
-        }
-        return response;
-    }).catch(() => null);
-
-    // Віддаємо кеш, ЯКЩО він є. Інакше чекаємо на мережу.
-    if (cachedResponse) {
-        return cachedResponse;
-    }
-    
-    // Якщо кешу нема, чекаємо мережу. Якщо і мережа впала - повертаємо заглушку.
-    const networkResponse = await networkFetch;
-    if (networkResponse) {
-         return networkResponse;
-    }
-    
-    return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
 }
 
 // ==========================================
@@ -259,29 +205,5 @@ function isStaticAsset(url) {
         || url.pathname === '/'
         || url.pathname.startsWith('/icons/');
 }
-
-// ==========================================
-// ── MESSAGE LISTENER ──
-// [EN] Allows the frontend UI to communicate with the Service Worker
-// [UK] Дозволяє фронтенду спілкуватися із Service Worker
-// ==========================================
-self.addEventListener('message', (event) => {
-    const { data } = event;
-    if (!data) return;
-
-    switch (data.type) {
-        case 'SKIP_WAITING':
-            self.skipWaiting();
-            break;
-        case 'GET_VERSION':
-            event.ports?.[0]?.postMessage({ version: CACHE_VERSION });
-            break;
-        case 'CLEAR_CACHE':
-            event.waitUntil(
-                caches.delete(CACHE_NAME).then(() => console.log('[SW] Cache cleared manually'))
-            );
-            break;
-    }
-});
 
 console.log('[SW] Script loaded successfully');

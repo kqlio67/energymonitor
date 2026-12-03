@@ -1,5 +1,5 @@
 // ==========================================
-// ⚡ EnergoMonitor API v1.5.0
+// ⚡ EnergoMonitor API v1.5.1
 // [EN] Cloudflare Worker — REST API (Stateless Encrypted Token Auth)
 // [UK] Cloudflare Worker — REST API (Авторизація через зашифровані токени без БД)
 // ==========================================
@@ -19,12 +19,11 @@ const REGIONS = {
   'ek': { provider: 'esvitlo', url: 'https://ek.e-svitlo.com.ua', name: 'Загальний (EK)',            emoji: '🔌'  }
 };
 
-const VERSION = '1.5.0';
+const VERSION = '1.5.1';
 
 const CACHE_TTL = { 
   SESSION: 1800,   // [EN] 30 mins: Local e-svitlo session cache / [UK] 30 хвилин: локальний кеш сесії
-  DATA: 30,        // [EN] 30 secs: Schedule cache (Anti-DDoS) / [UK] 30 секунд: кеш розкладу (захист від DDoS)
-  RATE_LIMIT: 60   // [EN] 1 min: Rate limit window / [UK] 1 хвилина: вікно лімітів
+  DATA: 30         // [EN] 30 secs: Schedule cache (Anti-DDoS) / [UK] 30 секунд: кеш розкладу (захист від DDoS)
 };
 
 const TOKEN_MAX_AGE = 24 * 60 * 60 * 1000; // [EN] 24 hours / [UK] 24 години — термін дії токена
@@ -210,6 +209,22 @@ function sanitizeDisconnectionList(list) {
   return list.map(sanitizeDisconnectionItem).filter(Boolean);
 }
 
+function normalizeTime(str) {
+  if (!str || typeof str !== 'string') return null;
+  const m = str.trim().match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  return `${m[1].padStart(2, '0')}:${m[2]}`;
+}
+
+async function safeParseJson(res) {
+  if (!res) return null;
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 function calculateDiffTime(startStr, endStr) {
   if (!startStr || !endStr) return null;
   const sm = String(startStr).match(/^(\d{1,2}):(\d{2})$/);
@@ -233,10 +248,19 @@ function processGpvSchedule(slots, fallbackList, customColor) {
   //      статус 1: точне відключення, статус 2: можливе відключення (сіра зона). Статус 3 (світло є) не є відключенням.
   let merged = [];
   if (Array.isArray(slots) && slots.length > 0) {
-    const sorted = [...slots].sort((a, b) => String(a.start_time || '').localeCompare(String(b.start_time || '')));
+    const normalized = slots
+      .map(slot => {
+        const start_time = normalizeTime(slot?.start_time);
+        const end_time = normalizeTime(slot?.end_time);
+        if (!start_time || !end_time) return null;
+        return { ...slot, start_time, end_time };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.start_time.localeCompare(b.start_time));
+
     let current = null;
 
-    for (const slot of sorted) {
+    for (const slot of normalized) {
       const st = parseInt(slot.status, 10);
       if (st !== 1 && st !== 2) {
         if (current) {
@@ -285,10 +309,20 @@ function processGpvSchedule(slots, fallbackList, customColor) {
   // [EN] Fallback to legacy lst_time_disc if matrix was empty or had no outages (e.g. all slots status 3 while oblenergo published outages in lst_time_disc)
   // [UK] Резервний варіант: якщо матриця порожня або всі слоти мають статус 3 (але обленерго оприлюднило відключення в lst_time_disc)
   if (Array.isArray(fallbackList) && fallbackList.length > 0) {
-    return fallbackList.map(item => ({
-      ...item,
-      status: item.status !== undefined ? (parseInt(item.status, 10) || 1) : 1
-    }));
+    return fallbackList
+      .map(item => {
+        const start_time = normalizeTime(item?.start_time);
+        const end_time = normalizeTime(item?.end_time);
+        if (!start_time || !end_time) return null;
+        return {
+          ...item,
+          start_time,
+          end_time,
+          diff_time: item.diff_time || calculateDiffTime(start_time, end_time),
+          status: item.status !== undefined ? (parseInt(item.status, 10) || 1) : 1
+        };
+      })
+      .filter(Boolean);
   }
 
   return [];
@@ -328,8 +362,6 @@ function stripBannedFields(obj) {
 // ── LOGGING & UTILS ──
 // ==========================================
 function log(...a)   { if (DEBUG) console.log('[Worker]', ...a); }
-function warn(...a)  { if (DEBUG) console.warn('[Worker]', ...a); }
-function error(...a) { console.error('[Worker Error]', ...a); }
 
 async function hashKey(str) {
   const encoder = new TextEncoder();
@@ -379,6 +411,13 @@ class ESvitloProvider {
       `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main/login_api.json`,
       { method: 'POST', body: body.toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
     );
+    const loginData = await safeParseJson(res);
+    if (loginData?.error?.err) {
+      throw new Error(loginData.error.err);
+    }
+    if (loginData && loginData?.data?.login !== true && loginData?.data?.res !== true) {
+      throw new Error(loginData?.data?.message || 'Невірний логін або пароль');
+    }
     const sc = typeof res.headers.getSetCookie === 'function'
       ? res.headers.getSetCookie().join('; ')
       : res.headers.get('set-cookie');
@@ -389,18 +428,6 @@ class ESvitloProvider {
     return session.cookie;
   }
 
-  async isSessionValid(cookie) {
-    if (!this._validateSessionFormat(cookie)) return false;
-    try {
-      const res = await fetchWithTimeout(
-        `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main_reg/short_list_ls_api.json`,
-        { method: 'POST', headers: { 'Cookie': cookie, 'Content-Length': '0' } }, 5000
-      );
-      const data = await res.json();
-      return !!data?.data?.lst_ls;
-    } catch { return false; }
-  }
-
   async fetchDashboardData(cookie, targetAccountId = null, targetQueue = null) {
     // 1. Fetch Accounts
     const accountsRes = await fetchWithTimeout(
@@ -408,7 +435,8 @@ class ESvitloProvider {
       { method: 'POST', headers: { 'Cookie': cookie, 'Content-Length': '0' } }
     );
     if (!accountsRes.ok) throw new Error('Помилка завантаження списку адрес');
-    const accountsData = await accountsRes.json();
+    const accountsData = await safeParseJson(accountsRes);
+    if (!accountsData) throw new Error('Сервер повернув некоректну відповідь зі списком адрес');
     if (accountsData?.error?.err) {
       throw new Error(`Помилка авторизації: ${accountsData.error.err}`);
     }
@@ -438,15 +466,17 @@ class ESvitloProvider {
       fetchWithTimeout(
         `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main_reg/show_disconnections_all_api.json`,
         { method: 'POST', body: discBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
-      ),
+      ).catch(() => null),
       fetchWithTimeout(
         `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main_reg/get_disconnections_warnperson_borg_api.json`,
-        { method: 'POST', body: warnBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
+        { method: 'POST', body: warnBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } },
+        3000
       ).catch(() => null)
     ]);
 
     if (!detRes.ok) throw new Error('Помилка завантаження деталей адреси');
-    const detData = await detRes.json();
+    const detData = await safeParseJson(detRes);
+    if (!detData) throw new Error('Сервер повернув некоректну відповідь із деталями адреси');
     if (detData?.error?.err) {
       throw new Error(`Помилка авторизації: ${detData.error.err}`);
     }
@@ -475,54 +505,72 @@ class ESvitloProvider {
       }
     }
 
-    const discData = await discRes.json();
+    const discData = (discRes && discRes.ok) ? await safeParseJson(discRes) : null;
     if (discData?.error?.err && String(discData.error.err).includes('не увійшли')) {
       throw new Error(`Помилка авторизації: ${discData.error.err}`);
     }
+
+    // [EN] Fallback to discon_plan / discon_avar from all_details_ls_api if show_disconnections_all_api failed or returned empty
+    // [UK] Резервний фолбек на discon_plan / discon_avar з all_details_ls_api
+    const plannedRaw = (Array.isArray(discData?.data?.planned_list_cab) && discData.data.planned_list_cab.length > 0)
+      ? discData.data.planned_list_cab
+      : (Array.isArray(detData?.data?.discon_plan) ? detData.data.discon_plan : []);
+    const currentRaw = (Array.isArray(discData?.data?.current_list_cab) && discData.data.current_list_cab.length > 0)
+      ? discData.data.current_list_cab
+      : (Array.isArray(detData?.data?.discon_avar) ? detData.data.discon_avar : []);
 
     // [EN] Check individual disconnection warning from provider
     // [UK] Перевірка індивідуального попередження про відключення
     let warningNotice = null;
     if (warnRes && warnRes.ok) {
-      try {
-        const warnData = await warnRes.json();
-        if (warnData?.data && !warnData?.error) {
-          warningNotice = typeof warnData.data === 'string' ? warnData.data : (warnData.data.message || warnData.data.text || null);
-        } else if (warnData?.warning) {
-          warningNotice = String(warnData.warning);
-        }
-      } catch {}
+      const warnData = await safeParseJson(warnRes);
+      if (warnData?.data && !warnData?.error) {
+        warningNotice = typeof warnData.data === 'string' ? warnData.data : (warnData.data.message || warnData.data.text || null);
+      } else if (warnData?.warning) {
+        warningNotice = String(warnData.warning);
+      }
     }
 
     // 3. Fetch GPV (потребує queueInt)
-    let gpvSchedule = [], gpvTomorrow = [], dateTomorrow = null, textShow = '', filiaName = '', gpvData = null;
+    let gpvSchedule = [], gpvTomorrow = [], dateTomorrow = null, dateToday = detData?.data?.date_now || null, gpvNoData = false, textShow = '', filiaName = '', gpvData = null;
     if (queueInt) {
       const gpvBody = new URLSearchParams({ a: accountId, cherga: queueInt, mobile_v: 'true' });
       const gpvRes = await fetchWithTimeout(
         `${this.baseUrl}/ip_cabinet/restfull_api/improvise/api_main/get_user_disconnections_image_api.json`,
         { method: 'POST', body: gpvBody.toString(), headers: { 'Cookie': cookie, 'Content-Type': 'application/x-www-form-urlencoded' } }
-      );
-      gpvData = await gpvRes.json();
+      ).catch(() => null);
+      gpvData = (gpvRes && gpvRes.ok) ? await safeParseJson(gpvRes) : null;
       if (gpvData?.error?.err && String(gpvData.error.err).includes('не увійшли')) {
         throw new Error(`Помилка авторизації: ${gpvData.error.err}`);
       }
 
-      // [EN] Process GPV with exact 3-tier status gradation (1: off, 2: possible, 3: on)
-      // [UK] Обробка ГПВ із точною градацією статусів (1: вимкнено, 2: можливе, 3: заживлено)
-      const colorToday = gpvData?.data?.color || null;
-      const colorTom   = gpvData?.data?.dict_tom?.color || colorToday;
+      if (gpvData?.data) {
+        // [EN] Process GPV with exact 3-tier status gradation (1: off, 2: possible, 3: on)
+        // [UK] Обробка ГПВ із точною градацією статусів (1: вимкнено, 2: можливе, 3: заживлено)
+        const colorToday = gpvData.data.color || null;
+        const colorTom   = gpvData.data.dict_tom?.color || colorToday;
 
-      if (gpvData?.data?.no_data !== true) {
-        gpvSchedule = processGpvSchedule(gpvData?.data?.gpv_schedule, gpvData?.data?.lst_time_disc, colorToday);
-      }
+        if (gpvData.data.date_today) dateToday = gpvData.data.date_today;
 
-      const msgs = [gpvData?.data?.text_show, gpvData?.data?.text_dod].filter(m => m && typeof m === 'string' && m.trim());
-      textShow    = msgs.join('\n\n').trim();
-      filiaName   = gpvData?.data?.filia_name || '';
-      
-      if (gpvData?.data?.dict_tom?.no_data === false) {
-        gpvTomorrow  = processGpvSchedule(gpvData?.data?.dict_tom?.gpv_schedule, gpvData?.data?.dict_tom?.lst_time_disc, colorTom);
-        dateTomorrow = gpvData.data.dict_tom.date_today || null;
+        gpvSchedule = processGpvSchedule(gpvData.data.gpv_schedule, gpvData.data.lst_time_disc, colorToday);
+        gpvNoData = gpvData.data.no_data === true && gpvSchedule.length === 0;
+
+        const msgs = [gpvData.data.text_show, gpvData.data.text_dod].filter(m => m && typeof m === 'string' && m.trim());
+        textShow    = msgs.join('\n\n').trim();
+        filiaName   = gpvData.data.filia_name || '';
+
+        const tom = gpvData.data.dict_tom;
+        const tomHasOutages = tom && (
+          tom.no_data === false ||
+          (tom.no_data !== true && (
+            (Array.isArray(tom.lst_time_disc) && tom.lst_time_disc.length > 0) ||
+            (Array.isArray(tom.gpv_schedule) && tom.gpv_schedule.some(s => parseInt(s?.status, 10) === 1 || parseInt(s?.status, 10) === 2))
+          ))
+        );
+        if (tomHasOutages) {
+          gpvTomorrow  = processGpvSchedule(tom.gpv_schedule, tom.lst_time_disc, colorTom);
+          dateTomorrow = tom.date_today || null;
+        }
       }
     }
 
@@ -536,11 +584,13 @@ class ESvitloProvider {
       filia: filiaName,
       warning: warningNotice,
       disconnections: {
-        planned:       sanitizeDisconnectionList(discData?.data?.planned_list_cab),
-        current:       sanitizeDisconnectionList(discData?.data?.current_list_cab),
+        planned:       sanitizeDisconnectionList(plannedRaw),
+        current:       sanitizeDisconnectionList(currentRaw),
         gpv_schedule:  sanitizeGpvSchedule(gpvSchedule),
         gpv_tomorrow:  sanitizeGpvSchedule(gpvTomorrow),
-        date_tomorrow: dateTomorrow
+        date_today:    dateToday,
+        date_tomorrow: dateTomorrow,
+        gpv_no_data:   gpvNoData
       }
     };
   }
@@ -587,9 +637,6 @@ class RateLimiter {
       { headers: { 'Content-Type': 'application/json', 'Cache-Control': `max-age=${lim.window}` } }
     ));
     return { allowed: true, limit: lim.max, remaining: lim.max - count };
-  }
-  async clearLimit(id, type = 'global') {
-    await this.cache.delete(new Request(`https://ratelimit.local/${type}/${encodeURIComponent(id)}`));
   }
 }
 
@@ -1172,14 +1219,11 @@ export default {
 
         const provider = getProvider(region);
 
-        // [EN] Auto-heal session logic / [UK] Логіка автоматичного відновлення сесії
+        // [EN] Auto-heal session logic: use cached cookie directly, re-login only if missing or rejected
+        // [UK] Логіка відновлення сесії: використовуємо кешовану куку напряму, перелогінюємось лише за потреби
         let sessionCookie = await cache.match(new Request(`https://session.local/${encodeURIComponent(sessionHash)}`)).then(r => r ? r.text() : null);
-        
-        let isValid = false;
-        if (sessionCookie) isValid = await provider.isSessionValid(sessionCookie);
-
-        if (!isValid) {
-          log('Auto-healing session for', email);
+        if (!sessionCookie || !provider._validateSessionFormat(sessionCookie)) {
+          log('No cached session, authenticating for', email);
           sessionCookie = await provider.login(email, password);
           ctx.waitUntil(cache.put(new Request(`https://session.local/${encodeURIComponent(sessionHash)}`), new Response(sessionCookie, { headers: { 'Cache-Control': `max-age=${CACHE_TTL.SESSION}` } })));
         }
@@ -1207,7 +1251,7 @@ export default {
         return jsonResponse(cleanPayload, 200, request, { 'X-Cache': 'MISS', 'X-RateLimit-Remaining': String(dataLimit.remaining), 'Cache-Control': 'private, no-transform, max-age=15' });
 
       } catch (err) {
-        if (err.message.includes('логін') || err.message.includes('пароль') || err.message.includes('Адресу не знайдено')) {
+        if (err.message.includes('Невірний логін') || err.message.includes('пароль') || err.message.includes('Адресу не знайдено') || err.message.includes('не увійшли')) {
           return jsonResponse({ error: err.message, code: 'AUTH_ERROR' }, 401, request);
         }
         if (err.name === 'TimeoutError' || err.name === 'AbortError' || err.message.includes('Час очікування')) {

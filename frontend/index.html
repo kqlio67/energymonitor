@@ -57,7 +57,7 @@
                 <i data-lucide="wifi-off" class="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true"></i>
             </div>
             <div>
-                <span class="text-sm font-semibold text-amber-700 dark:text-amber-300" data-i18n="offline_mode">Офлайн режим</span>
+                <span class="text-sm font-semibold text-amber-700 dark:text-amber-300">Офлайн режим</span>
                 <p class="text-xs text-amber-600/80 dark:text-amber-400/80" id="offline-cache-age"></p>
             </div>
         </div>
@@ -78,11 +78,11 @@
                             <i data-lucide="users" class="w-5 h-5 text-white" aria-hidden="true"></i>
                         </div>
                         <div>
-                            <h2 id="accounts-title" class="text-lg font-bold text-slate-800 dark:text-white" data-i18n="my_addresses">Мої адреси</h2>
-                            <p class="text-xs text-slate-500" data-i18n="manage_addresses_desc">Керуйте збереженими адресами</p>
+                            <h2 id="accounts-title" class="text-lg font-bold text-slate-800 dark:text-white">Мої адреси</h2>
+                            <p class="text-xs text-slate-500">Керуйте збереженими адресами</p>
                         </div>
                     </div>
-                    <button onclick="closeAccountsModal()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-all btn-press" aria-label="Закрити" data-i18n-aria="close">
+                    <button onclick="closeAccountsModal()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-all btn-press" aria-label="Закрити">
                         <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -95,7 +95,7 @@
                     <button onclick="showAddAccountForm()" id="add-account-btn"
                         class="w-full py-3.5 px-4 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-500 rounded-2xl text-slate-400 hover:text-orange-600 dark:hover:text-orange-400 font-semibold transition-all flex items-center justify-center gap-2 btn-press">
                         <i data-lucide="plus-circle" class="w-5 h-5" aria-hidden="true"></i>
-                        <span data-i18n="add_address">Додати адресу</span>
+                        <span>Додати адресу</span>
                     </button>
                 </div>
 
@@ -160,11 +160,11 @@
                             <i data-lucide="settings" class="w-5 h-5 text-slate-600 dark:text-slate-400" aria-hidden="true"></i>
                         </div>
                         <div>
-                            <h2 id="settings-title" class="text-lg font-bold text-slate-800 dark:text-white" data-i18n="settings">Налаштування</h2>
-                            <p class="text-xs text-slate-500" data-i18n="settings_desc">Налаштуйте під себе</p>
+                            <h2 id="settings-title" class="text-lg font-bold text-slate-800 dark:text-white">Налаштування</h2>
+                            <p class="text-xs text-slate-500">Налаштуйте під себе</p>
                         </div>
                     </div>
-                    <button onclick="closeSettings()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-all btn-press" aria-label="Закрити" data-i18n-aria="close">
+                    <button onclick="closeSettings()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-all btn-press" aria-label="Закрити">
                         <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -172,15 +172,15 @@
                 <div class="flex px-6 border-b border-slate-100 dark:border-slate-800" role="tablist">
                     <button class="settings-tab-btn active px-4 sm:px-5 py-3 text-sm font-semibold text-orange-600 dark:text-orange-400"
                         role="tab" aria-selected="true" aria-controls="tab-general" id="tab-btn-general" onclick="switchSettingsTab('general')">
-                        <span class="flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4" aria-hidden="true"></i><span data-i18n="tab_general">Загальне</span></span>
+                        <span class="flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4" aria-hidden="true"></i><span>Загальне</span></span>
                     </button>
                     <button class="settings-tab-btn px-4 sm:px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                         role="tab" aria-selected="false" aria-controls="tab-api" id="tab-btn-api" onclick="switchSettingsTab('api')">
-                        <span class="flex items-center gap-2"><i data-lucide="server" class="w-4 h-4" aria-hidden="true"></i><span data-i18n="tab_api">API</span></span>
+                        <span class="flex items-center gap-2"><i data-lucide="server" class="w-4 h-4" aria-hidden="true"></i><span>API</span></span>
                     </button>
                     <button class="settings-tab-btn px-4 sm:px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                         role="tab" aria-selected="false" aria-controls="tab-about" id="tab-btn-about" onclick="switchSettingsTab('about')">
-                        <span class="flex items-center gap-2"><i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i><span data-i18n="tab_about">Про проєкт</span></span>
+                        <span class="flex items-center gap-2"><i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i><span>Про проєкт</span></span>
                     </button>
                 </div>
 
@@ -202,12 +202,12 @@
                                 <label for="refresh-interval-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Інтервал оновлення</label>
                                 <select id="refresh-interval-select"
                                     class="input-field w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white text-sm">
-                                    <option value="manual" data-i18n="interval_manual">🖐️ Тільки вручну</option>
-                                    <option value="1min" data-i18n="interval_1min">⚡ Кожну хвилину</option>
-                                    <option value="5min" selected data-i18n="interval_5min">✅ Кожні 5 хвилин</option>
-                                    <option value="15min" data-i18n="interval_15min">🕐 Кожні 15 хвилин</option>
-                                    <option value="30min" data-i18n="interval_30min">🕑 Кожні 30 хвилин</option>
-                                    <option value="1hour" data-i18n="interval_1hour">🕐 Кожну годину</option>
+                                    <option value="manual">🖐️ Тільки вручну</option>
+                                    <option value="1min">⚡ Кожну хвилину</option>
+                                    <option value="5min" selected>✅ Кожні 5 хвилин</option>
+                                    <option value="15min">🕐 Кожні 15 хвилин</option>
+                                    <option value="30min">🕑 Кожні 30 хвилин</option>
+                                    <option value="1hour">🕐 Кожну годину</option>
                                 </select>
                             </div>
 
@@ -224,7 +224,7 @@
                             
                             <div id="usage-estimator" class="bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-slate-800/60 dark:to-slate-800/30 rounded-2xl p-4 border border-slate-100 dark:border-slate-700/50">
                                 <div class="flex items-center justify-between mb-3">
-                                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest" data-i18n="request_usage">Витрата запитів</span>
+                                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Витрата запитів</span>
                                     <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-1 rounded-full" id="usage-percent">0.3%</span>
                                 </div>
                                 <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 mb-2.5 overflow-hidden">
@@ -232,7 +232,7 @@
                                 </div>
                                 <div class="flex justify-between text-[10px] text-slate-400">
                                     <span id="usage-daily">--</span>
-                                    <span data-i18n="daily_limit">ліміт: 100,000/день</span>
+                                    <span>ліміт: 100,000/день</span>
                                 </div>
                             </div>
                         </div>
@@ -240,7 +240,7 @@
 
                     <div id="tab-api" class="settings-tab-content" role="tabpanel">
                         <div class="space-y-4">
-                            <p class="text-xs text-slate-500 leading-relaxed" data-i18n="api_desc">Використовуйте власний Cloudflare Worker для безпеки та стабільності.</p>
+                            <p class="text-xs text-slate-500 leading-relaxed">Використовуйте власний Cloudflare Worker для безпеки та стабільності.</p>
                             
                             <div class="space-y-2.5" role="radiogroup">
                                 <label class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all">
@@ -281,7 +281,7 @@
                                 <button onclick="testCustomApi()" id="test-api-btn"
                                     class="w-full py-3 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-sm btn-press">
                                     <i data-lucide="activity" class="w-4 h-4" id="test-api-icon" aria-hidden="true"></i>
-                                    <span id="test-api-text" data-i18n="test_connection">Перевірити з'єднання</span>
+                                    <span id="test-api-text">Перевірити з'єднання</span>
                                 </button>
                                 <div id="api-test-result" class="hidden" role="status"></div>
                             </div>
@@ -297,7 +297,7 @@
                                 <h3 class="font-bold text-base text-slate-800 dark:text-white">ЕнергоМонітор</h3>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Моніторинг відключень світла в Україні</p>
                                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-100 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-800/60 text-orange-600 dark:text-orange-400 text-[11px] font-semibold mt-2">
-                                    <span>Версія v1.5.0 PWA</span>
+                                    <span>Версія v1.5.1 PWA</span>
                                 </div>
                             </div>
 
@@ -347,8 +347,8 @@
                 </div>
 
                 <div class="flex gap-3 px-6 pb-6 pt-3 border-t border-slate-100 dark:border-slate-800/50">
-                    <button onclick="closeSettings()" class="flex-1 py-3.5 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold rounded-xl transition-all btn-press" data-i18n="cancel">Скасувати</button>
-                    <button onclick="saveSettings()" class="flex-1 py-3.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl shadow-lg shadow-orange-500/25 transition-all btn-press" data-i18n="save">Зберегти</button>
+                    <button onclick="closeSettings()" class="flex-1 py-3.5 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold rounded-xl transition-all btn-press">Скасувати</button>
+                    <button onclick="saveSettings()" class="flex-1 py-3.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl shadow-lg shadow-orange-500/25 transition-all btn-press">Зберегти</button>
                 </div>
             </div>
         </div>
@@ -365,32 +365,32 @@
                         </div>
                     </div>
                     <div class="min-w-0">
-                        <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate tracking-tight" data-i18n="app_title">ЕнергоМонітор</h1>
+                        <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate tracking-tight">ЕнергоМонітор</h1>
                         <div class="flex items-center gap-1.5 mt-0.5">
                             <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                                 <span id="ping-dot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 hidden"></span>
                                 <span id="status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-slate-300 dark:bg-slate-600 shrink-0 transition-colors"></span>
                             </span>
-                            <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate" id="connection-text" data-i18n="status_waiting">Очікування</p>
+                            <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-semibold truncate" id="connection-text">Очікування</p>
                             <span id="custom-api-badge" class="hidden ml-1 px-1.5 py-0.5 text-[8px] sm:text-[9px] font-bold uppercase bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-md shrink-0">API</span>
                         </div>
                     </div>
                 </div>
 
-                <nav class="flex items-center gap-0.5 sm:gap-1 shrink-0" aria-label="Menu" data-i18n-aria="header.menu">
+                <nav class="flex items-center gap-0.5 sm:gap-1 shrink-0" aria-label="Menu">
                     
                     <div id="account-switcher-container" class="relative hidden">
                         <button onclick="toggleAccountDropdown()" id="account-switcher-btn"
                             class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-600 dark:text-slate-300 transition-all text-xs sm:text-sm font-medium btn-press">
                             <i data-lucide="home" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0" aria-hidden="true"></i>
-                            <span id="current-account-label" class="max-w-[50px] sm:max-w-[100px] truncate" data-i18n="default_address">Адреса</span>
+                            <span id="current-account-label" class="max-w-[50px] sm:max-w-[100px] truncate">Адреса</span>
                             <i data-lucide="chevron-down" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" aria-hidden="true"></i>
                         </button>
                         <div id="account-dropdown" class="account-dropdown absolute right-0 top-full mt-2 w-60 sm:w-72 glass-strong rounded-2xl shadow-2xl overflow-hidden">
                             <div id="account-dropdown-list" class="py-2 max-h-[280px] overflow-y-auto"></div>
                             <div class="border-t border-slate-100 dark:border-slate-800 p-2">
                                 <button onclick="openAccountsModal()" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 text-sm transition-all btn-press">
-                                    <i data-lucide="settings-2" class="w-4 h-4" aria-hidden="true"></i> <span data-i18n="manage_addresses">Керувати адресами</span>
+                                    <i data-lucide="settings-2" class="w-4 h-4" aria-hidden="true"></i> <span>Керувати адресами</span>
                                 </button>
                             </div>
                         </div>
@@ -402,14 +402,14 @@
                     <button onclick="openSettings()" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Налаштування">
                         <i data-lucide="settings" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true"></i>
                     </button>
-                    <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Змінити тему" data-i18n-aria="theme_toggle">
+                    <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-slate-400 dark:text-slate-500 transition-all btn-press" aria-label="Змінити тему">
                         <i data-lucide="moon" class="w-4 h-4 sm:w-[18px] sm:h-[18px] hidden dark:block" aria-hidden="true"></i>
                         <i data-lucide="sun" class="w-4 h-4 sm:w-[18px] sm:h-[18px] block dark:hidden" aria-hidden="true"></i>
                     </button>
                     
                     <div id="header-divider" class="hidden w-px h-5 bg-slate-200 dark:bg-slate-700/60 mx-0.5 sm:mx-1" aria-hidden="true"></div>
                     
-                    <button onclick="logoutCurrentAccount()" id="logout-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-all btn-press" aria-label="Вийти" data-i18n-aria="logout">
+                    <button onclick="logoutCurrentAccount()" id="logout-btn" class="hidden p-2 sm:p-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-all btn-press" aria-label="Вийти">
                         <i data-lucide="log-out" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true"></i>
                     </button>
                 </nav>
@@ -424,8 +424,8 @@
                 <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-500/30 mb-5">
                     <i data-lucide="loader" class="w-9 h-9 animate-spin" aria-hidden="true"></i>
                 </div>
-                <h2 class="text-xl font-extrabold text-slate-800 dark:text-white tracking-tight" data-i18n="loading">Завантаження</h2>
-                <p class="text-sm text-slate-400 mt-2" data-i18n="checking_auth">Перевірка авторизації...</p>
+                <h2 class="text-xl font-extrabold text-slate-800 dark:text-white tracking-tight">Завантаження</h2>
+                <p class="text-sm text-slate-400 mt-2">Перевірка авторизації...</p>
             </div>
         </div>
 
@@ -435,8 +435,8 @@
                     <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-500/30 mb-5">
                         <i data-lucide="log-in" class="w-9 h-9" aria-hidden="true"></i>
                     </div>
-                    <h2 class="text-2xl font-extrabold text-slate-800 dark:text-white tracking-tight" data-i18n="cabinet_login">Вхід в кабінет</h2>
-                    <p class="text-sm text-slate-400 mt-2" data-i18n="login_subtitle">Використовуйте дані від постачальника</p>
+                    <h2 class="text-2xl font-extrabold text-slate-800 dark:text-white tracking-tight">Вхід в кабінет</h2>
+                    <p class="text-sm text-slate-400 mt-2">Використовуйте дані від постачальника</p>
                 </div>
 
                 <form id="login-form" class="space-y-4">
@@ -472,14 +472,14 @@
                     </div>
                     <div class="flex items-center gap-2.5 py-1">
                         <input type="checkbox" id="remember-check" checked class="w-4 h-4 rounded border-slate-300 text-orange-500 focus:ring-orange-500 transition">
-                        <label for="remember-check" class="text-sm text-slate-500 dark:text-slate-400" data-i18n="remember_address">Запам'ятати адресу</label>
+                        <label for="remember-check" class="text-sm text-slate-500 dark:text-slate-400">Запам'ятати адресу</label>
                     </div>
 
                     <div id="login-error" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200/80 dark:border-red-800/60 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl text-sm font-medium" role="alert"></div>
 
                     <button type="submit" id="login-btn"
                         class="w-full py-4 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold rounded-xl shadow-xl shadow-orange-500/30 transition-all hover:shadow-orange-500/40 btn-press text-base disabled:opacity-50 disabled:cursor-not-allowed">
-                        <span id="login-btn-text" data-i18n="sign_in">Увійти</span>
+                        <span id="login-btn-text">Увійти</span>
                         <i data-lucide="loader" id="login-btn-loader" class="w-5 h-5 animate-spin hidden inline ml-2" aria-hidden="true"></i>
                     </button>
                 </form>
@@ -492,11 +492,11 @@
                     <i data-lucide="wifi-off" class="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true"></i>
                 </div>
                 <div class="flex-1">
-                    <span class="font-bold block text-sm mb-0.5" data-i18n="conn_error_title">Помилка з'єднання</span>
+                    <span class="font-bold block text-sm mb-0.5">Помилка з'єднання</span>
                     <p class="text-xs opacity-80 leading-relaxed" id="error-text"></p>
                     <button onclick="refresh(true)" class="mt-2.5 text-xs font-bold text-red-600 dark:text-red-400 hover:underline underline-offset-2 flex items-center gap-1">
                         <i data-lucide="refresh-cw" class="w-3 h-3" aria-hidden="true"></i>
-                        <span data-i18n="try_again">Спробувати ще раз</span>
+                        <span>Спробувати ще раз</span>
                     </button>
                 </div>
             </div>
@@ -529,7 +529,7 @@
                         </div>
                         <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 shadow-sm">
                             <i id="hero-icon" data-lucide="loader" class="w-3.5 h-3.5 animate-spin" aria-hidden="true"></i>
-                            <span id="hero-status-text" class="text-[11px] font-bold tracking-widest uppercase" data-i18n="power_loading">Завантаження</span>
+                            <span id="hero-status-text" class="text-[11px] font-bold tracking-widest uppercase">Завантаження</span>
                         </div>
                     </div>
 
@@ -539,7 +539,7 @@
                                 <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] md:min-w-[76px] border border-white/10 shadow-lg">
                                     <span id="timer-days" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
                                 </div>
-                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest" data-i18n="days">днів</span>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">днів</span>
                             </div>
                             <div id="timer-days-separator" class="hidden text-xl sm:text-2xl md:text-3xl font-bold opacity-30 mt-3 sm:mt-3.5">:</div>
                             
@@ -547,7 +547,7 @@
                                 <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] md:min-w-[76px] border border-white/10 shadow-lg">
                                     <span id="timer-hours" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
                                 </div>
-                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest" data-i18n="hours">год</span>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">год</span>
                             </div>
                             <div id="timer-sep-1" class="text-xl sm:text-2xl md:text-3xl font-bold opacity-30 mt-3 sm:mt-3.5 timer-pulse">:</div>
                             
@@ -555,7 +555,7 @@
                                 <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] md:min-w-[76px] border border-white/10 shadow-lg">
                                     <span id="timer-minutes" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
                                 </div>
-                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest" data-i18n="minutes">хв</span>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">хв</span>
                             </div>
                             <div id="timer-sep-2" class="text-xl sm:text-2xl md:text-3xl font-bold opacity-30 mt-3 sm:mt-3.5 timer-pulse">:</div>
                             
@@ -563,12 +563,12 @@
                                 <div class="timer-block bg-white/12 backdrop-blur-md rounded-2xl px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-[52px] sm:min-w-[68px] md:min-w-[76px] border border-white/10 shadow-lg">
                                     <span id="timer-seconds" class="text-2xl sm:text-3xl md:text-4xl font-black tabular-nums tracking-tight">00</span>
                                 </div>
-                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest" data-i18n="seconds">сек</span>
+                                <span class="text-[9px] sm:text-[10px] font-bold opacity-60 mt-1.5 uppercase tracking-widest">сек</span>
                             </div>
                         </div>
                         
                         <h2 id="timer-special" class="hidden text-5xl sm:text-6xl md:text-7xl font-black tracking-tight drop-shadow-xl">∞</h2>
-                        <p id="timer-label" class="text-xs sm:text-sm font-medium opacity-70 mt-4 sm:mt-5 tracking-wide" data-i18n="fetching">отримання даних...</p>
+                        <p id="timer-label" class="text-xs sm:text-sm font-medium opacity-70 mt-4 sm:mt-5 tracking-wide">отримання даних...</p>
                     </div>
                 </div>
             </div>
@@ -580,7 +580,7 @@
                             <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true"></i>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <h4 class="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest mb-1" data-i18n="dashboard.disconnection_warning_title">Попередження обленерго</h4>
+                            <h4 class="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest mb-1">Попередження обленерго</h4>
                             <p class="text-sm font-medium text-amber-800 dark:text-amber-200 leading-relaxed" id="disconnection-warning-text"></p>
                         </div>
                     </div>
@@ -621,7 +621,7 @@
                 <div class="w-5 h-5 rounded-md bg-gradient-to-tr from-yellow-400 to-orange-500 flex items-center justify-center">
                     <i data-lucide="zap" class="w-3 h-3 text-white" aria-hidden="true"></i>
                 </div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]" data-i18n="app_title">ЕнергоМонітор</p>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">ЕнергоМонітор</p>
             </div>
             <p class="text-[10px] text-slate-400/80">Оновлено: <time id="last-update" class="font-mono font-semibold">--:--:--</time></p>
         </div>
@@ -646,32 +646,17 @@
         // ── STRING RESOURCES & DATE/TIME HELPERS ──
         // ==========================================
         const STRINGS = {
-            'app_title': 'ЕнергоМонітор',
             'status_waiting': 'Очікування',
             'status_online': 'Онлайн',
             'status_updating': 'Оновлення...',
-            'status_cache': 'Кеш',
+            'status_cache': 'Збережений кеш',
             'status_error': 'Помилка',
-            'default_address': 'Адреса',
-            'manage_addresses': 'Керувати адресами',
-            'refresh': 'Оновити',
-            'settings': 'Налаштування',
-            'tab_about': 'Про проєкт',
-            'theme_toggle': 'Змінити тему',
-            'logout': 'Вийти',
-            'offline_mode': 'Офлайн режим',
-            'no_cache': 'немає кешу',
-            'just_now': 'щойно оновлено',
+            'no_cache': 'Немає збереженого розкладу для офлайн-режиму',
             'default_label_home': 'Дім',
             'select_region_ph': 'Оберіть область...',
-            'loading_regions': 'Завантаження списку...',
             'power_on': 'СВІТЛО Є',
             'power_off': 'СВІТЛА НЕМАЄ',
             'power_maybe': 'МОЖЛИВЕ ВІДКЛЮЧЕННЯ',
-            'power_loading': 'ЗАВАНТАЖЕННЯ',
-            'theme_light': 'Світла тема',
-            'theme_dark': 'Темна тема',
-            'theme_amoled': 'AMOLED (Чорна)',
             'ptr_pull': 'Потягніть для оновлення',
             'ptr_release': 'Відпустіть для оновлення',
             'ptr_refreshing': 'Оновлення даних...',
@@ -680,16 +665,14 @@
             'active': 'Активна',
             'new_title': 'Нова адреса',
             'saved': 'Збережено',
-            'status_online': 'Онлайн',
-            'status_cache': 'Збережений кеш',
-            'status_error': 'Помилка',
-            'status_updating': 'Оновлення...',
-            'status_waiting': 'Очікування',
+            'save': 'Зберегти',
+            'cancel': 'Скасувати',
+            'configured': 'Налаштовано',
+            'setup_required': 'Потрібне налаштування',
             'conn_error_title': 'Помилка з\'єднання',
             'no_conn': 'Немає зв\'язку',
             'confirm_delete_address': 'Видалити адресу "{label}"?\n\nЦю дію неможливо скасувати.',
             'delete': 'Видалити',
-            'edit': 'Редагувати',
             'edit_address': 'Редагувати назву адреси',
             'address_updated': 'Назву адреси змінено на "{label}"',
             'switch': 'Перемкнути',
@@ -701,38 +684,18 @@
             'sign_in': 'Увійти',
             'signing_in': 'Вхід...',
             'error_select_region': 'Оберіть вашу область',
-            'default_label_home': 'Дім',
-            'no_cache': 'Немає збереженого розкладу для офлайн-режиму',
             'until_off': 'до відключення',
             'until_maybe_off': 'до можливого відключення',
             'until_on': 'до включення',
             'until_maybe_end': 'до завершення періоду',
             'no_outages': 'відключень не заплановано',
             'timer_now': 'Зараз!',
-            'fetching': 'отримання даних...',
-            'days': 'днів',
-            'hours': 'год',
-            'minutes': 'хв',
-            'seconds': 'сек',
-            'official_provider': 'Обленерго',
-            'official_notice': 'Офіційне повідомлення',
-            'last_updated': 'Оновлено:',
-            'queue_word': 'Черга',
-            'today': 'Сьогодні',
-            'tomorrow': 'Завтра',
             'clear_title': 'Графік чистий',
             'clear_desc': 'Відключень не заплановано',
-            'no_outages_free': 'Відключень не заплановано 🎉',
             'gpv_reason': 'Стабілізаційні відключення (ГПВ)',
             'gpv_maybe_reason': 'Можливе відключення (ГПВ)',
             'maybe_badge': 'Можливо',
             'now_badge_maybe': '● Зараз (можливо)',
-            'legend_on': 'Світло є',
-            'legend_maybe': 'Можливо',
-            'legend_off': 'Вимкнено',
-            'emergency_reason': 'Аварійне відключення',
-            'until_restoration': 'до відновлення',
-            'maintenance_reason': 'Планові роботи / Ремонт',
             'scheduled_outage': 'Заплановане відключення',
             'now_badge': '● Зараз',
             'conn_restored': 'Зв\'язок відновлено',
@@ -746,7 +709,6 @@
             'address_switched': 'Перемкнуто на: {label}',
             'address_deleted': 'Адресу "{label}" видалено',
             'empty': 'Немає збережених адрес',
-            'confirm_delete': 'Видалити адресу "{label}"?\n\nЦю дію неможливо скасувати.',
             'too_many_requests': 'Забагато запитів. Зачекайте {sec} с.',
             'app_updated': 'Додаток оновлено! Перезавантажте сторінку.',
             'app_installed': 'Додаток встановлено! 🎉',
@@ -776,6 +738,13 @@
             'вересня': '09', 'вересень': '09', 'жовтня': '10', 'жовтень': '10',
             'листопада': '11', 'листопад': '11', 'грудня': '12', 'грудень': '12'
         };
+
+        function normalizeTime(str) {
+            if (!str || typeof str !== 'string') return null;
+            const m = str.trim().match(/(\d{1,2}):(\d{2})/);
+            if (!m) return null;
+            return `${m[1].padStart(2, '0')}:${m[2]}`;
+        }
 
         function parseDisconnectionDate(dateStr, fallbackStr) {
             if (!dateStr || typeof dateStr !== 'string') return fallbackStr || null;
@@ -833,12 +802,13 @@
         }
 
         function calculateDuration(startStr, endStr) {
-            if (!startStr || !endStr) return null;
-            const sm = startStr.match(/(\d{1,2}):(\d{2})/);
-            const em = endStr.match(/(\d{1,2}):(\d{2})/);
-            if (!sm || !em) return null;
-            let sMin = parseInt(sm[1], 10) * 60 + parseInt(sm[2], 10);
-            let eMin = parseInt(em[1], 10) * 60 + parseInt(em[2], 10);
+            const sNorm = normalizeTime(startStr);
+            const eNorm = normalizeTime(endStr);
+            if (!sNorm || !eNorm) return null;
+            const [sH, sM] = sNorm.split(':').map(Number);
+            const [eH, eM] = eNorm.split(':').map(Number);
+            let sMin = sH * 60 + sM;
+            let eMin = (eH === 24 && eM === 0) ? 24 * 60 : (eH * 60 + eM);
             if (eMin <= sMin) eMin += 24 * 60;
             const diff = eMin - sMin;
             if (diff <= 0) return null;
@@ -875,6 +845,7 @@
         let refreshDebounceTimeout = null;
         let autoRefreshInterval = null;
         let activeAccountId = null;
+        let lastFetchTime = 0;
 
 
         // ==========================================
@@ -1019,6 +990,11 @@
             
             // Якщо токена немає — логінимось
             if (!token) {
+                if (!account) {
+                    const err = new Error('Сесія завершена. Увійдіть знову.');
+                    err.code = 'AUTH_ERROR';
+                    throw err;
+                }
                 token = await loginAndGetToken(account.email, account.password, account.region);
                 saveAccountToken(accountId, token);
             }
@@ -1032,6 +1008,11 @@
 
             // Токен невалідний — перелогінюємось автоматично
             if (data.code === 'TOKEN_INVALID' || data.code === 'AUTH_ERROR') {
+                if (!account) {
+                    const err = new Error(data.error || 'Сесія завершена. Увійдіть знову.');
+                    err.code = data.code;
+                    throw err;
+                }
                 token = await loginAndGetToken(account.email, account.password, account.region);
                 saveAccountToken(accountId, token);
 
@@ -1042,11 +1023,19 @@
                     body: JSON.stringify({ token, force })
                 });
 
-                if (retryData.error) throw new Error(retryData.error);
+                if (retryData.error) {
+                    const err = new Error(retryData.error);
+                    err.code = retryData.code;
+                    throw err;
+                }
                 return retryData;
             }
 
-            if (data.error) throw new Error(data.error);
+            if (data.error) {
+                const err = new Error(data.error);
+                err.code = data.code;
+                throw err;
+            }
             return data;
         }
 
@@ -1118,7 +1107,8 @@
         // [EN] Dashboard Caching / [UK] Кешування розкладів для офлайн доступу
         function getCacheKey(accountId) { return `esvitlo_cache_${accountId || 'default'}`; }
         function saveDashboardCache(data, accountId) { try { localStorage.setItem(getCacheKey(accountId), JSON.stringify({ data, timestamp: Date.now() })); } catch {} }
-        function getDashboardCache(accountId) { try { const cached = localStorage.getItem(getCacheKey(accountId)); return cached ? JSON.parse(cached).data : null; } catch { return null; } }
+        function getDashboardCacheEntry(accountId) { try { const cached = localStorage.getItem(getCacheKey(accountId)); return cached ? JSON.parse(cached) : null; } catch { return null; } }
+        function getDashboardCache(accountId) { return getDashboardCacheEntry(accountId)?.data || null; }
         function getDashboardCacheAge(accountId) { try { const cached = localStorage.getItem(getCacheKey(accountId)); return cached ? Math.floor((Date.now() - JSON.parse(cached).timestamp) / 60000) : null; } catch { return null; } }
         
         async function migrateOldCredentials() {
@@ -1382,10 +1372,7 @@
                 providers.forEach(p => {
                     const opt = document.createElement('option');
                     opt.value = p.id;
-                    const locKey = `regions.${p.id}`;
-                    const locName = t(locKey);
-                    const displayName = (locName && locName !== locKey) ? locName : p.name;
-                    opt.textContent = `${p.emoji} ${displayName}`;
+                    opt.textContent = `${p.emoji} ${p.name}`;
                     select.appendChild(opt);
                 });
                 
@@ -1461,10 +1448,20 @@
 
         async function switchAccount(accountId) {
             if (accountId === activeAccountId) return;
+            if (refreshDebounceTimeout) {
+                clearTimeout(refreshDebounceTimeout);
+                refreshDebounceTimeout = null;
+            }
             setActiveAccountId(accountId);
+            currentData = null;
             const account = await getActiveAccount();
             if (account) { 
-                updateCurrentAccountUI(account); 
+                updateCurrentAccountUI(account);
+                const cached = getDashboardCache(accountId);
+                if (cached) {
+                    currentData = cached;
+                    renderDashboard(cached);
+                }
                 showNotification(t('address_switched', { label: account.label }), 'success', 2000); 
                 await refresh(true); 
             }
@@ -2133,6 +2130,7 @@
                 
                 setActiveAccountId(accountId); 
                 currentData = data; 
+                lastFetchTime = Date.now();
                 showDashboard(data, { id: accountId, label, email, region }); 
                 showNotification(t('login_success'), 'success');
             } catch (error) { 
@@ -2180,6 +2178,7 @@
                 const data = await fetchScheduleWithToken(activeAccountId, account, force);
                 
                 currentData = data; 
+                lastFetchTime = Date.now();
                 saveDashboardCache(data, activeAccountId); 
                 renderDashboard(data);
                 
@@ -2191,7 +2190,10 @@
                 
                 if (force) showNotification(t('saved'), 'success', 1500);
             } catch (error) {
-                if (error.message.includes('логін') || error.message.includes('пароль') || error.message.includes('Невірний') || error.message.includes('login') || error.message.includes('password') || error.message.includes('Invalid')) {
+                const msg = error.message || '';
+                const isAuthError = error.code === 'AUTH_ERROR' || error.code === 'TOKEN_INVALID' ||
+                    msg.includes('Невірний логін') || msg.includes('пароль') || msg.includes('Ви не увійшли') || msg.includes('Адресу не знайдено');
+                if (isAuthError) {
                     showNotification(t('relogin_notice'), 'error');
                     removeAccountToken(activeAccountId);
                     setActiveAccountId(null);
@@ -2260,13 +2262,16 @@
                 if (!schedule[dateKey]) continue;
                 for (const interval of schedule[dateKey]) {
                     if (interval.isFreeDay) continue;
+                    const sNorm = normalizeTime(interval.start);
+                    if (!sNorm) continue;
                     const [day, month, year] = dateKey.split(/[-.]/).map(Number);
-                    const [startH, startM] = interval.start.split(':').map(Number); 
+                    const [startH, startM] = sNorm.split(':').map(Number); 
                     const start = new Date(year, month - 1, day, startH, startM).getTime(); 
 
                     let end;
-                    if (interval.end && /^\d{2}:\d{2}$/.test(interval.end)) {
-                        const [endH, endM] = interval.end.split(':').map(Number);
+                    const eNorm = normalizeTime(interval.end);
+                    if (eNorm && /^\d{1,2}:\d{2}$/.test(eNorm)) {
+                        const [endH, endM] = eNorm.split(':').map(Number);
                         end = new Date(year, month - 1, day, endH, endM).getTime();
                         if (end <= start) end += 86400000;
                     } else {
@@ -2293,7 +2298,9 @@
                 const [day, month, year] = dateKey.split(/[-.]/).map(Number);
                 for (const interval of schedule[dateKey]) {
                     if (interval.isFreeDay) continue;
-                    const [startH, startM] = interval.start.split(':').map(Number);
+                    const sNorm = normalizeTime(interval.start);
+                    if (!sNorm) continue;
+                    const [startH, startM] = sNorm.split(':').map(Number);
                     const start = new Date(year, month - 1, day, startH, startM);
                     if (start.getTime() > now) future.push({ ...interval, startDate: start, startMs: start.getTime() });
                 }
@@ -2328,7 +2335,8 @@
                         safeSetText(special, t('timer_now')); 
                         special.classList.add('animate-pulse'); 
                         clearInterval(timerInterval); 
-                        setTimeout(() => refresh(true), 3000); 
+                        setTimeout(() => { if (currentData) renderDashboard(currentData); }, 1500);
+                        setTimeout(() => refresh(false), 3000); 
                     } 
                     return;
                 }
@@ -2397,17 +2405,22 @@
                 const tomDate = new Date(); 
                 tomDate.setDate(tomDate.getDate() + 1);
                 const tomorrowStr = `${String(tomDate.getDate()).padStart(2, '0')}-${String(tomDate.getMonth() + 1).padStart(2, '0')}-${tomDate.getFullYear()}`;
+                const gpvTodayKey = data.disconnections.date_today ? parseDisconnectionDate(data.disconnections.date_today, todayStr) : todayStr;
+                const gpvTomorrowKey = data.disconnections.date_tomorrow ? parseDisconnectionDate(data.disconnections.date_tomorrow, tomorrowStr) : tomorrowStr;
                 
                 if (Array.isArray(data.disconnections.gpv_schedule)) {
-                    if (!schedule[todayStr]) schedule[todayStr] = [];
+                    if (!schedule[gpvTodayKey]) schedule[gpvTodayKey] = [];
                     data.disconnections.gpv_schedule
                         .filter(item => item.status === undefined || (item.status !== 3 && item.status !== '3'))
                         .forEach(item => { 
+                            const start = normalizeTime(item.start_time);
+                            const end = normalizeTime(item.end_time);
+                            if (!start || !end) return;
                             const isMaybe = item.status === 2 || item.status === '2';
-                            schedule[todayStr].push({ 
-                                start: item.start_time, 
-                                end: item.end_time, 
-                                duration: formatDuration(item.diff_time), 
+                            schedule[gpvTodayKey].push({ 
+                                start, 
+                                end, 
+                                duration: formatDuration(item.diff_time) || calculateDuration(start, end), 
                                 reason: isMaybe ? t('gpv_maybe_reason') : t('gpv_reason'),
                                 status: isMaybe ? 2 : 1,
                                 isMaybe: isMaybe,
@@ -2417,15 +2430,18 @@
                 }
                 
                 if (data.disconnections.date_tomorrow) {
-                    if (!schedule[tomorrowStr]) schedule[tomorrowStr] = [];
+                    if (!schedule[gpvTomorrowKey]) schedule[gpvTomorrowKey] = [];
                     const tomGpv = (data.disconnections.gpv_tomorrow || []).filter(item => item.status === undefined || (item.status !== 3 && item.status !== '3'));
                     if (tomGpv.length > 0) {
                         tomGpv.forEach(item => { 
+                            const start = normalizeTime(item.start_time);
+                            const end = normalizeTime(item.end_time);
+                            if (!start || !end) return;
                             const isMaybe = item.status === 2 || item.status === '2';
-                            schedule[tomorrowStr].push({ 
-                                start: item.start_time, 
-                                end: item.end_time, 
-                                duration: formatDuration(item.diff_time), 
+                            schedule[gpvTomorrowKey].push({ 
+                                start, 
+                                end, 
+                                duration: formatDuration(item.diff_time) || calculateDuration(start, end), 
                                 reason: isMaybe ? t('gpv_maybe_reason') : t('gpv_reason'),
                                 status: isMaybe ? 2 : 1,
                                 isMaybe: isMaybe,
@@ -2433,16 +2449,16 @@
                             }); 
                         });
                     } else {
-                        schedule[tomorrowStr].push({ isFreeDay: true, reason: 'Відключень не заплановано 🎉' });
+                        schedule[gpvTomorrowKey].push({ isFreeDay: true, reason: 'Відключень не заплановано 🎉' });
                     }
                 }
                 
                 if (Array.isArray(data.disconnections.current)) {
                     data.disconnections.current.forEach(item => {
-                        const date = parseDisconnectionDate(item.acc_begin, todayStr);
-                        const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
-                        const em = (item.accend_plan || item.accend_fact)?.match(/(\d{2}:\d{2})/);
-                        if (date && sm) {
+                        const date = parseDisconnectionDate(item.acc_begin, gpvTodayKey);
+                        const start = normalizeTime(item.acc_begin);
+                        const endNorm = normalizeTime(item.accend_plan || item.accend_fact);
+                        if (date && start) {
                             if (!schedule[date]) schedule[date] = [];
                             const labelParts = [];
                             if (item.type_name) labelParts.push(item.type_name);
@@ -2450,34 +2466,39 @@
                             if (item.cause && item.cause !== item.type_name) labelParts.push(item.cause);
                             const reasonText = labelParts.length > 0 ? labelParts.join(' — ') : 'Аварійне відключення';
                             const reason = `🚨 ${reasonText}`;
-                            const endTime = em ? em[1] : 'до відновлення';
-                            const duration = em ? calculateDuration(sm[1], em[1]) : null;
-                            schedule[date].push({ start: sm[1], end: endTime, duration, reason, isEmergency: true, isIndefinite: !em });
+                            const endTime = endNorm || 'до відновлення';
+                            const duration = endNorm ? calculateDuration(start, endNorm) : null;
+                            schedule[date].push({ start, end: endTime, duration, reason, isEmergency: true, isIndefinite: !endNorm });
                         }
                     });
                 }
                 
                 if (Array.isArray(data.disconnections.planned)) {
+                    const normEndCmp = (tStr) => (tStr === '24:00' ? '00:00' : tStr);
                     data.disconnections.planned.forEach(item => {
-                        const date = parseDisconnectionDate(item.acc_begin, todayStr);
-                        const sm = item.acc_begin?.match(/(\d{2}:\d{2})/);
-                        const em = (item.accend_plan || item.accend_fact)?.match(/(\d{2}:\d{2})/);
-                        if (date && sm && em) {
+                        const date = parseDisconnectionDate(item.acc_begin, gpvTodayKey);
+                        const start = normalizeTime(item.acc_begin);
+                        const end = normalizeTime(item.accend_plan || item.accend_fact);
+                        if (date && start && end) {
                             if (!schedule[date]) schedule[date] = [];
-                            const exists = schedule[date].some(x => x.start === sm[1] && x.end === em[1]);
+                            const exists = schedule[date].some(x => x.start === start && normEndCmp(x.end) === normEndCmp(end));
                             if (!exists) {
                                 let reason = item.type_name || item.typeid || 'Планові роботи / Ремонт';
                                 if (item.cause && item.cause !== reason) reason += ` (${item.cause})`;
-                                const duration = calculateDuration(sm[1], em[1]);
-                                schedule[date].push({ start: sm[1], end: em[1], duration, reason });
+                                const duration = calculateDuration(start, end);
+                                schedule[date].push({ start, end, duration, reason });
                             }
                         }
                     });
                 }
                 
                 // If today has no outages at all (no GPV, no emergency, no planned):
-                if (schedule[todayStr] && schedule[todayStr].length === 0) {
-                    schedule[todayStr].push({ isFreeDay: true, reason: 'Відключень не заплановано 🎉' });
+                if (schedule[gpvTodayKey] && schedule[gpvTodayKey].length === 0) {
+                    if (data.disconnections.gpv_no_data) {
+                        schedule[gpvTodayKey].push({ isFreeDay: true, isNoData: true, reason: 'Графік на сьогодні ще не оприлюднено' });
+                    } else {
+                        schedule[gpvTodayKey].push({ isFreeDay: true, reason: 'Відключень не заплановано 🎉' });
+                    }
                 }
 
                 for (const day in schedule) {
@@ -2495,16 +2516,20 @@
             const timerLabel = document.getElementById('timer-label');
             safeSetText(document.getElementById('queue-number'), queue);
 
-            // Update hero account badge
+            // Update hero and header account badge
             const heroAccLabel = document.getElementById('hero-account-label');
             const heroAccPill = document.getElementById('hero-account-pill') || heroAccLabel?.parentElement;
+            const headerAccLabel = document.getElementById('current-account-label');
+            const acc = getAllAccountsRaw().find(a => a.id === activeAccountId);
+            const accNum = data.account_number ? ` (№ ${data.account_number})` : '';
             if (heroAccLabel && heroAccPill) {
-                const acc = getAllAccountsRaw().find(a => a.id === activeAccountId);
                 const accName = acc?.label || t('accounts.active');
-                const accNum = data.account_number ? ` (№ ${data.account_number})` : '';
                 heroAccLabel.textContent = accName + accNum;
                 heroAccPill.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 mb-2.5 text-white/90 transition-all';
                 updateLucideIcon('hero-acc-icon', 'home', 'w-3 h-3');
+            }
+            if (headerAccLabel && acc?.label) {
+                safeSetText(headerAccLabel, acc.label + accNum);
             }
             
             cardBg.className = 'absolute inset-0 transition-all duration-1000';
@@ -2599,24 +2624,40 @@
 
                 intervals.forEach(interval => {
                     if (interval.isFreeDay) {
-                        const card = createElement('div', { className: 'schedule-card bg-emerald-50/80 dark:bg-emerald-900/10 border border-emerald-200/60 dark:border-emerald-500/20 p-4 rounded-2xl', role: 'listitem' });
+                        const isNoData = !!interval.isNoData;
+                        const card = createElement('div', {
+                            className: isNoData
+                                ? 'schedule-card bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50 p-4 rounded-2xl'
+                                : 'schedule-card bg-emerald-50/80 dark:bg-emerald-900/10 border border-emerald-200/60 dark:border-emerald-500/20 p-4 rounded-2xl',
+                            role: 'listitem'
+                        });
                         const content = createElement('div', { className: 'flex items-center gap-3' });
-                        const iconW = createElement('div', { className: 'p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-800/40 shrink-0' });
-                        iconW.appendChild(createIcon('sun', 'w-5 h-5 text-emerald-500 dark:text-emerald-400')); 
+                        const iconW = createElement('div', {
+                            className: isNoData
+                                ? 'p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0'
+                                : 'p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-800/40 shrink-0'
+                        });
+                        iconW.appendChild(createIcon(isNoData ? 'clock' : 'sun', isNoData ? 'w-5 h-5 text-slate-400' : 'w-5 h-5 text-emerald-500 dark:text-emerald-400')); 
                         content.appendChild(iconW);
-                        content.appendChild(createElement('p', { className: 'font-bold text-emerald-700 dark:text-emerald-300 text-sm' }, interval.reason));
+                        content.appendChild(createElement('p', {
+                            className: isNoData
+                                ? 'font-bold text-slate-600 dark:text-slate-300 text-sm'
+                                : 'font-bold text-emerald-700 dark:text-emerald-300 text-sm'
+                        }, interval.reason));
                         card.appendChild(content); 
                         intervalsDiv.appendChild(card); 
                         return;
                     }
 
                     const [day, month, year] = dateKey.split(/[-.]/).map(Number);
-                    const [startH, startM] = interval.start.split(':').map(Number); 
+                    const sNorm = normalizeTime(interval.start) || '00:00';
+                    const [startH, startM] = sNorm.split(':').map(Number); 
                     const start = new Date(year, month - 1, day, startH, startM).getTime(); 
 
                     let end;
-                    if (interval.end && /^\d{2}:\d{2}$/.test(interval.end)) {
-                        const [endH, endM] = interval.end.split(':').map(Number);
+                    const eNorm = normalizeTime(interval.end);
+                    if (eNorm && /^\d{1,2}:\d{2}$/.test(eNorm)) {
+                        const [endH, endM] = eNorm.split(':').map(Number);
                         end = new Date(year, month - 1, day, endH, endM).getTime();
                         if (end <= start) end += 86400000;
                     } else {
@@ -2744,10 +2785,15 @@
             
             // [EN] 2G & Low-End Optimization: Instant Stale-While-Revalidate UI
             // [UK] Миттєвий рендер збереженого графіка (< 10 мс), оновлення йде у фоні
-            const cached = getDashboardCache(activeId);
+            const cacheEntry = getDashboardCacheEntry(activeId);
+            const cached = cacheEntry?.data || null;
             if (cached) {
+                currentData = cached;
                 document.getElementById('loading-section').classList.add('hidden');
                 showDashboard(cached, account);
+                if (cacheEntry?.timestamp) {
+                    safeSetText(document.getElementById('last-update'), new Date(cacheEntry.timestamp).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+                }
                 safeSetText(document.getElementById('connection-text'), 'Збережений графік');
                 const dot = document.getElementById('status-dot');
                 if (dot) dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-400 transition-colors';
@@ -2768,6 +2814,7 @@
             try {
                 const data = await fetchScheduleWithToken(activeId, account);
                 currentData = data;
+                lastFetchTime = Date.now();
                 saveDashboardCache(data, activeId);
                 showDashboard(data, account);
             } catch (error) {
@@ -2782,6 +2829,15 @@
                 }
             }
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !document.getElementById('dashboard-section')?.classList.contains('hidden')) {
+                if (currentData) renderDashboard(currentData);
+                if (navigator.onLine && Date.now() - lastFetchTime > 60000) {
+                    refresh(false);
+                }
+            }
+        });
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', init); 
@@ -2820,7 +2876,7 @@
                         </button>
                     </div>
                 </div>
-                <button onclick="pwaDismiss()" class="absolute top-0 right-0 p-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800/50 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all btn-press" aria-label="Закрити" data-i18n-aria="close">
+                <button onclick="pwaDismiss()" class="absolute top-0 right-0 p-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800/50 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all btn-press" aria-label="Закрити">
                     <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
                 </button>
             </div>
